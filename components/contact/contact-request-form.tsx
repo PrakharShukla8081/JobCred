@@ -1,0 +1,153 @@
+'use client'
+
+import { useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { ArrowUpRight } from 'lucide-react'
+
+const contactRequestSchema = z.object({
+  type: z.enum(['employer-pilot', 'general-contact', 'partnership']),
+  name: z.string().trim().min(1, 'Enter your name.').max(120, 'Name must be 120 characters or fewer.'),
+  email: z.string().trim().email('Enter a valid email address.').max(254, 'Email must be 254 characters or fewer.'),
+  company: z.string().trim().max(160, 'Company must be 160 characters or fewer.'),
+  message: z.string().trim().max(2000, 'Message must be 2,000 characters or fewer.'),
+  consent: z.boolean().refine((consented) => consented, 'Please consent to being contacted.'),
+})
+
+type ContactRequestValues = z.infer<typeof contactRequestSchema>
+
+export function ContactRequestForm() {
+  const [isSubmitted, setIsSubmitted] = useState(false)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ContactRequestValues>({
+    resolver: zodResolver(contactRequestSchema),
+    defaultValues: {
+      type: 'employer-pilot',
+      name: '',
+      email: '',
+      company: '',
+      message: '',
+      consent: false,
+    },
+  })
+
+  const onSubmit = handleSubmit(() => {
+    setIsSubmitted(true)
+  })
+
+  if (isSubmitted) {
+    return (
+      <div className="pilot-form">
+        <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">
+          Form validated. This UI-only prototype did not send or save your information.
+        </p>
+        <button className="button button-text" type="button" onClick={() => setIsSubmitted(false)}>
+          Edit request
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="pilot-form" onSubmit={onSubmit} noValidate>
+      <div className="pilot-form-grid">
+        <div className="pilot-field">
+          <label htmlFor="type">Type<span aria-hidden="true"> *</span></label>
+          <select
+            id="type"
+            {...register('type')}
+            aria-invalid={Boolean(errors.type)}
+            aria-describedby={errors.type ? 'type-error' : undefined}
+            required
+          >
+            <option value="employer-pilot">Employer pilot</option>
+            <option value="general-contact">General contact</option>
+            <option value="partnership">Partnership</option>
+          </select>
+          {errors.type && <span className="pilot-field-error" id="type-error" role="alert">{errors.type.message}</span>}
+        </div>
+
+        <div className="pilot-field">
+          <label htmlFor="name">Name<span aria-hidden="true"> *</span></label>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            maxLength={120}
+            {...register('name')}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'name-error' : undefined}
+            required
+          />
+          {errors.name && <span className="pilot-field-error" id="name-error" role="alert">{errors.name.message}</span>}
+        </div>
+
+        <div className="pilot-field">
+          <label htmlFor="email">Work email<span aria-hidden="true"> *</span></label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            {...register('email')}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            required
+          />
+          {errors.email && <span className="pilot-field-error" id="email-error" role="alert">{errors.email.message}</span>}
+        </div>
+
+        <div className="pilot-field">
+          <label htmlFor="company">Company <span className="pilot-optional">Optional</span></label>
+          <input
+            id="company"
+            type="text"
+            autoComplete="organization"
+            maxLength={160}
+            {...register('company')}
+            aria-invalid={Boolean(errors.company)}
+            aria-describedby={errors.company ? 'company-error' : undefined}
+          />
+          {errors.company && <span className="pilot-field-error" id="company-error" role="alert">{errors.company.message}</span>}
+        </div>
+      </div>
+
+      <div className="pilot-field">
+        <label htmlFor="message">Message <span className="pilot-optional">Optional</span></label>
+        <textarea
+          id="message"
+          rows={4}
+          maxLength={2000}
+          {...register('message')}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? 'message-error' : undefined}
+        />
+        {errors.message && <span className="pilot-field-error" id="message-error" role="alert">{errors.message.message}</span>}
+      </div>
+
+      <div>
+        <label className="contact-consent" htmlFor="consent">
+          <input
+            id="consent"
+            type="checkbox"
+            {...register('consent')}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={errors.consent ? 'consent-error' : undefined}
+            required
+          />
+          <span>I consent to being contacted by JobCred about this inquiry.</span>
+        </label>
+        {errors.consent && <span className="pilot-field-error" id="consent-error" role="alert">{errors.consent.message}</span>}
+      </div>
+
+      <button className="button button-primary pilot-submit" type="submit">
+        Submit request<ArrowUpRight aria-hidden="true" />
+      </button>
+      <p className="pilot-privacy-note">UI prototype only. This form does not send or store your information.</p>
+    </form>
+  )
+}

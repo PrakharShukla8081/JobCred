@@ -218,12 +218,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .difference-section { padding-block: 103px 111px; }
 .difference-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 39px; }
+.about-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .difference-card { min-height: 242px; padding: 24px 24px 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--white); }
 .difference-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: var(--cloud); color: var(--teal); }
 .difference-icon svg { width: 19px; height: 19px; }
 .difference-kicker { display: block; margin-top: 21px; color: var(--teal); font-size: 10px; font-weight: 750; letter-spacing: .9px; text-transform: uppercase; }
 .difference-card h3 { margin: 8px 0; color: var(--navy); font-size: 18px; line-height: 1.3; font-weight: 680; letter-spacing: -.35px; }
 .difference-card p { max-width: 310px; margin: 0; color: var(--navy); opacity: .73; font-size: 13px; line-height: 1.65; }
+.about-team-card { max-width: 430px; min-height: 0; margin: 39px auto 0; }
 
 .evidence-section { padding-block: 78px; background: var(--cloud); }
 .evidence-inner { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 75px; }
@@ -377,11 +379,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pilot-field label { color: var(--navy); font-size: 13px; font-weight: 650; }
 .pilot-field label span[aria-hidden="true"] { color: var(--teal); }
 .pilot-optional, .pilot-field-hint { color: var(--navy); opacity: .65; font-size: 12px; font-weight: 400; }
-.pilot-field input, .pilot-field textarea { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--navy); font: inherit; font-size: 14px; line-height: 1.5; }
+.pilot-field input, .pilot-field textarea, .pilot-field select { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--navy); font: inherit; font-size: 14px; line-height: 1.5; }
 .pilot-field textarea { min-height: 112px; resize: vertical; }
 .pilot-field input::placeholder, .pilot-field textarea::placeholder { color: var(--navy); opacity: .55; }
-.pilot-field input[aria-invalid="true"], .pilot-field textarea[aria-invalid="true"] { border-color: var(--amber); }
+.pilot-field input[aria-invalid="true"], .pilot-field textarea[aria-invalid="true"], .pilot-field select[aria-invalid="true"] { border-color: var(--amber); }
 .pilot-field-error { color: var(--amber); font-size: 12px; line-height: 1.45; }
+.contact-consent { display: flex; align-items: flex-start; gap: var(--space-3); color: var(--navy); font-size: 13px; line-height: 1.5; cursor: pointer; }
+.contact-consent input { width: 18px; height: 18px; flex: 0 0 18px; margin: 1px 0 0; accent-color: var(--teal); }
 .pilot-form-message { margin: 0; padding: 11px 13px; border-radius: 8px; color: var(--navy); font-size: 13px; line-height: 1.5; }
 .pilot-form-message-success { background: var(--cloud); }.pilot-form-message-error { background: color-mix(in srgb, var(--amber) 9%, var(--white)); }
 .pilot-submit { width: 100%; cursor: pointer; }
