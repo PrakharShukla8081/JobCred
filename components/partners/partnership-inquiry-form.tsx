@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { ArrowUpRight } from 'lucide-react'
+import { submitLead } from '@/server/leads/actions'
+import type { LeadActionState } from '@/server/leads/actions'
 
 const partnershipTypes = [
   'learning-platform',
@@ -25,9 +27,12 @@ type PartnershipInquiryValues = z.infer<typeof partnershipInquirySchema>
 
 export function PartnershipInquiryForm() {
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [serverState, setServerState] = useState<LeadActionState | null>(null)
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<PartnershipInquiryValues>({
     resolver: zodResolver(partnershipInquirySchema),
@@ -40,17 +45,43 @@ export function PartnershipInquiryForm() {
     },
   })
 
-  const onSubmit = handleSubmit(() => {
-    setIsSubmitted(true)
+  const onSubmit = handleSubmit(async (_values, event) => {
+    setServerState(null)
+    setIsSubmitting(true)
+    try {
+      const formData = new FormData(event?.currentTarget as HTMLFormElement)
+      const result = await submitLead({ status: 'idle', message: '' }, formData)
+      setServerState(result)
+
+      if (result.status === 'success') {
+        setIsSubmitted(true)
+      } else {
+        const fieldNames = ['name', 'email', 'organization', 'partnershipType', 'message'] as const
+        for (const field of fieldNames) {
+          const message = result.fieldErrors?.[field]
+          if (message) setError(field, { type: 'server', message })
+        }
+      }
+    } catch {
+      setServerState({
+        status: 'error',
+        message: 'We could not submit your inquiry right now. Please try again.',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   })
 
   if (isSubmitted) {
     return (
       <div className="pilot-form">
         <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">
-          Form validated. This UI-only prototype did not send or save your information.
+          {serverState?.message}
         </p>
-        <button className="button button-text" type="button" onClick={() => setIsSubmitted(false)}>
+        <button className="button button-text" type="button" onClick={() => {
+          setIsSubmitted(false)
+          setServerState(null)
+        }}>
           Edit inquiry
         </button>
       </div>
@@ -58,7 +89,12 @@ export function PartnershipInquiryForm() {
   }
 
   return (
-    <form className="pilot-form" onSubmit={onSubmit} noValidate>
+    <form id="partnership-inquiry-form" className="pilot-form" onSubmit={onSubmit} noValidate>
+      <input type="hidden" name="type" value="partnership" />
+      <div className="pilot-honeypot" aria-hidden="true">
+        <label htmlFor="partnership-website">Leave this field empty</label>
+        <input id="partnership-website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="pilot-form-grid">
         <div className="pilot-field">
           <label htmlFor="name">Name<span aria-hidden="true"> *</span></label>
@@ -137,10 +173,14 @@ export function PartnershipInquiryForm() {
         {errors.message && <span className="pilot-field-error" id="message-error" role="alert">{errors.message.message}</span>}
       </div>
 
-      <button className="button button-primary pilot-submit" type="submit">
-        Send partnership inquiry<ArrowUpRight aria-hidden="true" />
+      {serverState?.status === 'error' && (
+        <p className="pilot-form-message pilot-form-message-error" role="alert">{serverState.message}</p>
+      )}
+
+      <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Submitting…' : 'Send partnership inquiry'}<ArrowUpRight aria-hidden="true" />
       </button>
-      <p className="pilot-privacy-note">UI prototype only. This form does not send or store your information.</p>
+      <p className="pilot-privacy-note">Your details are used to respond to your inquiry.</p>
     </form>
   )
 }

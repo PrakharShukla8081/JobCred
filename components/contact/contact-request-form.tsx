@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { ArrowUpRight } from 'lucide-react'
+import { submitLead } from '@/server/leads/actions'
+import type { LeadActionState } from '@/server/leads/actions'
 
 const contactRequestSchema = z.object({
   type: z.enum(['employer-pilot', 'general-contact', 'partnership']),
@@ -19,9 +21,12 @@ type ContactRequestValues = z.infer<typeof contactRequestSchema>
 
 export function ContactRequestForm() {
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [serverState, setServerState] = useState<LeadActionState | null>(null)
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<ContactRequestValues>({
     resolver: zodResolver(contactRequestSchema),
@@ -35,17 +40,43 @@ export function ContactRequestForm() {
     },
   })
 
-  const onSubmit = handleSubmit(() => {
-    setIsSubmitted(true)
+  const onSubmit = handleSubmit(async (_values, event) => {
+    setServerState(null)
+    setIsSubmitting(true)
+    try {
+      const formData = new FormData(event?.currentTarget as HTMLFormElement)
+      const result = await submitLead({ status: 'idle', message: '' }, formData)
+      setServerState(result)
+
+      if (result.status === 'success') {
+        setIsSubmitted(true)
+      } else {
+        const fieldNames = ['type', 'name', 'email', 'company', 'message', 'consent'] as const
+        for (const field of fieldNames) {
+          const message = result.fieldErrors?.[field]
+          if (message) setError(field, { type: 'server', message })
+        }
+      }
+    } catch {
+      setServerState({
+        status: 'error',
+        message: 'We could not submit your request right now. Please try again.',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   })
 
   if (isSubmitted) {
     return (
       <div className="pilot-form">
         <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">
-          Form validated. This UI-only prototype did not send or save your information.
+          {serverState?.message}
         </p>
-        <button className="button button-text" type="button" onClick={() => setIsSubmitted(false)}>
+        <button className="button button-text" type="button" onClick={() => {
+          setIsSubmitted(false)
+          setServerState(null)
+        }}>
           Edit request
         </button>
       </div>
@@ -53,7 +84,11 @@ export function ContactRequestForm() {
   }
 
   return (
-    <form className="pilot-form" onSubmit={onSubmit} noValidate>
+    <form id="contact-request-form" className="pilot-form" onSubmit={onSubmit} noValidate>
+      <div className="pilot-honeypot" aria-hidden="true">
+        <label htmlFor="contact-website">Leave this field empty</label>
+        <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="pilot-form-grid">
         <div className="pilot-field">
           <label htmlFor="type">Type<span aria-hidden="true"> *</span></label>
@@ -144,10 +179,14 @@ export function ContactRequestForm() {
         {errors.consent && <span className="pilot-field-error" id="consent-error" role="alert">{errors.consent.message}</span>}
       </div>
 
-      <button className="button button-primary pilot-submit" type="submit">
-        Submit request<ArrowUpRight aria-hidden="true" />
+      {serverState?.status === 'error' && (
+        <p className="pilot-form-message pilot-form-message-error" role="alert">{serverState.message}</p>
+      )}
+
+      <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Submitting…' : 'Submit request'}<ArrowUpRight aria-hidden="true" />
       </button>
-      <p className="pilot-privacy-note">UI prototype only. This form does not send or store your information.</p>
+      <p className="pilot-privacy-note">Your details are used to respond to your inquiry.</p>
     </form>
   )
 }

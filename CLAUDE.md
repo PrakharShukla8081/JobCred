@@ -32,7 +32,7 @@ Employers NEVER search or browse candidates. They only see reviewed + consented 
 - Use ONLY dummy/synthetic data in dev. Never send real candidate data to free AI tiers.
 
 ## Stack
-Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, Prisma + PostgreSQL (Neon), Zod validation, React Hook Form, Auth.js (or Better Auth), private file storage (Supabase private bucket or S3/R2), email via Resend (or similar).
+Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, Drizzle ORM + PostgreSQL (Neon), Zod validation, React Hook Form, Auth.js (or Better Auth), private file storage (Supabase private bucket or S3/R2), email via Resend (or similar).
 Server logic goes in `server/` modules (jobs, candidates, matching, ai, reviews, shortlists, consent, audit). Keep business logic out of route handlers so it can be extracted later.
 AI access only through `server/ai/AIService` with provider adapters (Gemini / OpenAI). Validate every AI output with Zod before saving. Store model, prompt_version, input_hash per run.
 Long jobs (resume parsing, bulk matching) run as background jobs (Inngest / Trigger.dev), not in request handlers.

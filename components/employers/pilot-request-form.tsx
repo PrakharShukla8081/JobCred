@@ -2,10 +2,10 @@
 
 import { useActionState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { submitPilotRequest } from '@/app/employers/actions'
-import type { PilotRequestState } from '@/app/employers/actions'
+import { submitLead } from '@/server/leads/actions'
+import type { LeadActionState } from '@/server/leads/actions'
 
-const initialState: PilotRequestState = { status: 'idle', message: '' }
+const initialState: LeadActionState = { status: 'idle', message: '' }
 
 const fields = [
   { name: 'name', label: 'Name', autoComplete: 'name', maxLength: 120, required: true },
@@ -15,10 +15,11 @@ const fields = [
 ] as const
 
 export function PilotRequestForm() {
-  const [state, formAction, isPending] = useActionState(submitPilotRequest, initialState)
+  const [state, formAction, isPending] = useActionState(submitLead, initialState)
 
   return (
     <form action={formAction} className="pilot-form">
+      <input type="hidden" name="type" value="employer_pilot" />
       <div className="pilot-form-grid">
         {fields.map((field) => {
           const error = state.fieldErrors?.[field.name]
