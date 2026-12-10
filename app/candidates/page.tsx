@@ -1,12 +1,13 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, LockKeyhole, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
 import { SiteHeader, Wordmark } from '@/components/site-header'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'For Candidates | JobCred',
-  description: 'Build a clear skills profile, understand what supports each skill, and stay in control of what you share with JobCred.',
-}
+export const metadata = createPageMetadata(
+  'For Candidates | JobCred',
+  'Build a clear skills profile and stay in control of what you share with JobCred.',
+  '/candidates',
+)
 
 const evidenceLabels = [
   { title: 'Self-reported', text: 'Information and skills you choose to include in your profile.', letter: 'S' },
@@ -22,8 +23,9 @@ const principles = [
 
 export default function CandidatesPage() {
   return (
-    <main className="candidate-page font-sans" id="top">
+    <>
       <SiteHeader variant="candidates" />
+      <main className="candidate-page font-sans" id="main-content" tabIndex={-1}>
 
       <section className="candidate-hero candidate-shell">
         <div className="candidate-hero-copy">
@@ -31,7 +33,7 @@ export default function CandidatesPage() {
           <h1>Your experience is more than a job title.</h1>
           <p>Build a profile that brings your skills, experience, and supporting evidence into focus—so you can decide how to present your story.</p>
           <div className="candidate-hero-actions">
-            <Link className="button button-primary" href="mailto:hello@jobcred.com?subject=Career%20development">Explore Career Development<ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight aria-hidden="true" /></Link>
             <Link className="text-link" href="#profile">See how your profile works<ArrowRight aria-hidden="true" /></Link>
           </div>
           <p className="candidate-hero-note"><UserRound aria-hidden="true" />Your profile is about your skills—not an automated hiring decision.</p>
@@ -54,7 +56,7 @@ export default function CandidatesPage() {
             <span className="eyebrow"><span className="eyebrow-dot" />Build a profile</span>
             <h2 id="candidate-profile-heading">Make the work behind your skills easier to see.</h2>
             <p>Capture the experience and skills you want others to understand. Add context and supporting materials when they help tell the story.</p>
-            <Link className="text-link" href="mailto:hello@jobcred.com?subject=Career%20development">Explore Career Development<ArrowRight aria-hidden="true" /></Link>
+            <Link className="text-link" href="/contact#contact-form">Explore Career Development<ArrowRight aria-hidden="true" /></Link>
           </div>
           <div className="candidate-evidence-panel">
             <div className="candidate-evidence-panel-heading"><div><span className="candidate-card-overline">CLEAR LABELS</span><h3>Know where each signal comes from.</h3></div><FileCheck2 aria-hidden="true" /></div>
@@ -85,10 +87,11 @@ export default function CandidatesPage() {
 
       <section className="candidate-cta candidate-shell">
         <div><span className="eyebrow"><span className="eyebrow-dot" />Your next chapter</span><h2>Explore Career Development.</h2><p>Start a conversation about building a profile that reflects your experience and goals.</p></div>
-        <Link className="button button-primary" href="mailto:hello@jobcred.com?subject=Career%20development">Explore Career Development<ArrowUpRight aria-hidden="true" /></Link>
+        <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight aria-hidden="true" /></Link>
       </section>
 
-      <footer className="employer-footer"><div className="candidate-shell employer-footer-inner"><Wordmark href="/" /><p>Talent intelligence with a human point of view.</p><Link className="text-link" href="/#trust">Trust &amp; privacy<ArrowRight aria-hidden="true" /></Link></div></footer>
-    </main>
+      </main>
+      <footer className="employer-footer"><div className="candidate-shell employer-footer-inner"><Wordmark href="/" /><p>Talent intelligence with a human point of view.</p><Link className="text-link" href="/how-it-works">How it works<ArrowRight aria-hidden="true" /></Link><Link className="text-link" href="/#trust">Trust &amp; privacy<ArrowRight aria-hidden="true" /></Link></div></footer>
+    </>
   )
 }

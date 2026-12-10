@@ -1,12 +1,13 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
 import { SiteHeader, Wordmark } from '@/components/site-header'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'About | JobCred',
-  description: 'Learn about JobCred’s mission, vision, values, and approach to thoughtful talent decisions.',
-}
+export const metadata = createPageMetadata(
+  'About | JobCred',
+  'Learn about JobCred’s mission, values, and approach to thoughtful talent decisions.',
+  '/about',
+)
 
 const values = [
   {
@@ -38,8 +39,9 @@ const values = [
 
 export default function AboutPage() {
   return (
-    <main className="about-page" id="top">
+    <>
       <SiteHeader variant="about" />
+      <main className="about-page" id="main-content" tabIndex={-1}>
 
       <section className="resources-hero section-wrap" aria-labelledby="about-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />About JobCred</span>
@@ -115,15 +117,16 @@ export default function AboutPage() {
         </div>
       </section>
 
+      </main>
       <footer className="site-footer">
         <div className="footer-main section-wrap">
           <div className="footer-brand"><Wordmark /><p>Talent intelligence with a human point of view.</p></div>
-          <div className="footer-column"><span>Explore</span><Link href="/employers">For employers</Link><Link href="/candidates">For candidates</Link><Link href="/#how-it-works">How it works</Link></div>
-          <div className="footer-column"><span>Company</span><Link href="#mission">About JobCred</Link><Link href="mailto:hello@jobcred.com?subject=Partnership">Partners</Link><Link href="/#trust">Trust &amp; privacy</Link></div>
-          <div className="footer-column footer-contact"><span>Get in touch</span><a href="mailto:hello@jobcred.com">hello@jobcred.com</a><p>Let’s make talent decisions more thoughtful.</p></div>
+          <div className="footer-column"><span>Explore</span><Link href="/employers">For employers</Link><Link href="/candidates">For candidates</Link><Link href="/how-it-works">How it works</Link></div>
+          <div className="footer-column"><span>Company</span><Link href="#mission">About JobCred</Link><Link href="/partners#partnership-inquiry">Partners</Link><Link href="/#trust">Trust &amp; privacy</Link></div>
+          <div className="footer-column footer-contact"><span>Get in touch</span><Link href="/contact">Contact JobCred</Link><p>Let’s make talent decisions more thoughtful.</p></div>
         </div>
         <div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div>
       </footer>
-    </main>
+    </>
   )
 }

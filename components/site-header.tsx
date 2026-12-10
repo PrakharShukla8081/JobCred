@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { HeaderMotion } from '@/components/header-motion'
 
 type SiteHeaderProps = {
   variant?: 'home' | 'employers' | 'candidates' | 'resources' | 'contact' | 'about' | 'partners' | 'trust'
@@ -29,17 +30,17 @@ export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
   const links = [
     { label: 'Employers', href: isEmployers ? '#top' : '/employers' },
     { label: 'Candidates', href: isEmployers ? '/candidates' : isCandidates ? '#top' : '/candidates' },
-    { label: isEmployers ? 'Pilot process' : isCandidates ? 'Your profile' : 'How it works', href: isEmployers ? '#pilot-process' : isCandidates ? '#profile' : isResources || isContact || isAbout || isPartners || isTrust ? '/#how-it-works' : '#how-it-works' },
+    { label: 'How it works', href: '/how-it-works' },
     { label: 'Resources', href: isResources ? '#top' : '/resources' },
     { label: 'About', href: isAbout ? '#mission' : isEmployers || isCandidates || isResources || isContact || isPartners || isTrust ? '/about' : '#difference' },
     { label: 'Partners', href: isPartners ? '#partners' : '/partners' },
     { label: 'Trust & privacy', href: isTrust ? '#top' : '/trust' },
   ]
-  const ctaHref = isEmployers ? '#request-pilot' : isContact ? '#contact-form' : isAbout || isTrust ? '/contact' : isPartners ? '#partnership-inquiry' : isCandidates ? 'mailto:hello@jobcred.com?subject=Career%20development' : 'mailto:hello@jobcred.com?subject=Hiring%20pilot'
-  const ctaLabel = isEmployers || isContact ? 'Request a Pilot' : isPartners ? 'Partnership inquiry' : isTrust ? 'Contact JobCred' : isCandidates ? 'Explore Career Development' : 'Discuss a hiring pilot'
+  const ctaHref = isEmployers ? '#request-pilot' : isContact ? '#contact-form' : isAbout || isTrust ? '/contact' : isPartners ? '#partnership-inquiry' : '/contact#contact-form'
+  const ctaLabel = variant === 'home' || isEmployers || isContact ? 'Discuss a Hiring Pilot' : isPartners ? 'Partnership inquiry' : isTrust ? 'Contact JobCred' : isCandidates ? 'Explore Career Development' : 'Discuss a hiring pilot'
 
   return (
-    <header className="site-header">
+    <HeaderMotion>
       <div className="header-inner">
         <Wordmark href="/" />
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -56,6 +57,6 @@ export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
           </nav>
         </details>
       </div>
-    </header>
+    </HeaderMotion>
   )
 }

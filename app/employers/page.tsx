@@ -1,13 +1,14 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, CircleHelp, Clock3, FileCheck2, Files, ListChecks, SearchCheck, ShieldCheck } from 'lucide-react'
 import { PilotRequestForm } from '@/components/employers/pilot-request-form'
 import { SiteHeader, Wordmark } from '@/components/site-header'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'For Employers | JobCred',
-  description: 'Build a reviewed shortlist from structured role requirements, relevant evidence, and human quality review.',
-}
+export const metadata = createPageMetadata(
+  'For Employers | JobCred',
+  'Build a reviewed shortlist from structured role requirements, relevant evidence, and human quality review.',
+  '/employers',
+)
 
 const problems = [
   {
@@ -78,7 +79,7 @@ function ShortlistReport() {
       <div className="report-candidate">
         <div>
           <span className="report-label">CANDIDATE</span>
-          <h3>Candidate A</h3>
+          <strong>Candidate A</strong>
           <p>Backend Developer</p>
         </div>
         <div className="match-band">
@@ -117,8 +118,9 @@ function ShortlistReport() {
 
 export default function EmployersPage() {
   return (
-    <main className="employers-page font-sans" id="top">
+    <>
       <SiteHeader variant="employers" />
+      <main className="employers-page font-sans" id="main-content" tabIndex={-1}>
 
       <section className="employer-hero employer-shell">
         <div className="employer-hero-copy">
@@ -233,13 +235,15 @@ export default function EmployersPage() {
         </div>
       </section>
 
+      </main>
       <footer className="employer-footer">
         <div className="employer-shell employer-footer-inner">
           <Wordmark href="/" />
           <p>Talent intelligence with a human point of view.</p>
+          <Link className="text-link" href="/how-it-works">How it works<ArrowRight aria-hidden="true" /></Link>
           <Link className="text-link" href="/#trust">Trust &amp; privacy<ArrowRight aria-hidden="true" /></Link>
         </div>
       </footer>
-    </main>
+    </>
   )
 }

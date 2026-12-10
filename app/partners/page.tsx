@@ -1,13 +1,14 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, FileCheck2, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
 import { PartnershipInquiryForm } from '@/components/partners/partnership-inquiry-form'
 import { SiteHeader, Wordmark } from '@/components/site-header'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Partners | JobCred',
-  description: 'Explore partnership conversations with JobCred across learning, assessment, training, and HR technology.',
-}
+export const metadata = createPageMetadata(
+  'Partners | JobCred',
+  'Explore partnership conversations across learning, assessment, training, and HR technology.',
+  '/partners',
+)
 
 const partnerTypes = [
   {
@@ -52,8 +53,9 @@ const partnershipPrinciples = [
 
 export default function PartnersPage() {
   return (
-    <main className="resources-page" id="top">
+    <>
       <SiteHeader variant="partners" />
+      <main className="resources-page" id="main-content" tabIndex={-1}>
 
       <section className="resources-hero section-wrap" aria-labelledby="partners-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />Partnerships</span>
@@ -132,15 +134,16 @@ export default function PartnersPage() {
         </div>
       </section>
 
+      </main>
       <footer className="site-footer">
         <div className="footer-main section-wrap">
           <div className="footer-brand"><Wordmark href="/" /><p>Talent intelligence with a human point of view.</p></div>
-          <div className="footer-column"><span>Explore</span><Link href="/employers">For employers</Link><Link href="/candidates">For candidates</Link><Link href="/#how-it-works">How it works</Link></div>
+          <div className="footer-column"><span>Explore</span><Link href="/employers">For employers</Link><Link href="/candidates">For candidates</Link><Link href="/how-it-works">How it works</Link></div>
           <div className="footer-column"><span>Company</span><Link href="/about">About JobCred</Link><Link href="#partners">Partners</Link><Link href="/#trust">Trust &amp; privacy</Link></div>
-          <div className="footer-column footer-contact"><span>Get in touch</span><a href="mailto:hello@jobcred.com">hello@jobcred.com</a><p>Let’s make talent decisions more thoughtful.</p></div>
+          <div className="footer-column footer-contact"><span>Get in touch</span><Link href="/contact">Contact JobCred</Link><p>Let’s make talent decisions more thoughtful.</p></div>
         </div>
         <div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div>
       </footer>
-    </main>
+    </>
   )
 }

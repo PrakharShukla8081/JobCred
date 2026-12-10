@@ -1,6 +1,8 @@
 import { Analytics } from '@vercel/analytics/next'
 import { Inter, Geist_Mono } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
+import { MotionEffects } from '@/components/motion-effects'
+import { allowIndexing, siteOrigin } from '@/lib/seo'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -10,6 +12,16 @@ export const metadata: Metadata = {
   title: 'JobCred — Hire better. Become better.',
   description: 'Evidence-based talent decisions with AI-assisted analysis and human review. JobCred helps employers understand skills and candidates build their next chapter.',
   generator: 'JobCred',
+  openGraph: {
+    title: 'JobCred — Hire better. Become better.',
+    description: 'Evidence-based talent decisions with AI-assisted analysis and human review.',
+    url: siteOrigin,
+    siteName: 'JobCred',
+    type: 'website',
+  },
+  robots: allowIndexing
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
   icons: {
     icon: [
       {
@@ -42,6 +54,8 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background">
       <body className={`${inter.variable} ${geistMono.variable} font-sans antialiased`}>
+        <MotionEffects />
+        <a className="skip-link" href="#main-content">Skip to content</a>
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

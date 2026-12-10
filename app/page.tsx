@@ -1,7 +1,15 @@
 import Link from 'next/link'
 import { SiteHeader, Wordmark } from '@/components/site-header'
 import { HowItWorks } from '@/components/how-it-works'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, FileCheck2, LockKeyhole, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
+import { HomeHero } from '@/components/home-hero'
+import { createPageMetadata } from '@/lib/seo'
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, FileCheck2, LockKeyhole, ScanSearch, Sparkles, UserRoundCheck } from 'lucide-react'
+
+export const metadata = createPageMetadata(
+  'JobCred — Hire better. Become better.',
+  'Thoughtful talent decisions start with relevant skills evidence, AI assistance, and human judgment.',
+  '/',
+)
 
 const journeys = [
   {
@@ -48,36 +56,6 @@ function SectionIntro({ eyebrow, title, description, align = 'left' }: { eyebrow
   )
 }
 
-function EvidencePreview() {
-  return (
-    <div className="evidence-visual" aria-label="Illustrative candidate evidence card">
-      <div className="visual-orbit orbit-one" />
-      <div className="visual-orbit orbit-two" />
-      <div className="orbit-node node-one" /><div className="orbit-node node-two" /><div className="orbit-node node-three" />
-      <div className="evidence-card-wrap">
-        <div className="evidence-card">
-          <div className="evidence-card-top"><span className="micro-label">CANDIDATE PROFILE</span><span className="status-pill"><span /> In review</span></div>
-          <div className="profile-row">
-            <div className="avatar-placeholder" aria-hidden="true">A</div>
-            <div><strong>Candidate A</strong><span>Backend Developer</span></div>
-            <span className="profile-menu" aria-hidden="true">···</span>
-          </div>
-          <div className="card-rule" />
-          <div className="skills-heading"><span>Skills in context</span><span className="micro-label">4 SKILLS</span></div>
-          <div className="skill-line"><div className="skill-icon"><Check /></div><div className="skill-copy"><strong>Node.js</strong></div><span className="skill-tag skill-tag-document">Document-supported</span></div>
-          <div className="skill-line"><div className="skill-icon"><Check /></div><div className="skill-copy"><strong>Express</strong></div><span className="skill-tag skill-tag-self">Self-reported</span></div>
-          <div className="skill-line"><div className="skill-icon"><Check /></div><div className="skill-copy"><strong>MongoDB</strong></div><span className="skill-tag skill-tag-document">Document-supported</span></div>
-          <div className="skill-line skill-gap"><div className="gap-icon">?</div><div className="skill-copy"><strong>REST APIs</strong></div><span className="needs-pill">Needs evidence</span></div>
-          <div className="review-stamp"><span className="review-check"><Check /></span><span><strong>Reviewed by JobCred</strong><small>Human review included</small></span><ShieldCheck className="review-shield" aria-hidden="true" /></div>
-          <div className="card-foot"><span>Not a hiring recommendation</span></div>
-        </div>
-        <span className="illustrative-label">Illustrative example</span>
-      </div>
-      <div className="visual-caption"><span className="caption-line" />Skills, considered in context</div>
-    </div>
-  )
-}
-
 function JourneyCard({ item }: { item: (typeof journeys)[number] }) {
   const Icon = item.icon
   return (
@@ -92,19 +70,11 @@ function JourneyCard({ item }: { item: (typeof journeys)[number] }) {
 
 export default function Page() {
   return (
-    <main id="top">
+    <>
       <SiteHeader variant="home" />
+      <main id="main-content" tabIndex={-1}>
 
-      <section className="hero section-wrap">
-        <div className="hero-copy">
-          <span className="eyebrow"><span className="eyebrow-dot" />A more thoughtful way forward</span>
-          <h1>Hire better.<br /><span>Become better.</span></h1>
-          <p className="hero-description">Better talent decisions start with better evidence. JobCred brings AI-assisted skills analysis and human judgment together—while helping people understand what they can grow into.</p>
-          <div className="hero-actions"><Link className="button button-primary" href="mailto:hello@jobcred.com?subject=Hiring%20pilot">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link><Link className="button button-text" href="#candidates">Explore career development<ArrowDownRight aria-hidden="true" /></Link></div>
-          <div className="hero-footnote"><span className="footnote-rule" />Not a job portal. A clearer way to understand potential.</div>
-        </div>
-        <EvidencePreview />
-      </section>
+      <HomeHero />
 
       <section className="journeys section-wrap" aria-labelledby="journeys-heading">
         <div className="journey-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />One platform, two journeys</span><h2 id="journeys-heading">Better outcomes start<br />with better understanding.</h2></div><p>Whether you’re building a team or building your next chapter, make the skills behind the story easier to see.</p></div>
@@ -130,9 +100,10 @@ export default function Page() {
 
       <section className="trust-strip section-wrap" id="trust" aria-labelledby="trust-heading"><div className="trust-title"><span className="eyebrow"><span className="eyebrow-dot" />Built with care</span><h2 id="trust-heading">Trust isn’t a feature.<br />It’s how we work.</h2><Link className="text-link" href="/trust">Trust and privacy<ArrowRight aria-hidden="true" /></Link></div><ul className="trust-list"><li><span><Check /></span>Consent before sharing</li><li><span><Check /></span>Explainable recommendations</li><li><span><Check /></span>Correction and deletion</li><li><span><Check /></span>Human accountability</li></ul></section>
 
-      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><h2>Start with a conversation.</h2><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="mailto:hello@jobcred.com?subject=Hiring%20pilot">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link><Link className="button button-outline-light" href="#candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><span className="closing-watermark" aria-hidden="true">JC</span></div></section>
+      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><h2>Start with a conversation.</h2><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link><Link className="button button-outline-light" href="#candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><span className="closing-watermark" aria-hidden="true">JC</span></div></section>
 
-      <footer className="site-footer"><div className="footer-main section-wrap"><div className="footer-brand"><Wordmark /><p>Talent intelligence with a human point of view.</p></div><div className="footer-column"><span>Explore</span><Link href="#employers">For employers</Link><Link href="#candidates">For candidates</Link><Link href="#how-it-works">How it works</Link></div><div className="footer-column"><span>Company</span><Link href="#difference">About JobCred</Link><Link href="mailto:hello@jobcred.com?subject=Partnership">Partners</Link><Link href="#trust">Trust &amp; privacy</Link></div><div className="footer-column footer-contact"><span>Get in touch</span><a href="mailto:hello@jobcred.com">hello@jobcred.com</a><p>Let’s make talent decisions more thoughtful.</p></div></div><div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div></footer>
-    </main>
+      </main>
+      <footer className="site-footer"><div className="footer-main section-wrap"><div className="footer-brand"><Wordmark /><p>Talent intelligence with a human point of view.</p></div><div className="footer-column"><span>Explore</span><Link href="#employers">For employers</Link><Link href="#candidates">For candidates</Link><Link href="/how-it-works">How it works</Link></div><div className="footer-column"><span>Company</span><Link href="#difference">About JobCred</Link><Link href="/partners#partnership-inquiry">Partners</Link><Link href="#trust">Trust &amp; privacy</Link></div><div className="footer-column footer-contact"><span>Get in touch</span><Link href="/contact">Contact JobCred</Link><p>Let’s make talent decisions more thoughtful.</p></div></div><div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div></footer>
+    </>
   )
 }

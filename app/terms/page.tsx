@@ -1,10 +1,11 @@
-import type { Metadata } from 'next'
 import { LegalDraftPlaceholder } from '@/components/legal-draft-placeholder'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Terms Draft | JobCred',
-  description: 'JobCred Terms placeholder, pending legal review.',
-}
+export const metadata = createPageMetadata(
+  'Terms Draft | JobCred',
+  'Read the draft JobCred Terms placeholder, pending legal review.',
+  '/terms',
+)
 
 export default function TermsPage() {
   return (

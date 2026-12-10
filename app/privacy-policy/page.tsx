@@ -1,10 +1,11 @@
-import type { Metadata } from 'next'
 import { LegalDraftPlaceholder } from '@/components/legal-draft-placeholder'
+import { createPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy Draft | JobCred',
-  description: 'JobCred Privacy Policy placeholder, pending legal review.',
-}
+export const metadata = createPageMetadata(
+  'Privacy Policy Draft | JobCred',
+  'Read the draft JobCred Privacy Policy placeholder, pending legal review.',
+  '/privacy-policy',
+)
 
 export default function PrivacyPolicyPage() {
   return (
