@@ -1,0 +1,7 @@
+# TODO: Replace @OWNER with real GitHub usernames before relying on these rules.
+apps/api/** @OWNER
+packages/shared/** @OWNER
+**/*auth* @OWNER
+**/*consent* @OWNER
+apps/web/lib/db/schema.ts @OWNER
+apps/web/drizzle/** @OWNER
