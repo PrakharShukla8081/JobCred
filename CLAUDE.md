@@ -7,6 +7,11 @@ Talent intelligence + career development platform. Tagline: "Hire better. Become
 NOT a job portal, NOT a staffing agency, NOT a background-verification company.
 Flow: Employer submits a role brief -> JobCred + employer agree criteria -> discovery among CONSENTED candidates -> AI-assisted evidence review -> human reviewer approves -> employer gets a reviewed shortlist report -> employer feedback.
 
+## Repository layout and database boundary
+- This repository is a pnpm workspace. The Next.js website lives in `apps/web`; shared packages belong in `packages/*`; the future API app belongs in `apps/api`.
+- The database is intended to be accessed only by `apps/api`. Temporarily, the website lead form writes directly to the database; treat that as an exception, not a pattern for new features.
+- Run workspace commands from the repository root. Web app configuration, routes, and source files are owned by `apps/web`.
+
 ## Scope: PHASE 1 ONLY
 IN: marketing website (9 pages), lead/pilot forms, employer intake, candidate signup/invite + profile + CV upload, two-stage consent, AI skill extraction, structured matching, reviewer workflow, shortlist report (web + PDF), employer feedback, basic admin.
 OUT (do not build): candidate skill-gap reports, course recommendations, portfolios, employer self-search of candidates, public job posting, partner portal, payments, WhatsApp/SMS, Google login, built-in assessments, scraping of any kind.
@@ -33,8 +38,8 @@ Employers NEVER search or browse candidates. They only see reviewed + consented 
 
 ## Stack
 Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, Drizzle ORM + PostgreSQL (Neon), Zod validation, React Hook Form, Auth.js (or Better Auth), private file storage (Supabase private bucket or S3/R2), email via Resend (or similar).
-Server logic goes in `server/` modules (jobs, candidates, matching, ai, reviews, shortlists, consent, audit). Keep business logic out of route handlers so it can be extracted later.
-AI access only through `server/ai/AIService` with provider adapters (Gemini / OpenAI). Validate every AI output with Zod before saving. Store model, prompt_version, input_hash per run.
+Server logic goes in `apps/web/server/` modules (jobs, candidates, matching, ai, reviews, shortlists, consent, audit). Keep business logic out of route handlers so it can be extracted later.
+AI access only through `apps/web/server/ai/AIService` with provider adapters (Gemini / OpenAI). Validate every AI output with Zod before saving. Store model, prompt_version, input_hash per run.
 Long jobs (resume parsing, bulk matching) run as background jobs (Inngest / Trigger.dev), not in request handlers.
 
 ## Matching design

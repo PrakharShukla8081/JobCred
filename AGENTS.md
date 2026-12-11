@@ -1,3 +1,11 @@
+# JobCred monorepo
+
+- The pnpm workspace root owns workspace scripts, the lockfile, and package configuration.
+- The Next.js website is in `apps/web`; future shared packages go in `packages/*`; the future API app is `apps/api`.
+- The database should be accessed only by `apps/api`. The website lead form currently writes directly to the database as a temporary exception; do not extend that pattern.
+- The local web environment file belongs at `apps/web/.env.local`. Never commit local `.env` files.
+- For Next.js guidance, read the version-matched docs in `apps/web/node_modules/next/dist/docs/`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
