@@ -1,7 +1,5 @@
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { ResourceLibrary } from '@/components/resources/resource-library'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import { SiteHeader } from '@/components/site-header'
 import { cms } from '@/lib/cms'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -28,14 +26,6 @@ export default async function ResourcesPage() {
         <ResourceLibrary entries={publishedResources} />
       </section>
       </main>
-      <footer className="resources-footer">
-        <div className="section-wrap resources-footer-inner">
-          <Wordmark href="/" />
-          <p>Talent intelligence with a human point of view.</p>
-          <Link className="text-link" href="/how-it-works">How it works<ArrowRight aria-hidden="true" /></Link>
-          <Link className="text-link" href="/">Back to JobCred<ArrowRight aria-hidden="true" /></Link>
-        </div>
-      </footer>
     </>
   )
 }

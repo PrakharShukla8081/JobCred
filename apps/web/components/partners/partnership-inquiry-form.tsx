@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { ArrowUpRight } from 'lucide-react'
+import Link from 'next/link'
 import { submitLead } from '@/server/leads/actions'
 import type { LeadActionState } from '@/server/leads/actions'
 
@@ -21,6 +22,7 @@ const partnershipInquirySchema = z.object({
   organization: z.string().trim().min(1, 'Enter your organization.').max(160, 'Organization must be 160 characters or fewer.'),
   partnershipType: z.string().refine((value) => partnershipTypes.some((type) => type === value), 'Select a partnership type.'),
   message: z.string().trim().max(2000, 'Message must be 2,000 characters or fewer.'),
+  consent: z.boolean().refine((consented) => consented, 'Please consent to being contacted.'),
 })
 
 type PartnershipInquiryValues = z.infer<typeof partnershipInquirySchema>
@@ -43,6 +45,7 @@ export function PartnershipInquiryForm() {
       organization: '',
       partnershipType: '',
       message: '',
+      consent: false,
     },
   })
 
@@ -69,7 +72,7 @@ export function PartnershipInquiryForm() {
         if (result.status === 'success') {
           setIsSubmitted(true)
         } else {
-          const fieldNames = ['name', 'email', 'organization', 'partnershipType', 'message'] as const
+          const fieldNames = ['name', 'email', 'organization', 'partnershipType', 'message', 'consent'] as const
           for (const field of fieldNames) {
             const message = result.fieldErrors?.[field]
             if (message) setError(field, { type: 'server', message })
@@ -191,6 +194,21 @@ export function PartnershipInquiryForm() {
         {errors.message && <span className="pilot-field-error" id="message-error" role="alert">{errors.message.message}</span>}
       </div>
 
+      <div>
+        <label className="contact-consent" htmlFor="consent">
+          <input
+            id="consent"
+            type="checkbox"
+            {...register('consent')}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={errors.consent ? 'consent-error' : undefined}
+            required
+          />
+          <span>I consent to being contacted by JobCred about this inquiry.</span>
+        </label>
+        {errors.consent && <span className="pilot-field-error" id="consent-error" role="alert">{errors.consent.message}</span>}
+      </div>
+
       {serverState?.status === 'error' && (
         <p className="pilot-form-message pilot-form-message-error" role="alert">{serverState.message}</p>
       )}
@@ -198,7 +216,7 @@ export function PartnershipInquiryForm() {
       <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Submitting…' : 'Send partnership inquiry'}<ArrowUpRight aria-hidden="true" />
       </button>
-      <p className="pilot-privacy-note">Your details are used to respond to your inquiry.</p>
+      <p className="pilot-privacy-note">Your details are used to respond to your inquiry. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </form>
   )
 }

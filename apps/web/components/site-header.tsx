@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { HeaderMotion } from '@/components/header-motion'
+import { SiteHeaderNavigation } from '@/components/site-header-navigation'
 
 type SiteHeaderProps = {
   variant?: 'home' | 'employers' | 'candidates' | 'resources' | 'contact' | 'about' | 'partners' | 'trust'
@@ -22,20 +23,10 @@ export function Wordmark({ href = '#top' }: WordmarkProps) {
 export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
   const isEmployers = variant === 'employers'
   const isCandidates = variant === 'candidates'
-  const isResources = variant === 'resources'
   const isContact = variant === 'contact'
   const isAbout = variant === 'about'
   const isPartners = variant === 'partners'
   const isTrust = variant === 'trust'
-  const links = [
-    { label: 'Employers', href: isEmployers ? '#top' : '/employers' },
-    { label: 'Candidates', href: isEmployers ? '/candidates' : isCandidates ? '#top' : '/candidates' },
-    { label: 'How it works', href: '/how-it-works' },
-    { label: 'Resources', href: isResources ? '#top' : '/resources' },
-    { label: 'About', href: isAbout ? '#mission' : isEmployers || isCandidates || isResources || isContact || isPartners || isTrust ? '/about' : '#difference' },
-    { label: 'Partners', href: isPartners ? '#partners' : '/partners' },
-    { label: 'Trust & privacy', href: isTrust ? '#top' : '/trust' },
-  ]
   const ctaHref = isEmployers ? '#request-pilot' : isContact ? '#contact-form' : isAbout || isTrust ? '/contact' : isPartners ? '#partnership-inquiry' : '/contact#contact-form'
   const ctaLabel = variant === 'home' || isEmployers || isContact ? 'Discuss a Hiring Pilot' : isPartners ? 'Partnership inquiry' : isTrust ? 'Contact JobCred' : isCandidates ? 'Explore Career Development' : 'Discuss a hiring pilot'
 
@@ -43,19 +34,10 @@ export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
     <HeaderMotion>
       <div className="header-inner">
         <Wordmark href="/" />
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {links.map((link) => <Link href={link.href} key={link.label}>{link.label}</Link>)}
-        </nav>
+        <SiteHeaderNavigation ctaHref={ctaHref} ctaLabel={ctaLabel} />
         <Link className="button button-small button-dark header-cta" href={ctaHref}>
           {ctaLabel}<ArrowUpRight aria-hidden="true" />
         </Link>
-        <details className="mobile-nav">
-          <summary aria-label="Open navigation"><span /><span /></summary>
-          <nav aria-label="Mobile navigation">
-            {links.map((link) => <Link href={link.href} key={link.label}>{link.label}</Link>)}
-            <Link href={ctaHref}>{ctaLabel}</Link>
-          </nav>
-        </details>
       </div>
     </HeaderMotion>
   )

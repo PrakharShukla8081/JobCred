@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, LockKeyhole, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
 export const metadata = createPageMetadata(
@@ -167,15 +167,6 @@ export default function TrustPage() {
       </section>
 
       </main>
-      <footer className="site-footer">
-        <div className="footer-main section-wrap">
-          <div className="footer-brand"><Wordmark href="/" /><p>Talent intelligence with a human point of view.</p></div>
-          <div className="footer-column"><span>Explore</span><Link href="/employers">For employers</Link><Link href="/candidates">For candidates</Link><Link href="/how-it-works">How it works</Link></div>
-          <div className="footer-column"><span>Company</span><Link href="/about">About JobCred</Link><Link href="/partners">Partners</Link><Link href="#top">Trust &amp; privacy</Link></div>
-          <div className="footer-column footer-contact"><span>Get in touch</span><Link href="/contact">Contact JobCred</Link><p>Let’s make talent decisions more thoughtful.</p></div>
-        </div>
-        <div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div>
-      </footer>
     </>
   )
 }

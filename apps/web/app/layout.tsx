@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { Inter, Geist_Mono } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import { MotionEffects } from '@/components/motion-effects'
+import { SiteFooter } from '@/components/site-footer'
 import { allowIndexing, siteOrigin } from '@/lib/seo'
 import './globals.css'
 
@@ -57,6 +58,7 @@ export default function RootLayout({
         <MotionEffects />
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}
+        <SiteFooter />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

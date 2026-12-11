@@ -16,6 +16,7 @@
     "@base-ui/react": "^1.5.0",
     "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "^7.0.12",
+    "@jobcred/shared": "workspace:*",
     "@vercel/analytics": "1.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

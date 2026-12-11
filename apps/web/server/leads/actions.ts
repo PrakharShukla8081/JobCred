@@ -18,18 +18,23 @@ const partnershipTypes = new Set([
 ])
 
 const leadSubmissionSchema = z.object({
-  type: z.enum(['employer_pilot', 'employer-pilot', 'general-contact', 'partnership']),
+  type: z.enum(['employer_pilot', 'contact', 'partnership', 'candidate_interest']),
   name: z.string().trim().min(1, 'Enter your name.').max(120, 'Name must be 120 characters or fewer.'),
   email: z.string().trim().email('Enter a valid email address.').max(254, 'Email must be 254 characters or fewer.'),
   company: z.string().trim().max(160, 'Company must be 160 characters or fewer.'),
   organization: z.string().trim().max(160, 'Organization must be 160 characters or fewer.'),
   roleToHire: z.string().trim().max(160, 'Role must be 160 characters or fewer.'),
+  isEmployerForm: z.boolean(),
   partnershipType: z.string().trim(),
   isPartnershipForm: z.boolean(),
   message: z.string().trim().max(2000, 'Message must be 2,000 characters or fewer.'),
   consent: z.boolean(),
 }).superRefine((value, context) => {
-  if (value.type === 'employer_pilot') {
+  if (!value.consent) {
+    context.addIssue({ code: 'custom', path: ['consent'], message: 'Please consent to being contacted.' })
+  }
+
+  if (value.type === 'employer_pilot' && value.isEmployerForm) {
     if (!value.company) {
       context.addIssue({ code: 'custom', path: ['company'], message: 'Enter your company.' })
     }
@@ -46,8 +51,6 @@ const leadSubmissionSchema = z.object({
     if (!value.partnershipType || !partnershipTypes.has(value.partnershipType)) {
       context.addIssue({ code: 'custom', path: ['partnershipType'], message: 'Select a partnership type.' })
     }
-  } else if (!value.consent) {
-    context.addIssue({ code: 'custom', path: ['consent'], message: 'Please consent to being contacted.' })
   }
 })
 
@@ -89,6 +92,7 @@ export async function submitLead(
     company: getValue(formData, 'company'),
     organization: getValue(formData, 'organization'),
     roleToHire: getValue(formData, 'roleToHire'),
+    isEmployerForm: formData.has('roleToHire'),
     partnershipType: getValue(formData, 'partnershipType'),
     isPartnershipForm: formData.has('partnershipType'),
     message: getValue(formData, 'message'),
@@ -112,9 +116,7 @@ export async function submitLead(
     return { status: 'error', message: 'Please check the highlighted fields.', fieldErrors }
   }
 
-  const leadType: 'employer_pilot' | 'contact' | 'partnership' = type === 'employer_pilot' || type === 'employer-pilot'
-    ? 'employer_pilot'
-    : type === 'general-contact' ? 'contact' : 'partnership'
+  const leadType = parsed.data.type
   const consentToContact = parsed.data.consent
   const databaseUrl = process.env.DATABASE_URL
   if (!databaseUrl) {

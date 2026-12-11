@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Content } from 'v0-cms/react'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import { SiteHeader } from '@/components/site-header'
 import { cms } from '@/lib/cms'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -43,14 +43,6 @@ export default async function ResourceArticlePage({ params }: ResourcePageProps)
         <Content markdown={resource.body} className="resource-prose" />
       </article>
       </main>
-      <footer className="resources-footer">
-        <div className="section-wrap resources-footer-inner">
-          <Wordmark href="/" />
-          <p>Talent intelligence with a human point of view.</p>
-          <Link className="text-link" href="/how-it-works">How it works</Link>
-          <Link className="text-link" href="/resources">Back to resources</Link>
-        </div>
-      </footer>
     </>
   )
 }

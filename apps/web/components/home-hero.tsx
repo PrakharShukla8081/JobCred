@@ -84,7 +84,7 @@ export function HomeHero() {
         <div className="orbit-node node-one" /><div className="orbit-node node-two" /><div className="orbit-node node-three" />
         <div className="evidence-card-wrap">
           <div className="evidence-card">
-            <div className="evidence-card-top"><span className="micro-label">CANDIDATE PROFILE</span><span className="status-pill"><span /> In review</span></div>
+            <div className="evidence-card-top"><span className="micro-label">CANDIDATE PROFILE</span><span className="status-pill"><span /> Reviewed</span></div>
             <div className="profile-row">
               <div className="avatar-placeholder" aria-hidden="true">A</div>
               <div><strong>Candidate A</strong><span>Backend Developer</span></div>

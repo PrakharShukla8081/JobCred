@@ -1,7 +1,5 @@
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { ContactRequestForm } from '@/components/contact/contact-request-form'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
 export const metadata = createPageMetadata(
@@ -31,14 +29,6 @@ export default function ContactPage() {
       </section>
 
       </main>
-      <footer className="employer-footer">
-        <div className="employer-shell employer-footer-inner">
-          <Wordmark href="/" />
-          <p>Talent intelligence with a human point of view.</p>
-          <Link className="text-link" href="/how-it-works">How it works<ArrowRight aria-hidden="true" /></Link>
-          <Link className="text-link" href="/#trust">Trust &amp; privacy<ArrowRight aria-hidden="true" /></Link>
-        </div>
-      </footer>
     </>
   )
 }

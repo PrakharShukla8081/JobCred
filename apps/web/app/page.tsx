@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import type { ReactNode } from 'react'
+import { SiteHeader } from '@/components/site-header'
 import { HowItWorks } from '@/components/how-it-works'
 import { HomeHero } from '@/components/home-hero'
 import { createPageMetadata } from '@/lib/seo'
@@ -25,9 +26,9 @@ const journeys = [
   {
     id: 'candidates',
     eyebrow: 'For candidates',
-    title: 'Know what you bring. See what’s next.',
-    description: 'Understand your strengths, identify skill gaps, and take practical steps toward the work you want to do.',
-    points: ['Make your skills and experience easier to explain', 'Get a clearer view of areas to develop', 'Choose what you share and when'],
+    title: 'Make your skills and experience easier to understand.',
+    description: 'Build a profile that brings your skills, experience, and supporting evidence into focus—and choose what you share.',
+    points: ['Make your skills and experience easier to explain', 'Add context and supporting materials', 'Choose what you share and when'],
     link: 'Explore career development',
     href: '/candidates',
     icon: ArrowUpRight,
@@ -37,7 +38,7 @@ const journeys = [
 const differentiators = [
   { title: 'Evidence, not just keywords', body: 'Look beyond titles and keyword overlap to understand the work someone can do.', icon: FileCheck2 },
   { title: 'AI assists. Humans decide.', body: 'AI can organize information and surface patterns. People remain accountable for decisions.', icon: Sparkles },
-  { title: 'Candidates stay in control', body: 'Candidates can understand their development areas and choose what they share.', icon: UserRoundCheck },
+  { title: 'Candidates stay in control', body: 'Candidates can understand their profile and choose what they share.', icon: UserRoundCheck },
 ]
 
 const evidence = [
@@ -46,7 +47,7 @@ const evidence = [
   { title: 'Assessed', description: 'Observed through a structured task or evaluation.', marker: 'A' },
 ]
 
-function SectionIntro({ eyebrow, title, description, align = 'left' }: { eyebrow: string; title: string; description?: string; align?: 'left' | 'center' }) {
+function SectionIntro({ eyebrow, title, description, align = 'left' }: { eyebrow: string; title: ReactNode; description?: string; align?: 'left' | 'center' }) {
   return (
     <div className={`section-intro section-intro-${align}`}>
       <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
@@ -90,7 +91,7 @@ export default function Page() {
       </section>
 
       <section className="difference-section section-wrap" id="difference">
-        <SectionIntro eyebrow="What makes it different" title="More signal. More context.\nMore human." description="A thoughtful balance of technology and judgment—designed to serve both sides of a talent decision." />
+        <SectionIntro eyebrow="What makes it different" title={<>More signal. More context.<br />More human.</>} description="A thoughtful balance of technology and judgment—designed to serve both sides of a talent decision." />
         <div className="difference-grid">{differentiators.map((item, index) => { const Icon = item.icon; return <article className="difference-card" key={item.title}><div className="difference-icon"><Icon aria-hidden="true" /></div><span className="difference-kicker">{['A clearer picture', 'A human in the loop', 'Agency by design'][index]}</span><h3>{item.title}</h3><p>{item.body}</p></article> })}</div>
       </section>
 
@@ -100,10 +101,9 @@ export default function Page() {
 
       <section className="trust-strip section-wrap" id="trust" aria-labelledby="trust-heading"><div className="trust-title"><span className="eyebrow"><span className="eyebrow-dot" />Built with care</span><h2 id="trust-heading">Trust isn’t a feature.<br />It’s how we work.</h2><Link className="text-link" href="/trust">Trust and privacy<ArrowRight aria-hidden="true" /></Link></div><ul className="trust-list"><li><span><Check /></span>Consent before sharing</li><li><span><Check /></span>Explainable recommendations</li><li><span><Check /></span>Correction and deletion</li><li><span><Check /></span>Human accountability</li></ul></section>
 
-      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><h2>Start with a conversation.</h2><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link><Link className="button button-outline-light" href="#candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><span className="closing-watermark" aria-hidden="true">JC</span></div></section>
+      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><h2>Start with a conversation.</h2><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link><Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><span className="closing-watermark" aria-hidden="true">JC</span></div></section>
 
       </main>
-      <footer className="site-footer"><div className="footer-main section-wrap"><div className="footer-brand"><Wordmark /><p>Talent intelligence with a human point of view.</p></div><div className="footer-column"><span>Explore</span><Link href="#employers">For employers</Link><Link href="#candidates">For candidates</Link><Link href="/how-it-works">How it works</Link></div><div className="footer-column"><span>Company</span><Link href="#difference">About JobCred</Link><Link href="/partners#partnership-inquiry">Partners</Link><Link href="#trust">Trust &amp; privacy</Link></div><div className="footer-column footer-contact"><span>Get in touch</span><Link href="/contact">Contact JobCred</Link><p>Let’s make talent decisions more thoughtful.</p></div></div><div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div></footer>
     </>
   )
 }

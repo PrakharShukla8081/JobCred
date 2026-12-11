@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { MatchBandLabels } from '@jobcred/shared'
 import { ArrowRight, ArrowUpRight, Check, CircleHelp, Clock3, FileCheck2, Files, ListChecks, SearchCheck, ShieldCheck } from 'lucide-react'
 import { PilotRequestForm } from '@/components/employers/pilot-request-form'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
 export const metadata = createPageMetadata(
@@ -84,7 +85,7 @@ function ShortlistReport() {
         </div>
         <div className="match-band">
           <span className="report-label">MATCH BAND</span>
-          <strong>Strong alignment</strong>
+          <strong>{MatchBandLabels.STRONG}</strong>
         </div>
       </div>
 
@@ -236,14 +237,6 @@ export default function EmployersPage() {
       </section>
 
       </main>
-      <footer className="employer-footer">
-        <div className="employer-shell employer-footer-inner">
-          <Wordmark href="/" />
-          <p>Talent intelligence with a human point of view.</p>
-          <Link className="text-link" href="/how-it-works">How it works<ArrowRight aria-hidden="true" /></Link>
-          <Link className="text-link" href="/#trust">Trust &amp; privacy<ArrowRight aria-hidden="true" /></Link>
-        </div>
-      </footer>
     </>
   )
 }

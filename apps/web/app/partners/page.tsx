@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, FileCheck2, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
 import { PartnershipInquiryForm } from '@/components/partners/partnership-inquiry-form'
-import { SiteHeader, Wordmark } from '@/components/site-header'
+import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
 export const metadata = createPageMetadata(
@@ -111,7 +111,7 @@ export default function PartnersPage() {
           <div className="pilot-contact-copy">
             <span className="eyebrow"><span className="eyebrow-dot" />Start a conversation</span>
             <h2 id="inquiry-heading">Partnership inquiry</h2>
-            <p>Tell us about your organization and the kind of collaboration you have in mind. This form is a UI prototype and will not send your information.</p>
+            <p>Tell us about your organization and the kind of collaboration you have in mind.</p>
           </div>
           <div className="pilot-form-card">
             <PartnershipInquiryForm />
@@ -135,15 +135,6 @@ export default function PartnersPage() {
       </section>
 
       </main>
-      <footer className="site-footer">
-        <div className="footer-main section-wrap">
-          <div className="footer-brand"><Wordmark href="/" /><p>Talent intelligence with a human point of view.</p></div>
-          <div className="footer-column"><span>Explore</span><Link href="/employers">For employers</Link><Link href="/candidates">For candidates</Link><Link href="/how-it-works">How it works</Link></div>
-          <div className="footer-column"><span>Company</span><Link href="/about">About JobCred</Link><Link href="#partners">Partners</Link><Link href="/#trust">Trust &amp; privacy</Link></div>
-          <div className="footer-column footer-contact"><span>Get in touch</span><Link href="/contact">Contact JobCred</Link><p>Let’s make talent decisions more thoughtful.</p></div>
-        </div>
-        <div className="footer-bottom section-wrap"><span>© {new Date().getFullYear()} JobCred. All rights reserved.</span><span>Hire better. Become better.</span></div>
-      </footer>
     </>
   )
 }

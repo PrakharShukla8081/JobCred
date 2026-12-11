@@ -33,7 +33,7 @@ export const EngagementStatus = [
 export type EngagementStatus = (typeof EngagementStatus)[number]
 export const EngagementStatusSchema = z.enum(EngagementStatus)
 
-export const LeadType = ['employer_pilot', 'contact', 'partnership'] as const
+export const LeadType = ['employer_pilot', 'contact', 'partnership', 'candidate_interest'] as const
 export type LeadType = (typeof LeadType)[number]
 export const LeadTypeSchema = z.enum(LeadType)
 
@@ -76,4 +76,5 @@ export const LeadTypeLabels = {
   employer_pilot: 'Employer pilot',
   contact: 'Contact',
   partnership: 'Partnership',
+  candidate_interest: 'Candidate interest',
 } satisfies Record<LeadType, string>

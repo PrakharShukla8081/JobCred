@@ -1,6 +1,6 @@
 import { boolean, pgEnum, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 
-export const leadType = pgEnum('lead_type', ['employer_pilot', 'contact', 'partnership'])
+export const leadType = pgEnum('lead_type', ['employer_pilot', 'contact', 'partnership', 'candidate_interest'])
 
 export const leads = pgTable('leads', {
   id: uuid('id').defaultRandom().primaryKey(),

@@ -5,11 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { ArrowUpRight } from 'lucide-react'
+import Link from 'next/link'
 import { submitLead } from '@/server/leads/actions'
 import type { LeadActionState } from '@/server/leads/actions'
 
 const contactRequestSchema = z.object({
-  type: z.enum(['employer-pilot', 'general-contact', 'partnership']),
+  type: z.enum(['employer_pilot', 'contact', 'partnership', 'candidate_interest']),
   name: z.string().trim().min(1, 'Enter your name.').max(120, 'Name must be 120 characters or fewer.'),
   email: z.string().trim().email('Enter a valid email address.').max(254, 'Email must be 254 characters or fewer.'),
   company: z.string().trim().max(160, 'Company must be 160 characters or fewer.'),
@@ -32,7 +33,7 @@ export function ContactRequestForm() {
   } = useForm<ContactRequestValues>({
     resolver: zodResolver(contactRequestSchema),
     defaultValues: {
-      type: 'employer-pilot',
+      type: 'employer_pilot',
       name: '',
       email: '',
       company: '',
@@ -117,9 +118,10 @@ export function ContactRequestForm() {
             aria-describedby={errors.type ? 'type-error' : undefined}
             required
           >
-            <option value="employer-pilot">Employer pilot</option>
-            <option value="general-contact">General contact</option>
+            <option value="employer_pilot">Employer pilot</option>
+            <option value="contact">General contact</option>
             <option value="partnership">Partnership</option>
+            <option value="candidate_interest">Candidate / career development</option>
           </select>
           {errors.type && <span className="pilot-field-error" id="type-error" role="alert">{errors.type.message}</span>}
         </div>
@@ -140,7 +142,7 @@ export function ContactRequestForm() {
         </div>
 
         <div className="pilot-field">
-          <label htmlFor="email">Work email<span aria-hidden="true"> *</span></label>
+          <label htmlFor="email">Email<span aria-hidden="true"> *</span></label>
           <input
             id="email"
             type="email"
@@ -204,7 +206,7 @@ export function ContactRequestForm() {
       <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Submitting…' : 'Submit request'}<ArrowUpRight aria-hidden="true" />
       </button>
-      <p className="pilot-privacy-note">Your details are used to respond to your inquiry.</p>
+      <p className="pilot-privacy-note">Your details are used to respond to your inquiry. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </form>
   )
 }
