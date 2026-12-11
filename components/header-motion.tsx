@@ -1,14 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
 
 export function HeaderMotion({ children }: { children: ReactNode }) {
   const { scrollY } = useScroll()
   const reduceMotion = useReducedMotion()
   const prefersReducedMotion = reduceMotion || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [scrolled, setScrolled] = useState(false)
-  const scrolledRef = useRef(false)
+  const [scrolled, setScrolled] = useState(() => scrollY.get() > 20)
+  const scrolledRef = useRef(scrolled)
 
   useMotionValueEvent(scrollY, 'change', (value) => {
     const next = value > 20
@@ -17,12 +17,6 @@ export function HeaderMotion({ children }: { children: ReactNode }) {
       setScrolled(next)
     }
   })
-
-  useEffect(() => {
-    const next = scrollY.get() > 20
-    scrolledRef.current = next
-    setScrolled(next)
-  }, [scrollY])
 
   return (
     <motion.header
