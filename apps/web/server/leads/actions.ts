@@ -71,11 +71,13 @@ export async function submitLead(
   formData: FormData,
 ): Promise<LeadActionState> {
   if (getValue(formData, 'website')) {
+    console.warn('Lead rejected: honeypot field filled.')
     return { status: 'error', message: errorMessage }
   }
 
   const requestHeaders = await headers()
   if (isRateLimited(getIp(requestHeaders))) {
+    console.warn('Lead rejected: rate limited.')
     return { status: 'error', message: 'Please wait a little before trying again.' }
   }
 
@@ -94,6 +96,11 @@ export async function submitLead(
   })
 
   if (!parsed.success) {
+    const failingFields = [...new Set(parsed.error.issues
+      .map((issue) => issue.path[0])
+      .filter((field): field is string => typeof field === 'string'))]
+    console.warn('Lead rejected: validation failed.', failingFields)
+
     const fieldErrors: Record<string, string> = {}
     for (const issue of parsed.error.issues) {
       const field = issue.path[0]
@@ -111,6 +118,7 @@ export async function submitLead(
   const consentToContact = parsed.data.consent
   const databaseUrl = process.env.DATABASE_URL
   if (!databaseUrl) {
+    console.error('Lead not stored: DATABASE_URL is not set.')
     return { status: 'error', message: errorMessage }
   }
 
@@ -130,7 +138,17 @@ export async function submitLead(
       consentAt: consentToContact ? new Date() : null,
     })
   } catch (error) {
-    console.error('Unable to store lead submission.', error)
+    const errorName = error instanceof Error ? error.name : 'UnknownError'
+    let databaseErrorMessage = error instanceof Error ? error.message : 'Unknown database error'
+    for (const sensitiveValue of [databaseUrl, parsed.data.email, parsed.data.message]) {
+      if (sensitiveValue) {
+        databaseErrorMessage = databaseErrorMessage.split(sensitiveValue).join('[redacted]')
+      }
+    }
+    databaseErrorMessage = databaseErrorMessage
+      .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[redacted email]')
+      .replace(/\b(?:postgres(?:ql)?|mysql):\/\/[^\s"'<>]+/gi, '[redacted connection string]')
+    console.error('Unable to store lead submission.', { name: errorName, message: databaseErrorMessage })
     return { status: 'error', message: errorMessage }
   }
 

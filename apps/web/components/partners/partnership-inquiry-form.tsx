@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -26,6 +26,7 @@ const partnershipInquirySchema = z.object({
 type PartnershipInquiryValues = z.infer<typeof partnershipInquirySchema>
 
 export function PartnershipInquiryForm() {
+  const formRef = useRef<HTMLFormElement>(null)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverState, setServerState] = useState<LeadActionState | null>(null)
@@ -45,32 +46,49 @@ export function PartnershipInquiryForm() {
     },
   })
 
-  const onSubmit = handleSubmit(async (_values, event) => {
-    setServerState(null)
-    setIsSubmitting(true)
-    try {
-      const formData = new FormData(event?.currentTarget as HTMLFormElement)
-      const result = await submitLead({ status: 'idle', message: '' }, formData)
-      setServerState(result)
-
-      if (result.status === 'success') {
-        setIsSubmitted(true)
-      } else {
-        const fieldNames = ['name', 'email', 'organization', 'partnershipType', 'message'] as const
-        for (const field of fieldNames) {
-          const message = result.fieldErrors?.[field]
-          if (message) setError(field, { type: 'server', message })
-        }
-      }
-    } catch {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const formElement = formRef.current
+    if (!formElement) {
+      const error = new Error('Partnership inquiry form element is unavailable.')
+      console.error({ name: error.name, message: error.message })
       setServerState({
         status: 'error',
         message: 'We could not submit your inquiry right now. Please try again.',
       })
-    } finally {
-      setIsSubmitting(false)
+      return
     }
-  })
+
+    const formData = new FormData(formElement)
+    void handleSubmit(async () => {
+      setServerState(null)
+      setIsSubmitting(true)
+      try {
+        const result = await submitLead({ status: 'idle', message: '' }, formData)
+        setServerState(result)
+
+        if (result.status === 'success') {
+          setIsSubmitted(true)
+        } else {
+          const fieldNames = ['name', 'email', 'organization', 'partnershipType', 'message'] as const
+          for (const field of fieldNames) {
+            const message = result.fieldErrors?.[field]
+            if (message) setError(field, { type: 'server', message })
+          }
+        }
+      } catch (error) {
+        console.error({
+          name: error instanceof Error ? error.name : 'UnknownError',
+          message: error instanceof Error ? error.message : 'Unknown submission error',
+        })
+        setServerState({
+          status: 'error',
+          message: 'We could not submit your inquiry right now. Please try again.',
+        })
+      } finally {
+        setIsSubmitting(false)
+      }
+    })(event)
+  }
 
   if (isSubmitted) {
     return (
@@ -89,7 +107,7 @@ export function PartnershipInquiryForm() {
   }
 
   return (
-    <form id="partnership-inquiry-form" className="pilot-form" onSubmit={onSubmit} noValidate>
+    <form ref={formRef} id="partnership-inquiry-form" className="pilot-form" onSubmit={onSubmit} noValidate>
       <input type="hidden" name="type" value="partnership" />
       <div className="pilot-honeypot" aria-hidden="true">
         <label htmlFor="partnership-website">Leave this field empty</label>
