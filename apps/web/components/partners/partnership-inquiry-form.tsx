@@ -214,7 +214,7 @@ export function PartnershipInquiryForm() {
       )}
 
       <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Submitting…' : 'Send partnership inquiry'}<ArrowUpRight aria-hidden="true" />
+        {isSubmitting ? 'Submitting…' : 'Send partnership inquiry'}<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" />
       </button>
       <p className="pilot-privacy-note">Your details are used to respond to your inquiry. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </form>

@@ -2,7 +2,9 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SiteHeader } from '@/components/site-header'
 import { HowItWorks } from '@/components/how-it-works'
+import { JcMonogram } from '@/components/brand/jc-monogram'
 import { HomeHero } from '@/components/home-hero'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { createPageMetadata } from '@/lib/seo'
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, FileCheck2, LockKeyhole, ScanSearch, Sparkles, UserRoundCheck } from 'lucide-react'
 
@@ -51,7 +53,7 @@ function SectionIntro({ eyebrow, title, description, align = 'left' }: { eyebrow
   return (
     <div className={`section-intro section-intro-${align}`}>
       <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
-      <h2>{title}</h2>
+      <RevealHeading as="h2">{title}</RevealHeading>
       {description && <p>{description}</p>}
     </div>
   )
@@ -78,7 +80,7 @@ export default function Page() {
       <HomeHero />
 
       <section className="journeys section-wrap" aria-labelledby="journeys-heading">
-        <div className="journey-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />One platform, two journeys</span><h2 id="journeys-heading">Better outcomes start<br />with better understanding.</h2></div><p>Whether you’re building a team or building your next chapter, make the skills behind the story easier to see.</p></div>
+        <div className="journey-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />One platform, two journeys</span><RevealHeading as="h2" id="journeys-heading">Better outcomes start<br />with better understanding.</RevealHeading></div><p>Whether you’re building a team or building your next chapter, make the skills behind the story easier to see.</p></div>
         <div className="journey-grid">{journeys.map((item) => <JourneyCard key={item.id} item={item} />)}</div>
       </section>
 
@@ -99,9 +101,9 @@ export default function Page() {
         <div className="section-wrap evidence-inner"><div className="evidence-intro"><SectionIntro eyebrow="Evidence, made clear" title="Not all evidence is the same." description="Clear labels help everyone understand where a skill signal comes from—and what it does and doesn’t tell you." /><Link className="text-link" href="#trust">Our trust principles<ArrowRight aria-hidden="true" /></Link></div><div className="evidence-types">{evidence.map((item) => <article className="evidence-type" key={item.title}><span className="evidence-marker" aria-hidden="true">{item.marker}</span><div><h3>{item.title}</h3><p>{item.description}</p></div><ChevronRight className="evidence-chevron" aria-hidden="true" /></article>)}</div></div>
       </section>
 
-      <section className="trust-strip section-wrap" id="trust" aria-labelledby="trust-heading"><div className="trust-title"><span className="eyebrow"><span className="eyebrow-dot" />Built with care</span><h2 id="trust-heading">Trust isn’t a feature.<br />It’s how we work.</h2><Link className="text-link" href="/trust">Trust and privacy<ArrowRight aria-hidden="true" /></Link></div><ul className="trust-list"><li><span><Check /></span>Consent before sharing</li><li><span><Check /></span>Explainable recommendations</li><li><span><Check /></span>Correction and deletion</li><li><span><Check /></span>Human accountability</li></ul></section>
+      <section className="trust-strip section-wrap" id="trust" aria-labelledby="trust-heading"><div className="trust-title"><span className="eyebrow"><span className="eyebrow-dot" />Built with care</span><RevealHeading as="h2" id="trust-heading">Trust isn’t a feature.<br />It’s how we work.</RevealHeading><Link className="text-link" href="/trust">Trust and privacy<ArrowRight aria-hidden="true" /></Link></div><ul className="trust-list"><li><span><Check /></span>Consent before sharing</li><li><span><Check /></span>Explainable recommendations</li><li><span><Check /></span>Correction and deletion</li><li><span><Check /></span>Human accountability</li></ul></section>
 
-      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><h2>Start with a conversation.</h2><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link><Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><span className="closing-watermark" aria-hidden="true">JC</span></div></section>
+      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><RevealHeading as="h2">Start with a conversation.</RevealHeading><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link><Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><JcMonogram className="closing-watermark" /></div></section>
 
       </main>
     </>

@@ -36,7 +36,7 @@ export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
         <Wordmark href="/" />
         <SiteHeaderNavigation ctaHref={ctaHref} ctaLabel={ctaLabel} />
         <Link className="button button-small button-dark header-cta" href={ctaHref}>
-          {ctaLabel}<ArrowUpRight aria-hidden="true" />
+          {ctaLabel}<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" />
         </Link>
       </div>
     </HeaderMotion>

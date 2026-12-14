@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
+import { JcMonogram } from '@/components/brand/jc-monogram'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -45,14 +47,14 @@ export default function AboutPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="about-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />About JobCred</span>
-        <h1 id="about-heading">A thoughtful way to understand talent.</h1>
+        <RevealHeading as="h1" id="about-heading">A thoughtful way to understand talent.</RevealHeading>
         <p>We bring skills, evidence, and human judgment into clearer view for employers and candidates.</p>
       </section>
 
       <section className="difference-section section-wrap about-purpose" aria-labelledby="purpose-heading">
         <div className="section-intro">
           <span className="eyebrow"><span className="eyebrow-dot" />What guides us</span>
-          <h2 id="purpose-heading">Our purpose.</h2>
+          <RevealHeading as="h2" id="purpose-heading">Our purpose.</RevealHeading>
         </div>
         <div className="difference-grid about-pillars">
           <article className="difference-card" id="mission">
@@ -73,7 +75,7 @@ export default function AboutPage() {
       <section className="difference-section section-wrap" aria-labelledby="values-heading">
         <div className="section-intro">
           <span className="eyebrow"><span className="eyebrow-dot" />Our values</span>
-          <h2 id="values-heading">How we work.</h2>
+          <RevealHeading as="h2" id="values-heading">How we work.</RevealHeading>
           <p>These principles shape how JobCred approaches talent intelligence and career development.</p>
         </div>
         <div className="difference-grid">
@@ -94,7 +96,7 @@ export default function AboutPage() {
       <section className="difference-section section-wrap" aria-labelledby="team-heading">
         <div className="section-intro">
           <span className="eyebrow"><span className="eyebrow-dot" />Team</span>
-          <h2 id="team-heading">The people behind JobCred.</h2>
+          <RevealHeading as="h2" id="team-heading">The people behind JobCred.</RevealHeading>
         </div>
         <article className="difference-card about-team-card">
           <span className="difference-kicker">Placeholder</span>
@@ -106,14 +108,14 @@ export default function AboutPage() {
         <div className="closing-inner section-wrap">
           <div>
             <span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span>
-            <h2>Start with a conversation.</h2>
+            <RevealHeading as="h2">Start with a conversation.</RevealHeading>
             <p>Explore what a more considered approach to talent could look like for your team—or for you.</p>
           </div>
           <div className="closing-actions">
-            <Link className="button button-light" href="/contact">Discuss a hiring pilot<ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="button button-light" href="/contact">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
             <Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link>
           </div>
-          <span className="closing-watermark" aria-hidden="true">JC</span>
+          <JcMonogram className="closing-watermark" />
         </div>
       </section>
 

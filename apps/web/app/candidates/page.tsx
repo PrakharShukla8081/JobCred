@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, LockKeyhole, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -30,10 +31,10 @@ export default function CandidatesPage() {
       <section className="candidate-hero candidate-shell">
         <div className="candidate-hero-copy">
           <span className="eyebrow"><span className="eyebrow-dot" />For candidates</span>
-          <h1>Your experience is more than a job title.</h1>
+          <RevealHeading as="h1">Your experience is more than a job title.</RevealHeading>
           <p>Build a profile that brings your skills, experience, and supporting evidence into focus—so you can decide how to present your story.</p>
           <div className="candidate-hero-actions">
-            <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
             <Link className="text-link" href="#profile">See how your profile works<ArrowRight aria-hidden="true" /></Link>
           </div>
           <p className="candidate-hero-note"><UserRound aria-hidden="true" />Your profile is about your skills—not an automated hiring decision.</p>
@@ -54,7 +55,7 @@ export default function CandidatesPage() {
         <div className="candidate-shell candidate-profile-layout">
           <div className="candidate-section-copy">
             <span className="eyebrow"><span className="eyebrow-dot" />Build a profile</span>
-            <h2 id="candidate-profile-heading">Make the work behind your skills easier to see.</h2>
+            <RevealHeading as="h2" id="candidate-profile-heading">Make the work behind your skills easier to see.</RevealHeading>
             <p>Capture the experience and skills you want others to understand. Add context and supporting materials when they help tell the story.</p>
             <Link className="text-link" href="/contact#contact-form">Explore Career Development<ArrowRight aria-hidden="true" /></Link>
           </div>
@@ -69,7 +70,7 @@ export default function CandidatesPage() {
       <section className="candidate-control candidate-shell" aria-labelledby="candidate-control-heading">
         <div className="candidate-section-copy">
           <span className="eyebrow"><span className="eyebrow-dot" />Your information, your call</span>
-          <h2 id="candidate-control-heading">You’re in control of your profile.</h2>
+          <RevealHeading as="h2" id="candidate-control-heading">You’re in control of your profile.</RevealHeading>
           <p>Clarity and choice should be part of the process from the start.</p>
         </div>
         <div className="candidate-principles">
@@ -80,14 +81,14 @@ export default function CandidatesPage() {
       <section className="candidate-coming" aria-labelledby="candidate-coming-heading">
         <div className="candidate-shell candidate-coming-inner">
           <div className="candidate-coming-mark"><Sparkles aria-hidden="true" /></div>
-          <div><span className="candidate-future-label">Coming next · Future feature</span><h2 id="candidate-coming-heading">Skill-gap reports and learning recommendations.</h2><p>We’re exploring ways to help you spot areas to grow and find practical learning recommendations. This is planned for the future and isn’t available yet.</p></div>
+          <div><span className="candidate-future-label">Coming next · Future feature</span><RevealHeading as="h2" id="candidate-coming-heading">Skill-gap reports and learning recommendations.</RevealHeading><p>We’re exploring ways to help you spot areas to grow and find practical learning recommendations. This is planned for the future and isn’t available yet.</p></div>
           <span className="candidate-coming-status">Not available yet</span>
         </div>
       </section>
 
       <section className="candidate-cta candidate-shell">
-        <div><span className="eyebrow"><span className="eyebrow-dot" />Your next chapter</span><h2>Explore Career Development.</h2><p>Start a conversation about building a profile that reflects your experience and goals.</p></div>
-        <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight aria-hidden="true" /></Link>
+        <div><span className="eyebrow"><span className="eyebrow-dot" />Your next chapter</span><RevealHeading as="h2">Explore Career Development.</RevealHeading><p>Start a conversation about building a profile that reflects your experience and goals.</p></div>
+        <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
       </section>
 
       </main>
