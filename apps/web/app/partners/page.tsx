@@ -62,7 +62,7 @@ export default function PartnersPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="partners-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />Partnerships</span>
-        <RevealHeading as="h1" id="partners-heading">Bring complementary expertise to a more thoughtful world of work.</RevealHeading>
+        <h1 id="partners-heading">Bring complementary expertise to a more thoughtful world of work.</h1>
         <p>We welcome conversations with organizations whose work supports skills, evidence, and people-centered talent decisions.</p>
       </section>
 

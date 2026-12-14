@@ -64,7 +64,7 @@ export function HomeHero() {
       const card = hero.querySelector<HTMLElement>('.evidence-card-wrap')
       const skillRows = gsap.utils.toArray<HTMLElement>('.skill-line', hero)
       const statusTags = gsap.utils.toArray<HTMLElement>('.status-pill, .skill-tag, .needs-pill', hero)
-      const reviewerNoteElement = hero.querySelector<HTMLElement>('.reviewer-note')
+      const reviewerNoteElement = hero.querySelector<HTMLElement>('.hero-reviewer-note')
       const reviewedBadge = hero.querySelector<HTMLElement>('.review-stamp')
 
       if (!description || !footnote || !actions.length || !card || !reviewerNoteElement || !reviewedBadge) return
@@ -130,7 +130,7 @@ export function HomeHero() {
           <span className="hero-line" data-hero-line>Become better.</span>
         </h1>
         <p className="hero-description">Better talent decisions start with better evidence. JobCred brings AI-assisted skills analysis and human judgment together—while helping people understand what they can grow into.</p>
-        <div className="hero-actions"><Link className="button button-primary" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link><Link className="button button-text" href="#candidates">Explore career development<ArrowDownRight className="motion-arrow-down-right" aria-hidden="true" /></Link></div>
+        <div className="hero-actions"><Link className="button button-primary" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link><Link className="button button-text" href="/candidates">Explore career development<ArrowDownRight className="motion-arrow-down-right" aria-hidden="true" /></Link></div>
         <div className="hero-footnote"><span className="footnote-rule" />Not a job portal. A clearer way to understand potential.</div>
       </div>
       <div className="evidence-visual" aria-label="Illustrative candidate evidence card">
@@ -160,7 +160,7 @@ export function HomeHero() {
             <div className="skill-line"><div className="skill-icon"><Check /></div><div className="skill-copy"><strong>Express</strong></div><span className={`skill-tag skill-tag-transition ${expressDocumentSupported ? 'skill-tag-document is-document-supported' : 'skill-tag-self'}`} aria-hidden="true"><span className="skill-tag-label skill-tag-label-self">Self-reported</span><span className="skill-tag-label skill-tag-label-document">Document-supported</span></span><span className="visually-hidden">{expressDocumentSupported ? 'Document-supported' : 'Self-reported'}</span></div>
             <div className="skill-line"><div className="skill-icon"><Check /></div><div className="skill-copy"><strong>MongoDB</strong></div><span className="skill-tag skill-tag-document">Document-supported</span></div>
             <div className="skill-line skill-gap"><div className="gap-icon">?</div><div className="skill-copy"><strong>REST APIs</strong></div><span className="needs-pill">Needs evidence</span></div>
-            <p className="reviewer-note" aria-hidden="true">{typedReviewerNote}</p>
+            <p className="hero-reviewer-note" aria-hidden="true">{typedReviewerNote}</p>
             <span className="visually-hidden">{reviewerNote}</span>
             <div className="review-stamp"><span className="review-check"><Check /></span><span><strong>Reviewed by JobCred</strong><small>Human review included</small></span><ShieldCheck className="review-shield" aria-hidden="true" /></div>
             <div className="card-foot"><span>Not a hiring recommendation</span></div>

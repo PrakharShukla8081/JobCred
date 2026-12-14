@@ -48,7 +48,7 @@ export default function AboutPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="about-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />About JobCred</span>
-        <RevealHeading as="h1" id="about-heading">A thoughtful way to understand talent.</RevealHeading>
+        <h1 id="about-heading">A thoughtful way to understand talent.</h1>
         <p>We bring skills, evidence, and human judgment into clearer view for employers and candidates.</p>
       </section>
 

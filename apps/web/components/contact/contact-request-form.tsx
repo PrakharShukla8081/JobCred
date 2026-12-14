@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -9,8 +9,11 @@ import Link from 'next/link'
 import { submitLead } from '@/server/leads/actions'
 import type { LeadActionState } from '@/server/leads/actions'
 
+const contactRequestTypes = ['employer_pilot', 'contact', 'partnership', 'candidate_interest'] as const
+const contactRequestTypeSchema = z.enum(contactRequestTypes)
+
 const contactRequestSchema = z.object({
-  type: z.enum(['employer_pilot', 'contact', 'partnership', 'candidate_interest']),
+  type: contactRequestTypeSchema,
   name: z.string().trim().min(1, 'Enter your name.').max(120, 'Name must be 120 characters or fewer.'),
   email: z.string().trim().email('Enter a valid email address.').max(254, 'Email must be 254 characters or fewer.'),
   company: z.string().trim().max(160, 'Company must be 160 characters or fewer.'),
@@ -29,6 +32,7 @@ export function ContactRequestForm() {
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<ContactRequestValues>({
     resolver: zodResolver(contactRequestSchema),
@@ -41,6 +45,12 @@ export function ContactRequestForm() {
       consent: false,
     },
   })
+
+  useEffect(() => {
+    const queryType = new URLSearchParams(window.location.search).get('type')
+    const parsedType = contactRequestTypeSchema.safeParse(queryType)
+    if (parsedType.success) setValue('type', parsedType.data)
+  }, [setValue])
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     const formElement = formRef.current

@@ -41,8 +41,9 @@ const roleExamples: Record<RoleId, RoleExample> = {
         matchedSkills: [
           { name: 'Node.js', evidence: 'DOCUMENT_SUPPORTED' },
           { name: 'TypeScript', evidence: 'ASSESSED' },
+          { name: 'API design', evidence: 'DOCUMENT_SUPPORTED' },
         ],
-        gap: 'Cloud deployment',
+        gap: 'PostgreSQL',
       },
       {
         id: 'candidate-b',
@@ -50,7 +51,7 @@ const roleExamples: Record<RoleId, RoleExample> = {
         band: 'PARTIAL',
         matchedSkills: [
           { name: 'Node.js', evidence: 'SELF_REPORTED' },
-          { name: 'API development', evidence: 'DOCUMENT_SUPPORTED' },
+          { name: 'API design', evidence: 'DOCUMENT_SUPPORTED' },
         ],
         gap: 'Automated testing',
       },
@@ -85,6 +86,7 @@ const roleExamples: Record<RoleId, RoleExample> = {
         matchedSkills: [
           { name: 'SQL', evidence: 'ASSESSED' },
           { name: 'Data visualization', evidence: 'DOCUMENT_SUPPORTED' },
+          { name: 'Statistical analysis', evidence: 'ASSESSED' },
         ],
         gap: 'Data storytelling',
       },
@@ -108,9 +110,10 @@ const roleExamples: Record<RoleId, RoleExample> = {
         band: 'STRONG',
         matchedSkills: [
           { name: 'User research', evidence: 'DOCUMENT_SUPPORTED' },
+          { name: 'Interaction design', evidence: 'DOCUMENT_SUPPORTED' },
           { name: 'Prototyping', evidence: 'ASSESSED' },
         ],
-        gap: 'Design handoff',
+        gap: 'Accessibility',
       },
       {
         id: 'candidate-b',

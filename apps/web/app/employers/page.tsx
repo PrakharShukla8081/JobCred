@@ -128,7 +128,7 @@ export default function EmployersPage() {
       <section className="employer-hero employer-shell">
         <div className="employer-hero-copy">
           <span className="eyebrow"><span className="eyebrow-dot" />For employers</span>
-          <RevealHeading as="h1">Shortlists built around skills and evidence.</RevealHeading>
+          <h1>Shortlists built around skills and evidence.</h1>
           <p>Start with the role. Review the evidence. Bring a human point of view to every shortlist.</p>
           <div className="employer-hero-actions">
             <Link className="button button-primary" href="#request-pilot">Request a Pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>

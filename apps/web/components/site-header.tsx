@@ -27,7 +27,7 @@ export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
   const isAbout = variant === 'about'
   const isPartners = variant === 'partners'
   const isTrust = variant === 'trust'
-  const ctaHref = isEmployers ? '#request-pilot' : isContact ? '#contact-form' : isAbout || isTrust ? '/contact' : isPartners ? '#partnership-inquiry' : '/contact#contact-form'
+  const ctaHref = isEmployers ? '#request-pilot' : isCandidates ? '/contact?type=candidate_interest#contact-form' : isContact ? '#contact-form' : isAbout || isTrust ? '/contact' : isPartners ? '#partnership-inquiry' : '/contact#contact-form'
   const ctaLabel = variant === 'home' || isEmployers || isContact ? 'Discuss a Hiring Pilot' : isPartners ? 'Partnership inquiry' : isTrust ? 'Contact JobCred' : isCandidates ? 'Explore Career Development' : 'Discuss a hiring pilot'
 
   return (
