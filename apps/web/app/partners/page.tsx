@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, FileCheck2, ShieldCheck, Sparkles, UserRoundC
 import { JcMonogram } from '@/components/brand/jc-monogram'
 import { PartnershipInquiryForm } from '@/components/partners/partnership-inquiry-form'
 import { RevealHeading } from '@/components/motion/reveal-heading'
+import { Spotlight } from '@/components/motion/spotlight'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -122,6 +123,7 @@ export default function PartnersPage() {
       </section>
 
       <section className="closing-section">
+        <Spotlight />
         <div className="closing-inner section-wrap">
           <div>
             <span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A thoughtful next step</span>

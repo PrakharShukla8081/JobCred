@@ -5,6 +5,7 @@ import { HowItWorks } from '@/components/how-it-works'
 import { JcMonogram } from '@/components/brand/jc-monogram'
 import { HomeHero } from '@/components/home-hero'
 import { RevealHeading } from '@/components/motion/reveal-heading'
+import { Spotlight } from '@/components/motion/spotlight'
 import { createPageMetadata } from '@/lib/seo'
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, FileCheck2, LockKeyhole, ScanSearch, Sparkles, UserRoundCheck } from 'lucide-react'
 
@@ -103,7 +104,7 @@ export default function Page() {
 
       <section className="trust-strip section-wrap" id="trust" aria-labelledby="trust-heading"><div className="trust-title"><span className="eyebrow"><span className="eyebrow-dot" />Built with care</span><RevealHeading as="h2" id="trust-heading">Trust isn’t a feature.<br />It’s how we work.</RevealHeading><Link className="text-link" href="/trust">Trust and privacy<ArrowRight aria-hidden="true" /></Link></div><ul className="trust-list"><li><span><Check /></span>Consent before sharing</li><li><span><Check /></span>Explainable recommendations</li><li><span><Check /></span>Correction and deletion</li><li><span><Check /></span>Human accountability</li></ul></section>
 
-      <section className="closing-section"><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><RevealHeading as="h2">Start with a conversation.</RevealHeading><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link><Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><JcMonogram className="closing-watermark" /></div></section>
+      <section className="closing-section"><Spotlight /><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><RevealHeading as="h2">Start with a conversation.</RevealHeading><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link><Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><JcMonogram className="closing-watermark" /></div></section>
 
       </main>
     </>
