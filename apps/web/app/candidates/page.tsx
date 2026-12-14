@@ -31,10 +31,10 @@ export default function CandidatesPage() {
       <section className="candidate-hero candidate-shell">
         <div className="candidate-hero-copy">
           <span className="eyebrow"><span className="eyebrow-dot" />For candidates</span>
-          <RevealHeading as="h1">Your experience is more than a job title.</RevealHeading>
+          <h1>Your experience is more than a job title.</h1>
           <p>Build a profile that brings your skills, experience, and supporting evidence into focus—so you can decide how to present your story.</p>
           <div className="candidate-hero-actions">
-            <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
+            <Link className="button button-primary" href="/contact?type=candidate_interest#contact-form">Explore Career Development<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
             <Link className="text-link" href="#profile">See how your profile works<ArrowRight aria-hidden="true" /></Link>
           </div>
           <p className="candidate-hero-note"><UserRound aria-hidden="true" />Your profile is about your skills—not an automated hiring decision.</p>
@@ -57,7 +57,7 @@ export default function CandidatesPage() {
             <span className="eyebrow"><span className="eyebrow-dot" />Build a profile</span>
             <RevealHeading as="h2" id="candidate-profile-heading">Make the work behind your skills easier to see.</RevealHeading>
             <p>Capture the experience and skills you want others to understand. Add context and supporting materials when they help tell the story.</p>
-            <Link className="text-link" href="/contact#contact-form">Explore Career Development<ArrowRight aria-hidden="true" /></Link>
+            <Link className="text-link" href="/contact?type=candidate_interest#contact-form">Explore Career Development<ArrowRight aria-hidden="true" /></Link>
           </div>
           <div className="candidate-evidence-panel">
             <div className="candidate-evidence-panel-heading"><div><span className="candidate-card-overline">CLEAR LABELS</span><h3>Know where each signal comes from.</h3></div><FileCheck2 aria-hidden="true" /></div>
@@ -88,7 +88,7 @@ export default function CandidatesPage() {
 
       <section className="candidate-cta candidate-shell">
         <div><span className="eyebrow"><span className="eyebrow-dot" />Your next chapter</span><RevealHeading as="h2">Explore Career Development.</RevealHeading><p>Start a conversation about building a profile that reflects your experience and goals.</p></div>
-        <Link className="button button-primary" href="/contact#contact-form">Explore Career Development<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
+        <Link className="button button-primary" href="/contact?type=candidate_interest#contact-form">Explore Career Development<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
       </section>
 
       </main>

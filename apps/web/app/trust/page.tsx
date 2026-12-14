@@ -36,7 +36,7 @@ export default function TrustPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="trust-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />Trust &amp; privacy</span>
-        <RevealHeading as="h1" id="trust-heading">Clarity, consent, and human judgment.</RevealHeading>
+        <h1 id="trust-heading">Clarity, consent, and human judgment.</h1>
         <p>How JobCred approaches candidate choice, evidence, AI assistance, and access to information.</p>
         <p className="pilot-form-message pilot-form-message-error" role="note">Draft, pending legal review</p>
       </section>

@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 
 type LegalDraftPlaceholderProps = {
@@ -22,7 +21,7 @@ export function LegalDraftPlaceholder({
       <main className="resources-page" id="main-content" tabIndex={-1}>
       <section className="resources-hero section-wrap" aria-labelledby="legal-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />Legal document draft</span>
-        <RevealHeading as="h1" id="legal-heading">{title}</RevealHeading>
+        <h1 id="legal-heading">{title}</h1>
         <p>{description}</p>
         <p className="pilot-form-message pilot-form-message-error" role="note">Draft, pending legal review</p>
         <div className="hero-actions">

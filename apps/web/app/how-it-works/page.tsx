@@ -18,7 +18,7 @@ export default function HowItWorksPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="how-it-works-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />How it works</span>
-        <RevealHeading as="h1" id="how-it-works-heading">A clear process for both sides.</RevealHeading>
+        <h1 id="how-it-works-heading">A clear process for both sides.</h1>
         <p>Separate journeys for employers and candidates, with transparent roles for AI, human judgment, and candidate choice.</p>
       </section>
 

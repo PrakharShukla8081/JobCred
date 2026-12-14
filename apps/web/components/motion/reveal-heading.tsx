@@ -5,7 +5,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import { animate, inView } from 'motion/react'
 
 type RevealHeadingProps = Omit<HTMLAttributes<HTMLHeadingElement>, 'children'> & {
-  as: 'h1' | 'h2'
+  as: 'h2'
   children: ReactNode
 }
 
@@ -69,15 +69,14 @@ export function RevealHeading({ as: Heading, children, ...props }: RevealHeading
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) return
 
+    const startsBelowViewport = heading.getBoundingClientRect().top >= window.innerHeight
+    if (!startsBelowViewport) return
+
     const words = splitHeadingWords(heading)
     if (!words.length) return
-    const startsBelowViewport = heading.getBoundingClientRect().top >= window.innerHeight
-
-    if (startsBelowViewport) {
-      for (const word of words) {
-        word.style.opacity = '0'
-        word.style.transform = 'translateY(16px)'
-      }
+    for (const word of words) {
+      word.style.opacity = '0'
+      word.style.transform = 'translateY(16px)'
     }
 
     let disposed = false
