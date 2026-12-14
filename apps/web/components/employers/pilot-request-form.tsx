@@ -175,7 +175,7 @@ export function PilotRequestForm() {
       )}
 
       <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Submitting…' : 'Request a Pilot'}<ArrowUpRight aria-hidden="true" />
+        {isSubmitting ? 'Submitting…' : 'Request a Pilot'}<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" />
       </button>
       <p className="pilot-privacy-note">Your details are used to respond to your pilot request. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </form>

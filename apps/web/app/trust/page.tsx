@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, LockKeyhole, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
+import { JcMonogram } from '@/components/brand/jc-monogram'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -19,7 +21,7 @@ function SectionIntro({ eyebrow, title, description, id }: { eyebrow: string; ti
   return (
     <div className="section-intro">
       <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
-      <h2 id={id}>{title}</h2>
+      <RevealHeading as="h2" id={id}>{title}</RevealHeading>
       {description && <p>{description}</p>}
     </div>
   )
@@ -33,7 +35,7 @@ export default function TrustPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="trust-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />Trust &amp; privacy</span>
-        <h1 id="trust-heading">Clarity, consent, and human judgment.</h1>
+        <RevealHeading as="h1" id="trust-heading">Clarity, consent, and human judgment.</RevealHeading>
         <p>How JobCred approaches candidate choice, evidence, AI assistance, and access to information.</p>
         <p className="pilot-form-message pilot-form-message-error" role="note">Draft, pending legal review</p>
       </section>
@@ -155,14 +157,14 @@ export default function TrustPage() {
         <div className="closing-inner section-wrap">
           <div>
             <span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />Questions welcome</span>
-            <h2>Talk to us about trust.</h2>
+            <RevealHeading as="h2">Talk to us about trust.</RevealHeading>
             <p>For questions about JobCred’s approach, get in touch with our team.</p>
           </div>
           <div className="closing-actions">
-            <Link className="button button-light" href="/contact">Contact JobCred<ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="button button-light" href="/contact">Contact JobCred<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
             <Link className="button button-outline-light" href="/about">About JobCred<ArrowRight aria-hidden="true" /></Link>
           </div>
-          <span className="closing-watermark" aria-hidden="true">JC</span>
+          <JcMonogram className="closing-watermark" />
         </div>
       </section>
 

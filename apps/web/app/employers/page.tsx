@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { MatchBandLabels } from '@jobcred/shared'
 import { ArrowRight, ArrowUpRight, Check, CircleHelp, Clock3, FileCheck2, Files, ListChecks, SearchCheck, ShieldCheck } from 'lucide-react'
 import { PilotRequestForm } from '@/components/employers/pilot-request-form'
+import { ShortlistDemo } from '@/components/employers/shortlist-demo'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -64,7 +66,7 @@ function SectionHeading({ eyebrow, title, description, id }: { eyebrow: string; 
   return (
     <div className="employer-section-heading">
       <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
-      <h2 id={id}>{title}</h2>
+      <RevealHeading as="h2" id={id}>{title}</RevealHeading>
       <p>{description}</p>
     </div>
   )
@@ -126,10 +128,10 @@ export default function EmployersPage() {
       <section className="employer-hero employer-shell">
         <div className="employer-hero-copy">
           <span className="eyebrow"><span className="eyebrow-dot" />For employers</span>
-          <h1>Shortlists built around skills and evidence.</h1>
+          <RevealHeading as="h1">Shortlists built around skills and evidence.</RevealHeading>
           <p>Start with the role. Review the evidence. Bring a human point of view to every shortlist.</p>
           <div className="employer-hero-actions">
-            <Link className="button button-primary" href="#request-pilot">Request a Pilot<ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="button button-primary" href="#request-pilot">Request a Pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
             <Link className="text-link" href="#shortlist-example">See a sample report<ArrowRight aria-hidden="true" /></Link>
           </div>
           <p className="pilot-target"><span className="pilot-target-mark" aria-hidden="true" />A five-business-day shortlist is a pilot target for eligible roles.</p>
@@ -187,11 +189,13 @@ export default function EmployersPage() {
         </div>
       </section>
 
+      <ShortlistDemo />
+
       <section className="report-section-wrap employer-band" id="shortlist-example">
         <div className="employer-shell report-layout">
           <div className="report-intro">
             <span className="eyebrow"><span className="eyebrow-dot" />Inside the report</span>
-            <h2>Useful detail. Clear boundaries.</h2>
+            <RevealHeading as="h2">Useful detail. Clear boundaries.</RevealHeading>
             <p>Every shortlist report brings the same signals into view, so your team can ask better questions—not outsource its judgment.</p>
             <ul className="report-contents">
               <li><Check aria-hidden="true" />Match band and matched skills</li>
@@ -226,7 +230,7 @@ export default function EmployersPage() {
         <div className="employer-shell pilot-contact-layout">
           <div className="pilot-contact-copy">
             <span className="eyebrow"><span className="eyebrow-dot" />Start a conversation</span>
-            <h2>Request a Pilot</h2>
+            <RevealHeading as="h2">Request a Pilot</RevealHeading>
             <p>Tell us about the role you’re hiring for. We’ll follow up to understand your needs and see whether a pilot is a fit.</p>
             <span className="pilot-contact-footnote">No commitment required to start the conversation.</span>
           </div>

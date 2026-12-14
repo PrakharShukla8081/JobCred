@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, BookOpenText } from 'lucide-react'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 type ResourceCategory =
@@ -49,7 +50,7 @@ function ResourceCard({ resource }: { resource: ResourceEntry }) {
         <span className="resource-category-label">{resource.data.category}</span>
         <ArrowUpRight aria-hidden="true" />
       </div>
-      <h2>{resource.title}</h2>
+      <RevealHeading as="h2">{resource.title}</RevealHeading>
       {resource.data.description && <p>{resource.data.description}</p>}
       <div className="resource-card-meta">
         {resource.data.date ? <time dateTime={resource.data.date}>{formatDate(resource.data.date)}</time> : <span>Resource</span>}
@@ -93,7 +94,7 @@ export function ResourceLibrary({ entries }: { entries: ResourceEntry[] }) {
             <article className="resource-card resource-card-placeholder" key={placeholder}>
               <span className="resource-placeholder-icon"><BookOpenText aria-hidden="true" /></span>
               <span className="resource-category-label">Resource library</span>
-              <h2>Coming soon</h2>
+              <RevealHeading as="h2">Coming soon</RevealHeading>
               <p>A new JobCred resource will appear here when it&apos;s ready.</p>
               <span className="resource-card-meta">In development</span>
             </article>

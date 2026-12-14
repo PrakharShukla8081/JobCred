@@ -1,4 +1,5 @@
 import { ContactRequestForm } from '@/components/contact/contact-request-form'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -18,7 +19,7 @@ export default function ContactPage() {
         <div className="employer-shell pilot-contact-layout">
           <div className="pilot-contact-copy">
             <span className="eyebrow"><span className="eyebrow-dot" />Contact JobCred</span>
-            <h1 id="contact-heading">Start with a conversation.</h1>
+            <RevealHeading as="h1" id="contact-heading">Start with a conversation.</RevealHeading>
             <p>Tell us what you’re exploring. For employers, share a little about your hiring needs and we can discuss whether a pilot is a fit.</p>
             <span className="pilot-contact-footnote">AI assists. People make decisions.</span>
           </div>

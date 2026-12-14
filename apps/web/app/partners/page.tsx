@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, FileCheck2, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
+import { JcMonogram } from '@/components/brand/jc-monogram'
 import { PartnershipInquiryForm } from '@/components/partners/partnership-inquiry-form'
+import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -59,14 +61,14 @@ export default function PartnersPage() {
 
       <section className="resources-hero section-wrap" aria-labelledby="partners-heading">
         <span className="eyebrow"><span className="eyebrow-dot" />Partnerships</span>
-        <h1 id="partners-heading">Bring complementary expertise to a more thoughtful world of work.</h1>
+        <RevealHeading as="h1" id="partners-heading">Bring complementary expertise to a more thoughtful world of work.</RevealHeading>
         <p>We welcome conversations with organizations whose work supports skills, evidence, and people-centered talent decisions.</p>
       </section>
 
       <section className="difference-section section-wrap" id="partners" aria-labelledby="partner-types-heading">
         <div className="section-intro">
           <span className="eyebrow"><span className="eyebrow-dot" />Who we partner with</span>
-          <h2 id="partner-types-heading">Different expertise. Shared care.</h2>
+          <RevealHeading as="h2" id="partner-types-heading">Different expertise. Shared care.</RevealHeading>
         </div>
         <div className="difference-grid">
           {partnerTypes.map((partner) => {
@@ -87,7 +89,7 @@ export default function PartnersPage() {
         <div className="section-wrap">
           <div className="section-intro">
             <span className="eyebrow"><span className="eyebrow-dot" />Why partner with JobCred</span>
-            <h2 id="why-partner-heading">Start from shared principles.</h2>
+            <RevealHeading as="h2" id="why-partner-heading">Start from shared principles.</RevealHeading>
             <p>Partnership conversations begin with fit, clarity, and respect for the people affected by talent decisions.</p>
           </div>
           <div className="difference-grid">
@@ -110,7 +112,7 @@ export default function PartnersPage() {
         <div className="employer-shell pilot-contact-layout">
           <div className="pilot-contact-copy">
             <span className="eyebrow"><span className="eyebrow-dot" />Start a conversation</span>
-            <h2 id="inquiry-heading">Partnership inquiry</h2>
+            <RevealHeading as="h2" id="inquiry-heading">Partnership inquiry</RevealHeading>
             <p>Tell us about your organization and the kind of collaboration you have in mind.</p>
           </div>
           <div className="pilot-form-card">
@@ -123,14 +125,14 @@ export default function PartnersPage() {
         <div className="closing-inner section-wrap">
           <div>
             <span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A thoughtful next step</span>
-            <h2>Let’s explore a fit.</h2>
+            <RevealHeading as="h2">Let’s explore a fit.</RevealHeading>
             <p>Have an idea for working together? Start a partnership conversation with JobCred.</p>
           </div>
           <div className="closing-actions">
-            <Link className="button button-light" href="#partnership-inquiry">Discuss a partnership<ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="button button-light" href="#partnership-inquiry">Discuss a partnership<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
             <Link className="button button-outline-light" href="/contact">General contact<ArrowRight aria-hidden="true" /></Link>
           </div>
-          <span className="closing-watermark" aria-hidden="true">JC</span>
+          <JcMonogram className="closing-watermark" />
         </div>
       </section>
 
