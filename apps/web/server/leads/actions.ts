@@ -79,7 +79,7 @@ export async function submitLead(
   }
 
   const requestHeaders = await headers()
-  if (isRateLimited(getIp(requestHeaders))) {
+  if (await isRateLimited(getIp(requestHeaders))) {
     console.warn('Lead rejected: rate limited.')
     return { status: 'error', message: 'Please wait a little before trying again.' }
   }

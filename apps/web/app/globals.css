@@ -244,6 +244,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .difference-card h3 { margin: 8px 0; color: var(--navy); font-size: 18px; line-height: 1.3; font-weight: 680; letter-spacing: -.35px; }
 .difference-card p { max-width: 310px; margin: 0; color: var(--navy); opacity: .73; font-size: 13px; line-height: 1.65; }
 .about-team-card { max-width: 430px; min-height: 0; margin: 39px auto 0; }
+.about-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 39px; }
+.about-team-member { display: flex; flex-direction: column; min-width: 0; }
+.about-team-grid-horizontal { grid-template-columns: 1fr; justify-items: start; }
+.about-team-member-horizontal { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; column-gap: 20px; width: 100%; max-width: 720px; min-height: 0; }
+.about-team-member-horizontal .about-team-avatar { grid-row: 1 / span 4; }
+.about-team-member-horizontal .difference-kicker { margin-top: 0; }
+.about-team-member-horizontal h3 { margin: 0 0 6px; }
+.about-team-member-horizontal .about-team-bio { max-width: none; font-size: 15px; line-height: 1.6; }
+.about-team-member-horizontal .about-team-link { margin-top: 12px; }
+.about-team-avatar { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); box-shadow: inset 0 0 0 2px var(--teal); color: var(--white); font-size: 17px; font-weight: 700; }
+.about-team-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; color: var(--teal-text); font-size: 13px; font-weight: 650; }
+.about-team-link svg { width: 15px; height: 15px; }
 
 .evidence-section { padding-block: 78px; background: var(--cloud); }
 .evidence-inner { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 75px; }
@@ -313,7 +325,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .hero { grid-template-columns: 1fr; gap: 22px; padding-block: 65px 51px; }.hero-copy { max-width: 590px; }.hero h1 { font-size: clamp(57px, 10vw, 78px); }.evidence-visual { min-height: 420px; transform: none; }
   .journeys { padding-block: 60px 75px; }.journey-heading { align-items: flex-start; flex-direction: column; gap: 14px; }.journey-heading > p { max-width: 550px; }.journey-grid { grid-template-columns: 1fr; }.journey-card { min-height: auto; }
   .process-section { padding-block: 68px; }.journey-tabs { margin-top: 29px; }.process-line-wrap { margin-top: 32px; }.process-list { row-gap: 30px; }.process-step h3 { font-size: 13px; }.process-step p { font-size: 12px; }.responsibility-grid { gap: 12px; margin-top: 36px; }.responsibility-card { padding: 19px; }
-  .difference-section { padding-block: 75px; }.difference-grid { grid-template-columns: 1fr; }.difference-card { min-height: auto; }
+  .difference-section { padding-block: 75px; }.difference-grid { grid-template-columns: 1fr; }.about-team-grid:not(.about-team-grid-horizontal) { grid-template-columns: repeat(2, minmax(0, 1fr)); }.difference-card { min-height: auto; }
   .evidence-inner { grid-template-columns: 1fr; gap: 30px; }.evidence-section { padding-block: 65px; }
   .trust-strip { grid-template-columns: 1fr; gap: 28px; padding-block: 70px; }
   .closing-inner { align-items: flex-start; flex-direction: column; gap: 25px; padding-block: 49px; }.closing-actions { flex-direction: row; flex-wrap: wrap; min-width: 0; }.closing-actions .button { flex: 1 1 220px; }.closing-watermark { right: 0; bottom: -60px; width: 250px; }
@@ -321,7 +333,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 480px) {
   .section-wrap { width: calc(100% - 36px); }.header-inner { width: calc(100% - 36px); }.hero { padding-top: 54px; }.hero h1 { margin-block: 22px 17px; font-size: 54px; letter-spacing: -3.5px; }.hero-description { font-size: 15px; }.hero-actions { align-items: flex-start; flex-direction: column; }.button-text { padding-inline: 4px; }.evidence-visual { min-height: 365px; margin-inline: -6px; }.evidence-visual::before { width: 300px; height: 300px; }.visual-orbit.orbit-one { width: 280px; height: 170px; }.visual-orbit.orbit-two { width: 280px; height: 140px; }.evidence-card { padding: 17px 15px 13px; transform: rotate(-1.4deg) scale(.98); }.visual-caption { right: 2%; bottom: 1%; font-size: 10px; }
-  .journey-heading h2, .section-intro h2 { font-size: 35px; }.journey-card { padding: 24px 21px; }.journey-card h3 { font-size: 22px; }
+  .journey-heading h2, .section-intro h2 { font-size: 35px; }.journey-card { padding: 24px 21px; }.journey-card h3 { font-size: 22px; }.about-team-grid:not(.about-team-grid-horizontal) { grid-template-columns: 1fr; }
   .journey-tabs { display: flex; width: 100%; }.journey-tab { flex: 1; padding-inline: 10px; }.process-list { row-gap: 25px; }.responsibility-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 29px; }.responsibility-card { padding: 17px; }
   .trust-list { grid-template-columns: 1fr; gap: 9px; }.trust-list li { min-height: 58px; }
   .closing-actions { flex-direction: column; width: 100%; }.closing-actions .button { flex-basis: auto; }.footer-main { gap: 27px 20px; }.footer-bottom { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 13px; gap: 5px; }
@@ -624,6 +636,14 @@ a.resource-card:hover { translate: 0 -2px; border-color: var(--teal); }
 .resource-prose p { margin: 0 0 1.25rem; }
 .resource-prose ul, .resource-prose ol { display: grid; gap: .5rem; margin: 0 0 1.5rem; padding-left: 1.5rem; }
 .resource-prose a { color: var(--teal-text); text-decoration: underline; text-underline-offset: 3px; }
+.legal-last-updated { margin: 1rem 0 0; color: var(--navy); font-size: 14px; }
+.legal-placeholder { padding: .08em .25em; border-radius: .2em; background: #fff2a8; color: var(--navy); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.legal-toc { margin-top: 2rem; padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius); background: var(--neutral); }
+.legal-toc h2 { margin: 0 0 .75rem; color: var(--navy); font-size: 1.125rem; line-height: 1.3; }
+.legal-toc ol { display: grid; gap: .45rem; margin: 0; padding-left: 1.35rem; }
+.legal-toc a { color: var(--teal-text); text-decoration: underline; text-underline-offset: 3px; }
+.legal-document-body { margin-top: 2.5rem; }
+.legal-document-body section { scroll-margin-top: 6rem; }
 
 :where(.journey-card, .difference-card, .responsibility-card, .evidence-type, .trust-list li, .problem-card, .help-card, .pilot-step, .candidate-principle, .candidate-profile-card, .resource-card) {
   transition: translate 180ms ease;

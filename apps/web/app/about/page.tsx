@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
 import { JcMonogram } from '@/components/brand/jc-monogram'
+import { team } from '@/content/team'
 import { RevealHeading } from '@/components/motion/reveal-heading'
 import { Spotlight } from '@/components/motion/spotlight'
 import { SiteHeader } from '@/components/site-header'
@@ -40,6 +41,10 @@ const values = [
   },
 ]
 
+function getInitials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase()
+}
+
 export default function AboutPage() {
   return (
     <>
@@ -73,6 +78,14 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section className="difference-section section-wrap about-why" aria-labelledby="why-jobcred-heading">
+        <div className="section-intro">
+          <RevealHeading as="h2" id="why-jobcred-heading">Why JobCred exists</RevealHeading>
+          <p>Hiring decisions often rest on job titles, keywords and first impressions, while the skills behind them stay hard to see. Candidates, in turn, rarely learn why they were or weren&apos;t a fit, or what to work on next.</p>
+          <p>JobCred was started to make that picture clearer on both sides: helping employers review relevant evidence with AI assistance and human judgment, and helping people understand and present the skills they bring.</p>
+        </div>
+      </section>
+
       <section className="difference-section section-wrap" aria-labelledby="values-heading">
         <div className="section-intro">
           <span className="eyebrow"><span className="eyebrow-dot" />Our values</span>
@@ -99,10 +112,33 @@ export default function AboutPage() {
           <span className="eyebrow"><span className="eyebrow-dot" />Team</span>
           <RevealHeading as="h2" id="team-heading">The people behind JobCred.</RevealHeading>
         </div>
-        <article className="difference-card about-team-card">
-          <span className="difference-kicker">Placeholder</span>
-          <h3>Team details coming soon</h3>
-        </article>
+        {team.length === 0 ? (
+          <article className="difference-card about-team-card">
+            <span className="difference-kicker">Placeholder</span>
+            <h3>Team details coming soon</h3>
+          </article>
+        ) : (
+          <div className={`about-team-grid${team.length < 3 ? ' about-team-grid-horizontal' : ''}`}>
+            {team.map((member) => (
+              <article className={`difference-card about-team-member${team.length < 3 ? ' about-team-member-horizontal' : ''}`} key={member.name}>
+                <span className="about-team-avatar" aria-hidden="true">{getInitials(member.name)}</span>
+                <h3>{member.name}</h3>
+                <span className="difference-kicker">{member.role}</span>
+                <p className="about-team-bio">{member.bio}</p>
+                {member.linkedinUrl && (
+                  <a
+                    className="about-team-link"
+                    href={member.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn profile<ArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="closing-section">

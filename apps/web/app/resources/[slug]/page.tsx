@@ -12,16 +12,17 @@ type ResourcePageProps = {
 
 export async function generateMetadata({ params }: ResourcePageProps): Promise<Metadata> {
   const { slug } = await params
+  const path = `/resources/${slug}`
   const resource = await cms.getEntry('resources', slug)
 
   if (!resource || resource.data.status !== 'published') {
-    return createPageMetadata('Resource not found | JobCred', 'This JobCred resource could not be found.', `/resources/${slug}`)
+    return createPageMetadata('Resource not found | JobCred', 'This JobCred resource could not be found.', path)
   }
 
   const description = resource.data.description
     ? `${resource.title}: ${resource.data.description}`
     : `Read ${resource.title}, a JobCred resource.`
-  return createPageMetadata(`${resource.title} | JobCred`, description, `/resources/${slug}`)
+  return createPageMetadata(`${resource.title} | JobCred`, description, path)
 }
 
 export default async function ResourceArticlePage({ params }: ResourcePageProps) {

@@ -8,17 +8,30 @@ import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const canonicalUrl = new URL('/', siteOrigin)
+const socialImage = new URL('/opengraph-image', siteOrigin).toString()
 
 export const metadata: Metadata = {
   title: 'JobCred — Hire better. Become better.',
   description: 'Evidence-based talent decisions with AI-assisted analysis and human review. JobCred helps employers understand skills and candidates build their next chapter.',
   generator: 'JobCred',
+  metadataBase: new URL(siteOrigin),
+  alternates: {
+    canonical: canonicalUrl,
+  },
   openGraph: {
     title: 'JobCred — Hire better. Become better.',
     description: 'Evidence-based talent decisions with AI-assisted analysis and human review.',
-    url: siteOrigin,
+    url: canonicalUrl,
+    images: [socialImage],
     siteName: 'JobCred',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JobCred — Hire better. Become better.',
+    description: 'Evidence-based talent decisions with AI-assisted analysis and human review.',
+    images: [socialImage],
   },
   robots: allowIndexing
     ? { index: true, follow: true }
