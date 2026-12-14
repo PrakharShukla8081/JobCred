@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Check, FileCheck2, ScanSearch, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
 import { JcMonogram } from '@/components/brand/jc-monogram'
 import { RevealHeading } from '@/components/motion/reveal-heading'
+import { Spotlight } from '@/components/motion/spotlight'
 import { SiteHeader } from '@/components/site-header'
 import { createPageMetadata } from '@/lib/seo'
 
@@ -105,6 +106,7 @@ export default function AboutPage() {
       </section>
 
       <section className="closing-section">
+        <Spotlight />
         <div className="closing-inner section-wrap">
           <div>
             <span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span>
