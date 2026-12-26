@@ -8,6 +8,8 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "db:push:prod": "pnpm --filter @jobcred/web db:push:prod"
+    "test": "pnpm --filter @jobcred/web test",
+    "db:migrate": "pnpm --filter @jobcred/web db:migrate",
+    "auth:promote-admin": "pnpm --filter @jobcred/web exec node scripts/promote-admin.mjs"
   }
 }

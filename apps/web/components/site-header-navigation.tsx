@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 
 const links = [
+  { label: 'Sign in', href: '/sign-in' },
   { label: 'Employers', href: '/employers' },
   { label: 'Candidates', href: '/candidates' },
   { label: 'How it works', href: '/how-it-works' },
