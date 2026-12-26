@@ -31,7 +31,7 @@ export function SignUpForm() {
       name: values.name,
       email: values.email,
       password: values.password,
-      callbackURL: '/verify-email',
+      callbackURL: '/verify-email?verified=1',
       role: values.role,
     } as never)
 

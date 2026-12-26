@@ -3,16 +3,52 @@ import Link from 'next/link'
 
 export const metadata: Metadata = { title: 'Email verification | JobCred', robots: { index: false, follow: false } }
 
-export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
-  const params = await searchParams
-  let success = false
+type VerificationParams = {
+  token?: string
+  error?: string
+  verified?: string
+}
 
-  if (params.token) {
-    const origin = process.env.BETTER_AUTH_URL?.trim() || 'http://127.0.0.1:3000'
-    const response = await fetch(`${origin}/api/auth/verify-email?token=${encodeURIComponent(params.token)}&callbackURL=/verify-email`, { cache: 'no-store' })
-    success = response.ok
-  } else {
+async function verifyToken(token: string): Promise<boolean> {
+  const baseUrl = process.env.BETTER_AUTH_URL?.trim() || 'http://127.0.0.1:3000'
+  const callbackUrl = `${baseUrl}/verify-email?verified=1`
+
+  try {
+    const response = await fetch(
+      `${baseUrl}/api/auth/verify-email?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent(callbackUrl)}`,
+      { cache: 'no-store', redirect: 'manual' },
+    )
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location')
+      if (!location) return false
+
+      const redirectUrl = new URL(location, baseUrl)
+      if (redirectUrl.searchParams.has('error')) return false
+      return redirectUrl.pathname === '/verify-email' && redirectUrl.searchParams.get('verified') === '1'
+    }
+
+    if (!response.ok) return false
+
+    const body = await response.json() as { status?: boolean }
+    return body.status === true
+  } catch {
+    return false
+  }
+}
+
+export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<VerificationParams> }) {
+  const params = await searchParams
+  const hasError = typeof params.error === 'string' && params.error.length > 0
+  const verifiedCallback = params.verified === '1'
+
+  let success = false
+  if (hasError) {
     success = false
+  } else if (verifiedCallback) {
+    success = true
+  } else if (params.token) {
+    success = await verifyToken(params.token)
   }
 
   return (

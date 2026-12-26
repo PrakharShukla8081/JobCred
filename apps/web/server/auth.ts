@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { authEmailSender } from './email'
 import { canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
+import { writeAuditEvent } from './audit'
 
 const ciBuildSecret = 'ci-build-only-secret-not-for-runtime'
 
@@ -67,8 +68,7 @@ export const auth = betterAuth({
         },
         after: async (user) => {
           const actorRole = typeof user.role === 'string' ? user.role : 'CANDIDATE'
-          await db.insert(schema.auditEvent).values({
-            id: crypto.randomUUID(),
+          await writeAuditEvent({
             organizationId: null,
             actorUserId: user.id,
             actorRole,
