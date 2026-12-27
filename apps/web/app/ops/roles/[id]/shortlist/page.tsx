@@ -1,0 +1,36 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+import { ShortlistButton } from '@/components/shortlist/shortlist-button'
+import { candidateCode } from '@/server/pipeline-policy'
+import { getShortlist } from '@/server/shortlist'
+
+export const metadata: Metadata = { title: 'Shortlist | JobCred', robots: { index: false, follow: false } }
+
+export default async function ShortlistPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const data = await getShortlist(id)
+  if (!data) return <section className="ops-content"><h1>Shortlist unavailable.</h1></section>
+
+  return (
+    <section className="ops-content" aria-labelledby="shortlist-heading">
+      <p><Link className="text-link" href={`/ops/roles/${id}/workspace`}>Back to workspace</Link></p>
+      <article className="admin-empty-card">
+        <h1 id="shortlist-heading">Shortlist: {data.title}</h1>
+        <p>Status: {data.status}. Approval needs sharing consent from every candidate listed.</p>
+        <ul>
+          {data.items.map((item) => (
+            <li key={item.candidateId}>
+              {candidateCode(item.candidateId)} · {!item.hasProcessing ? 'Consent withdrawn' : item.hasSharing ? 'Sharing allowed' : 'Waiting for sharing consent'}
+            </li>
+          ))}
+        </ul>
+        {data.addable.map((candidateId) => (
+          <p key={candidateId}><ShortlistButton action={{ kind: 'add', roleId: id, candidateId }} label={`Add ${candidateCode(candidateId)} and ask for consent`} /></p>
+        ))}
+        {data.items.length === 0 && data.addable.length === 0 && <p>Only reviewed candidates can be added.</p>}
+        {data.canApprove && <ShortlistButton action={{ kind: 'approve', roleId: id }} label="Approve shortlist" />}
+      </article>
+    </section>
+  )
+}

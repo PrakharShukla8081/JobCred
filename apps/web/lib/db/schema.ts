@@ -1,5 +1,6 @@
 export * from './auth-schema'
 import { organization, user } from './auth-schema'
+import { sql } from 'drizzle-orm'
 
 import { boolean, jsonb, pgEnum, pgTable, text, timestamp, uuid, varchar, index, integer, uniqueIndex } from 'drizzle-orm/pg-core'
 
@@ -160,3 +161,71 @@ export const candidateDocument = pgTable('candidate_document', {
   sizeBytes: integer('size_bytes').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index('candidate_document_candidate_idx').on(table.candidateId, table.createdAt)])
+
+export const dataRequestStatus = pgEnum('data_request_status', ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'REJECTED'])
+
+export const dataRequest = pgTable('data_request', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  type: text('type').notNull(),
+  details: varchar('details', { length: 2000 }).notNull(),
+  status: dataRequestStatus('status').notNull().default('OPEN'),
+  resolutionNote: varchar('resolution_note', { length: 1000 }).notNull().default(''),
+  handledByUserId: text('handled_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [
+  uniqueIndex('data_request_unfinished_uidx').on(table.userId, table.type).where(sql`${table.status} in ('OPEN', 'IN_PROGRESS')`),
+  index('data_request_status_created_idx').on(table.status, table.createdAt),
+])
+
+export const cvParse = pgTable('cv_parse', {
+  id: text('id').primaryKey(),
+  documentId: text('document_id').notNull().references(() => candidateDocument.id, { onDelete: 'cascade' }),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  status: text('status').$type<'PENDING' | 'DONE' | 'FAILED'>().notNull().default('PENDING'),
+  parserVersion: varchar('parser_version', { length: 40 }).notNull(),
+  result: jsonb('result'),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [uniqueIndex('cv_parse_document_uidx').on(table.documentId)])
+
+export const roleCandidate = pgTable('role_candidate', {
+  id: text('id').primaryKey(),
+  jobRequirementId: text('job_requirement_id').notNull().references(() => jobRequirement.id, { onDelete: 'cascade' }),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  stage: text('stage').notNull().default('ADDED'),
+  assignedReviewerUserId: text('assigned_reviewer_user_id').references(() => user.id, { onDelete: 'restrict' }),
+  addedByUserId: text('added_by_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [uniqueIndex('role_candidate_uidx').on(table.jobRequirementId, table.candidateId)])
+
+export const reviewerReview = pgTable('reviewer_review', {
+  id: text('id').primaryKey(),
+  roleCandidateId: text('role_candidate_id').notNull().references(() => roleCandidate.id, { onDelete: 'cascade' }),
+  reviewerUserId: text('reviewer_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  rubricVersion: integer('rubric_version').notNull(),
+  ratings: jsonb('ratings').$type<{ skill: string; rating: number; note: string }[]>().notNull(),
+  summary: varchar('summary', { length: 2000 }).notNull(),
+  matchSnapshot: jsonb('match_snapshot').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('reviewer_review_candidate_idx').on(table.roleCandidateId, table.createdAt)])
+
+export const shortlist = pgTable('shortlist', {
+  id: text('id').primaryKey(),
+  jobRequirementId: text('job_requirement_id').notNull().references(() => jobRequirement.id, { onDelete: 'restrict' }),
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'restrict' }),
+  status: text('status').notNull().default('DRAFT'),
+  approvedByUserId: text('approved_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('shortlist_role_uidx').on(table.jobRequirementId)])
+
+export const shortlistItem = pgTable('shortlist_item', {
+  id: text('id').primaryKey(),
+  shortlistId: text('shortlist_id').notNull().references(() => shortlist.id, { onDelete: 'cascade' }),
+  roleCandidateId: text('role_candidate_id').notNull().references(() => roleCandidate.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('shortlist_item_uidx').on(table.shortlistId, table.roleCandidateId)])
