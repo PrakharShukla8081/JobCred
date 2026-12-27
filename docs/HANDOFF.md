@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 7.3c. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after phase 7.4. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -52,7 +52,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
 | 6 | 6.1 se 6.4 | Code complete; browser test baaki |
-| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3 report aur 7.3a-c code done (run nahi hua); 7.4 baaki |
+| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3 aur 7.3a-c code done (run nahi hua); 7.4 runbook done; 7.4 baaki |
 
 ## Progress log
 
@@ -83,6 +83,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 7.3a | S1: `/api/auth/organization/*` HTTP par band, org deletion band. S2: default `creatorRole`, owner invite sirf owner/ADMIN. S3: reset par sessions revoke. S8: redirect fix. Lint/typecheck/test/build nahi chale | - |
 | 7.3b | S4: rate limit database mein. S5: 10 CV uploads/24h, DOCX unpack limit 30 MB. S10, S11, S13, S14 fix | 0015 `rate_limit` (`db:generate` se) |
 | 7.3c | S9: CSP header. 4 directives enforced, poori policy Report-Only | - |
+| 7.4 | `docs/runbook.md` aur `docs/ops/*.sql` (health checks, cleanup, anonymise). Code nahi badla. SQL local Postgres par dummy data se chali | - |
 
 ## Zaroori files
 
@@ -151,6 +152,6 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 
 ## Agla step
 
-7.4: backup/restore/monitoring runbook `docs/` mein, S7 (anonymise/retention) ke saath. Uske baad S6 (ADMIN/REVIEWER MFA) alag step. CSP enforce karna browser test ke baad. Phase 5 client confirmation ke baad. Hosting provider user ne abhi nahi bataya; tay hone par Better Auth `ipAddressHeaders` / `trustedProxies` aur lead form ka `getIp` set karna hai.
+User ka end-to-end testing (Pending testing list). Uske baad S6 (ADMIN/REVIEWER MFA) alag step. CSP enforce browser test ke baad. Phase 5 aur retention periods client confirmation ke baad. Hosting provider abhi nahi bataya; tay hone par client IP headers, uptime check, alerts aur CV ke liye private storage.
 
 Note: platform ADMIN member nahi hota, isliye `createOrganizationInvitation` ka admin wala raasta (`auth.api.createInvitation`) shayad fail ho; abhi koi screen ise use nahi karti. Confirm nahi.
