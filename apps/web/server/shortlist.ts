@@ -6,6 +6,7 @@ import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
+import { notifyLater, sendShortlistReady, sendSharingRequest } from '@/server/notifications'
 import { ADMIN_ONLY, OPS_ROLES, requireRole } from '@/server/auth-guard'
 import { isWorkableRole } from './pipeline-policy'
 import { SHARING_NOTICE_VERSION, SharingSchema, ShortlistItemSchema, canApprove } from './shortlist-policy'
@@ -88,7 +89,8 @@ export async function addToShortlist(input: unknown) {
   const review = await db.query.reviewerReview.findFirst({ where: eq(schema.reviewerReview.roleCandidateId, link.id) })
   if (!review) return { ok: false }
 
-  return db.transaction(async (tx) => {
+  const subject = await db.query.candidate.findFirst({ where: eq(schema.candidate.id, candidateId) })
+  const result = await db.transaction(async (tx) => {
     await tx.insert(schema.shortlist).values({ id: randomUUID(), jobRequirementId: roleId, organizationId: role.organizationId }).onConflictDoNothing()
     // The row lock stops an item being added while the shortlist is being approved.
     const [list] = await tx.select().from(schema.shortlist).where(eq(schema.shortlist.jobRequirementId, roleId)).for('update')
@@ -103,6 +105,8 @@ export async function addToShortlist(input: unknown) {
     }, tx as never)
     return { ok: true }
   })
+  if (result.ok && subject) notifyLater(() => sendSharingRequest(roleId, subject.userId))
+  return result
 }
 
 export async function approveShortlist(roleId: string) {
@@ -111,7 +115,7 @@ export async function approveShortlist(roleId: string) {
   const role = await findRole(roleId)
   if (!role || !isWorkableRole(role.status)) return { ok: false }
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [list] = await tx.select().from(schema.shortlist).where(eq(schema.shortlist.jobRequirementId, roleId)).for('update')
     if (!list || list.status !== 'DRAFT' || !canApprove(await itemsWithConsent(tx, roleId))) return { ok: false }
     await tx.update(schema.shortlist)
@@ -123,6 +127,8 @@ export async function approveShortlist(roleId: string) {
     }, tx as never)
     return { ok: true }
   })
+  if (result.ok) notifyLater(() => sendShortlistReady(roleId))
+  return result
 }
 
 // Removing an item also withdraws that role's sharing consent, because the candidate

@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 6.3. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after phase 6.4. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -35,7 +35,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 
 ## Setup
 
-- `apps/web/.env.example` ko `.env.local` mein copy karo: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`.
+- `apps/web/.env.example` ko `.env.local` mein copy karo: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. Production email ke liye `RESEND_API_KEY`, `EMAIL_FROM`.
 - `pnpm db:migrate`, phir `pnpm dev:web`. Dev mein email links terminal mein print hote hain.
 - Admin: `pnpm auth:promote-admin <verified-email>` (ye script sirf localhost database par chalti hai).
 - Roles: ADMIN, REVIEWER, EMPLOYER, CANDIDATE. REVIEWER dene ka koi screen ya script nahi hai.
@@ -50,7 +50,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 3 | Candidate profile, consent, CV, parsing, data requests | Code complete |
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
-| 6 | 6.1, 6.1b, 6.2, 6.3 | Done; 6.4 (emails) baaki |
+| 6 | 6.1 se 6.4 | Code complete; browser test baaki |
 | 7 | Reporting, billing, hardening, launch | Shuru nahi |
 
 ## Progress log
@@ -75,6 +75,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 6.1b | Shortlist remove, invited employer role fix, reset rate limit path, account links | - |
 | 6.2 | `/employer/roles/[id]/report`, browser print se PDF | - |
 | 6.3 | Employer feedback aur stages; ops shortlist page par dikhta hai | 0012 |
+| 6.4 | Emails (Resend adapter): sharing request, shortlist ready, auth emails; delivery log, `/admin/notifications` | 0013 |
 
 ## Zaroori files
 
@@ -82,6 +83,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Organizations: `server/organizations/`; roles aur rubric: `server/roles/`
 - Candidate: `server/candidates*.ts`, `server/cv-*.ts`, `server/privacy*.ts`
 - Matching aur review: `server/pipeline*.ts`, `server/matching.ts`, `server/review*.ts`, `server/evidence*.ts`
+- Email: `server/email.ts`, `server/notifications/`
 - Shortlist, report, feedback: `server/shortlist*.ts`, `server/report*.ts`, `server/feedback*.ts`
 - Schema: `lib/db/schema.ts`, `lib/db/auth-schema.ts` (sab paths `apps/web/` ke andar)
 
@@ -96,12 +98,13 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Consent se pehle anonymous preview nahi bana, jabki `CLAUDE.md` maangta hai.
 - Role APPROVED karne ke liye approved rubric zaroori nahi.
 - Organization `PENDING_APPROVAL` hi rehti hai; approval flow nahi.
+- Email provider Resend maana hai (user ne alag nahi bataya). Failed email retry nahi hota. Auth emails delivery log mein nahi aate.
 - Assessment: `CLAUDE.md` scope se bahar kehta hai, PRD andar.
 - Reviewer CV dekh sakta hai, to review poori tarah blind nahi (matching input blind hai).
 
 ## Production se pehle baaki
 
-- Email service (production sender abhi error deta hai).
+- Resend account, verified sender domain aur env vars; asli email abhi kabhi nahi bheji gayi. Email retry, job queue.
 - Private object storage (abhi local `.storage`), malware scan, upload rate limit.
 - CV parsing job queue par (abhi Next.js `after()`).
 - Consent notices, privacy policy, terms ka legal review (DPDP).
@@ -111,11 +114,12 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 
 ## Test status
 
-- 27 December: lint, typecheck, 81 tests, production build pass (build ke liye Google Fonts stub kiye, AI sandbox mein network block tha).
-- Migrations 0000-0012 local Postgres par lagin.
+- 27 December: lint, typecheck, 82 tests, production build pass (build ke liye Google Fonts stub kiye, AI sandbox mein network block tha).
+- Migrations 0000-0013 local Postgres par lagin.
 - 6.2 report page asli sign-in ke saath HTTP se test hua. 6.3 access rules database par test hue (login mock), pages HTTP se render hue.
-- Browser UI: AI ne test nahi kiya. User ne 6.1b ke baad "done" aur 6.2 ke baad "next" kaha; koi test output nahi aaya.
+- 6.4: dev mode mein add aur approve se email log bane; failure logging fake Resend response se test hui.
+- Browser UI: AI ne test nahi kiya. User ne 6.1b ke baad "done" aur 6.2 ke baad "next" kaha; koi test output nahi aaya. 6.3 ke baad "next" kaha.
 
 ## Agla step
 
-6.4: transactional email notifications (sharing consent request, shortlist ready), bina CV content ke; templates versioned, delivery failure log. Email provider user/client se confirm karo. Phir Phase 7. Phase 5 client confirmation ke baad.
+7.1: admin reporting (date, role family, employer, status filters) aur permission-controlled export (FR-017). Phir 7.2 manual billing status, 7.3 security review, 7.4 backup/restore/monitoring runbook. Phase 5 client confirmation ke baad.

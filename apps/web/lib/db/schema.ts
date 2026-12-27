@@ -240,3 +240,15 @@ export const employerFeedback = pgTable('employer_feedback', {
   comment: varchar('comment', { length: 1000 }).notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index('employer_feedback_item_idx').on(table.shortlistItemId, table.createdAt)])
+
+// Delivery log. The message text and address are not stored.
+export const notification = pgTable('notification', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  template: text('template').notNull(),
+  templateVersion: text('template_version').notNull(),
+  status: text('status').notNull().default('PENDING'),
+  error: text('error'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+}, (table) => [index('notification_status_idx').on(table.status, table.createdAt)])
