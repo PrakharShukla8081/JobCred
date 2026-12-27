@@ -1,0 +1,14 @@
+import { z } from 'zod'
+
+export const PIPELINE_STAGES = ['ADDED', 'IN_REVIEW', 'REVIEWED'] as const
+export const STAGE_LABELS: Record<string, string> = { ADDED: 'Added', IN_REVIEW: 'In review', REVIEWED: 'Reviewed' }
+
+const id = z.string().min(1).max(128)
+export const AddCandidateSchema = z.object({ roleId: id, candidateId: id }).strict()
+export const StageSchema = z.object({ roleId: id, candidateId: id, stage: z.enum(PIPELINE_STAGES) }).strict()
+
+// Candidates can be worked on only for roles that have been submitted and are still open.
+export const isWorkableRole = (status: string) => ['SUBMITTED', 'IN_REVIEW', 'APPROVED'].includes(status)
+
+// Short code shown instead of name and email.
+export const candidateCode = (candidateId: string) => `C-${candidateId.replaceAll('-', '').slice(0, 8).toUpperCase()}`

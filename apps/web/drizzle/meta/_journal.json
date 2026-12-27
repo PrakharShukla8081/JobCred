@@ -64,6 +64,13 @@
       "when": 1798354963668,
       "tag": "0008_milky_bloodscream",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798355377551,
+      "tag": "0009_pale_bishop",
+      "breakpoints": true
     }
   ]
 }

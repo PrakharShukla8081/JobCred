@@ -190,3 +190,13 @@ export const cvParse = pgTable('cv_parse', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (table) => [uniqueIndex('cv_parse_document_uidx').on(table.documentId)])
+
+export const roleCandidate = pgTable('role_candidate', {
+  id: text('id').primaryKey(),
+  jobRequirementId: text('job_requirement_id').notNull().references(() => jobRequirement.id, { onDelete: 'cascade' }),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  stage: text('stage').notNull().default('ADDED'),
+  addedByUserId: text('added_by_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [uniqueIndex('role_candidate_uidx').on(table.jobRequirementId, table.candidateId)])
