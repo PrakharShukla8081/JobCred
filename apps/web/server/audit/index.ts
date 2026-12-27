@@ -28,6 +28,7 @@ export const AuditActionSchema = z.enum([
   'RUBRIC_PROPOSED',
   'RUBRIC_SAVED',
   'RUBRIC_APPROVED',
+  'PROFILE_UPDATED',
 ])
 
 export const AuditResultSchema = z.enum(['SUCCESS', 'DENIED', 'SYSTEM_ERROR'])
