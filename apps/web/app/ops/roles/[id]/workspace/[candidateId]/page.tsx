@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { ReviewPanel } from '@/components/ops/review-panel'
 import { EVIDENCE_LABELS } from '@/server/candidates-policy'
 import { getRoleCandidate } from '@/server/pipeline'
 import { STAGE_LABELS, candidateCode } from '@/server/pipeline-policy'
+import { getReviewPanel } from '@/server/review'
 
 export const metadata: Metadata = { title: 'Candidate detail | JobCred', robots: { index: false, follow: false } }
 
@@ -12,6 +14,7 @@ const RESULT_LABELS = { SUPPORTED: 'Supported by evidence', CLAIMED: 'Self-repor
 export default async function CandidateDetailPage({ params }: { params: Promise<{ id: string; candidateId: string }> }) {
   const { id, candidateId } = await params
   const data = await getRoleCandidate(id, candidateId)
+  const panel = data ? await getReviewPanel(id, candidateId) : null
   const back = <p><Link className="text-link" href={`/ops/roles/${id}/workspace`}>Back to workspace</Link></p>
   if (!data) return <section className="ops-content"><h1>Candidate unavailable.</h1>{back}</section>
 
@@ -49,6 +52,20 @@ export default async function CandidateDetailPage({ params }: { params: Promise<
           )
         })}
       </article>
+      {panel && (
+        <article className="admin-empty-card">
+          <h2>Review</h2>
+          <p>Assigned reviewer: {panel.assignedName ?? 'Nobody yet'}</p>
+          <ReviewPanel roleId={id} candidateId={candidateId} skills={panel.skills} assignOptions={panel.assignOptions} />
+          {panel.reviews.map(({ review, author }) => (
+            <div key={review.id}>
+              <h3>{author} · {review.createdAt.toLocaleString('en-IN')} · rubric v{review.rubricVersion}</h3>
+              <ul>{review.ratings.map((item) => <li key={item.skill}>{item.skill}: {item.rating}/5. {item.note}</li>)}</ul>
+              <p>{review.summary}</p>
+            </div>
+          ))}
+        </article>
+      )}
     </section>
   )
 }

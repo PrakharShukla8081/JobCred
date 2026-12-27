@@ -153,7 +153,7 @@ export async function setRoleCandidateStage(input: unknown) {
 }
 
 // Detail is available only for a candidate already added to this role.
-export async function getRoleCandidate(roleId: string, candidateId: string) {
+export async function getRoleCandidate(roleId: string, candidateId: string, logView = true) {
   const guard = await requireRole(OPS_ROLES)
   if (!guard.ok) return null
   const [found] = await db.select({ id: schema.roleCandidate.id, stage: schema.roleCandidate.stage, userId: schema.candidate.userId, organizationId: schema.jobRequirement.organizationId })
@@ -168,7 +168,7 @@ export async function getRoleCandidate(roleId: string, candidateId: string) {
     .orderBy(desc(schema.candidateProfileVersion.version))
     .limit(1)
   const skills = await db.select().from(schema.candidateSkill).where(eq(schema.candidateSkill.candidateId, candidateId))
-  await writeAuditEvent({
+  if (logView) await writeAuditEvent({
     organizationId: found.organizationId, actorUserId: guard.context.user.id, actorRole: guard.context.user.role,
     action: 'CANDIDATE_VIEWED', entityType: 'role_candidate', entityId: found.id, subjectUserId: found.userId, result: 'SUCCESS',
   })

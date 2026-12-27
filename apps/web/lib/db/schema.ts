@@ -196,7 +196,19 @@ export const roleCandidate = pgTable('role_candidate', {
   jobRequirementId: text('job_requirement_id').notNull().references(() => jobRequirement.id, { onDelete: 'cascade' }),
   candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
   stage: text('stage').notNull().default('ADDED'),
+  assignedReviewerUserId: text('assigned_reviewer_user_id').references(() => user.id, { onDelete: 'restrict' }),
   addedByUserId: text('added_by_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (table) => [uniqueIndex('role_candidate_uidx').on(table.jobRequirementId, table.candidateId)])
+
+export const reviewerReview = pgTable('reviewer_review', {
+  id: text('id').primaryKey(),
+  roleCandidateId: text('role_candidate_id').notNull().references(() => roleCandidate.id, { onDelete: 'cascade' }),
+  reviewerUserId: text('reviewer_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  rubricVersion: integer('rubric_version').notNull(),
+  ratings: jsonb('ratings').$type<{ skill: string; rating: number; note: string }[]>().notNull(),
+  summary: varchar('summary', { length: 2000 }).notNull(),
+  matchSnapshot: jsonb('match_snapshot').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('reviewer_review_candidate_idx').on(table.roleCandidateId, table.createdAt)])
