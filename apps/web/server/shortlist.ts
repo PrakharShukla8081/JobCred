@@ -1,7 +1,7 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
@@ -102,7 +102,7 @@ export async function approveShortlist(roleId: string) {
     const [list] = await tx.select().from(schema.shortlist).where(eq(schema.shortlist.jobRequirementId, roleId)).for('update')
     if (!list || list.status !== 'DRAFT' || !canApprove(await itemsWithConsent(tx, roleId))) return { ok: false }
     await tx.update(schema.shortlist)
-      .set({ status: 'APPROVED', approvedByUserId: guard.context.user.id, approvedAt: new Date() })
+      .set({ status: 'APPROVED', approvedByUserId: guard.context.user.id, approvedAt: sql`now()` })
       .where(eq(schema.shortlist.id, list.id))
     await writeAuditEvent({
       organizationId: role.organizationId, actorUserId: guard.context.user.id, actorRole: 'ADMIN',

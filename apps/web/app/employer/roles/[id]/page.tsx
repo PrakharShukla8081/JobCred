@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { EmployerRoleForm } from '@/components/employers/role-form'
+import { hasShortlistReport } from '@/server/report'
 import { getOrganizationRole } from '@/server/roles/operations'
 
 export const metadata: Metadata = { title: 'Employer role | JobCred', robots: { index: false, follow: false } }
@@ -19,6 +21,7 @@ export default async function EmployerRolePage({ params }: { params: Promise<{ i
   }
 
   const role = result.value
+  const reportReady = await hasShortlistReport(role.id)
   const mandatoryRequirements = Array.isArray(role.mandatoryRequirements)
     ? role.mandatoryRequirements.filter((item): item is string => typeof item === 'string').join('\n')
     : ''
@@ -28,6 +31,7 @@ export default async function EmployerRolePage({ params }: { params: Promise<{ i
       <section className="employer-role-shell">
         <span className="eyebrow"><span className="eyebrow-dot" />Employer workspace</span>
         <div className="employer-role-title-row"><h1>{role.status === 'DRAFT' ? 'Edit role.' : 'Role details.'}</h1><span className="role-status-badge">{role.status}</span></div>
+        {reportReady && <p><Link className="button button-primary" href={`/employer/roles/${role.id}/report`} prefetch={false}>View shortlist report</Link></p>}
         <div className="pilot-form-card">
           <EmployerRoleForm roleId={role.id} readOnly={role.status !== 'DRAFT'} initial={{
             title: role.title,
