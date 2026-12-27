@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { EvidenceForm } from '@/components/ops/evidence-form'
 import { ReviewPanel } from '@/components/ops/review-panel'
 import { EVIDENCE_LABELS } from '@/server/candidates-policy'
 import { getRoleCandidate } from '@/server/pipeline'
@@ -57,6 +58,9 @@ export default async function CandidateDetailPage({ params }: { params: Promise<
           <h2>Review</h2>
           <p>Assigned reviewer: {panel.assignedName ?? 'Nobody yet'}</p>
           <ReviewPanel roleId={id} candidateId={candidateId} skills={panel.skills} assignOptions={panel.assignOptions} />
+          {panel.canCheckEvidence && data.skills.length > 0 && (
+            <EvidenceForm roleId={id} candidateId={candidateId} skills={data.skills.map(({ id, name }) => ({ id, name }))} />
+          )}
           {panel.reviews.map(({ review, author }) => (
             <div key={review.id}>
               <h3>{author} · {review.createdAt.toLocaleString('en-IN')} · rubric v{review.rubricVersion}</h3>

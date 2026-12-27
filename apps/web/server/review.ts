@@ -43,6 +43,7 @@ export async function getReviewPanel(roleId: string, candidateId: string) {
     reviews,
     assignedName: team.find((member) => member.id === link.assignedReviewerUserId)?.name ?? null,
     assignOptions: workable ? team.filter((member) => canAssign(actor, link.assignedReviewerUserId, member.id)) : [],
+    canCheckEvidence: workable && link.assignedReviewerUserId === actor.id,
     skills: workable && link.assignedReviewerUserId === actor.id ? detail.match?.rows.map((row) => row.name) ?? [] : [],
   }
 }
