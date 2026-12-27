@@ -1,6 +1,7 @@
 # JobCred: Project Brief for AI Tools (Phase 1 only)
 
 Read this file before every task. If a request conflicts with it, ask first.
+For current build status and next step, read `docs/HANDOFF.md` and update it with every change.
 
 ## What JobCred is
 Talent intelligence + career development platform. Tagline: "Hire better. Become better."

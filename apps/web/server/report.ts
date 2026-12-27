@@ -1,5 +1,5 @@
 // Not a 'use server' file: these are only called while rendering employer pages.
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
@@ -9,7 +9,7 @@ import { getOrganizationRole } from '@/server/roles/operations'
 import { canShowCandidate, latestAsOf } from './report-policy'
 
 // getOrganizationRole returns a role only to a member of the organization that owns it.
-async function approvedList(roleId: string) {
+export async function approvedList(roleId: string) {
   const role = await getOrganizationRole({ roleId })
   if (!role.ok) return { ok: false as const, error: role.error }
   const list = await db.query.shortlist.findFirst({
@@ -35,6 +35,7 @@ export async function getShortlistReport(roleId: string) {
   const { role, list, approvedAt } = found
 
   const items = await db.select({
+    itemId: schema.shortlistItem.id,
     roleCandidateId: schema.roleCandidate.id,
     candidateId: schema.candidate.id,
     userId: schema.candidate.userId,
@@ -63,6 +64,15 @@ export async function getShortlistReport(roleId: string) {
       .where(eq(schema.candidateProfileVersion.candidateId, item.candidateId)), approvedAt)
     const match = review.matchSnapshot as { band: string; rows: { name: string; type: string; result: string }[] }
 
+    const feedback = await db.select({
+      id: schema.employerFeedback.id, stage: schema.employerFeedback.stage, comment: schema.employerFeedback.comment,
+      createdAt: schema.employerFeedback.createdAt, author: schema.user.name,
+    })
+      .from(schema.employerFeedback)
+      .innerJoin(schema.user, eq(schema.employerFeedback.authorUserId, schema.user.id))
+      .where(and(eq(schema.employerFeedback.shortlistItemId, item.itemId), eq(schema.employerFeedback.organizationId, role.organizationId)))
+      .orderBy(desc(schema.employerFeedback.createdAt))
+
     await writeAuditEvent({
       organizationId: role.organizationId, actorUserId: guard.context.user.id, actorRole: 'EMPLOYER',
       action: 'REPORT_VIEWED', entityType: 'shortlist', entityId: list.id,
@@ -80,6 +90,7 @@ export async function getShortlistReport(roleId: string) {
       skills: match.rows,
       summary: review.summary,
       reviewedAt: review.createdAt,
+      feedback,
     })
   }
 

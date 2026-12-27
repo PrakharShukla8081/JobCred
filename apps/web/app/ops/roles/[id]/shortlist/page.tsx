@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { ShortlistButton } from '@/components/shortlist/shortlist-button'
+import { stageLabel } from '@/server/feedback-policy'
 import { candidateCode } from '@/server/pipeline-policy'
 import { getShortlist } from '@/server/shortlist'
 
@@ -31,6 +32,14 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
         ))}
         {data.items.length === 0 && data.addable.length === 0 && <p>Only reviewed candidates can be added.</p>}
         {data.canApprove && <ShortlistButton action={{ kind: 'approve', roleId: id }} label="Approve shortlist" />}
+        {data.feedback.length > 0 && (
+          <>
+            <h2>Employer feedback</h2>
+            <ul>{data.feedback.map((entry) => (
+              <li key={entry.id}>{candidateCode(entry.candidateId)} · {stageLabel(entry.stage)} · {entry.createdAt.toLocaleDateString('en-IN')}{entry.comment && <p>{entry.comment}</p>}</li>
+            ))}</ul>
+          </>
+        )}
       </article>
     </section>
   )

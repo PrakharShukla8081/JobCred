@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { FeedbackForm } from '@/components/employers/feedback-form'
 import { PrintReportButton } from '@/components/employers/print-report-button'
+import { stageLabel } from '@/server/feedback-policy'
 import { getShortlistReport } from '@/server/report'
 import { REPORT_RESULT_LABELS } from '@/server/report-policy'
 
@@ -61,6 +63,15 @@ export default async function ShortlistReportPage({ params }: { params: Promise<
                 <ul>{lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
               </div>
             ))}
+            <div className="report-screen-only">
+              <h3>Your team’s feedback</h3>
+              {candidate.feedback.length === 0 ? <p>No feedback yet.</p> : (
+                <ul>{candidate.feedback.map((entry) => (
+                  <li key={entry.id}>{stageLabel(entry.stage)}, {entry.author}, {day(entry.createdAt)}{entry.comment && <p>{entry.comment}</p>}</li>
+                ))}</ul>
+              )}
+              <FeedbackForm roleId={id} candidateId={candidate.id} />
+            </div>
           </section>
         ))}
       </article>

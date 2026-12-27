@@ -1,7 +1,7 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
@@ -49,7 +49,20 @@ export async function getShortlist(roleId: string) {
   const listed = new Set(items.map((item) => item.candidateId))
   const open = isWorkableRole(role.status) && list?.status !== 'APPROVED'
 
+  const feedback = list ? await db.select({
+    id: schema.employerFeedback.id, candidateId: schema.roleCandidate.candidateId, stage: schema.employerFeedback.stage,
+    comment: schema.employerFeedback.comment, createdAt: schema.employerFeedback.createdAt,
+  })
+    .from(schema.employerFeedback)
+    .innerJoin(schema.shortlistItem, eq(schema.employerFeedback.shortlistItemId, schema.shortlistItem.id))
+    .innerJoin(schema.roleCandidate, eq(schema.shortlistItem.roleCandidateId, schema.roleCandidate.id))
+    .where(eq(schema.shortlistItem.shortlistId, list.id))
+    .orderBy(desc(schema.employerFeedback.createdAt)) : []
+  // Feedback about a candidate who withdrew processing consent is not shown.
+  const active = new Set(items.filter((item) => item.hasProcessing).map((item) => item.candidateId))
+
   return {
+    feedback: feedback.filter((entry) => active.has(entry.candidateId)),
     title: role.title,
     status: list?.status ?? 'DRAFT',
     items,

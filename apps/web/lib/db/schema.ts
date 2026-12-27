@@ -229,3 +229,14 @@ export const shortlistItem = pgTable('shortlist_item', {
   roleCandidateId: text('role_candidate_id').notNull().references(() => roleCandidate.id, { onDelete: 'cascade' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [uniqueIndex('shortlist_item_uidx').on(table.shortlistId, table.roleCandidateId)])
+
+// Append-only: a new row per update keeps the history of an employer's feedback.
+export const employerFeedback = pgTable('employer_feedback', {
+  id: text('id').primaryKey(),
+  shortlistItemId: text('shortlist_item_id').notNull().references(() => shortlistItem.id, { onDelete: 'cascade' }),
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'restrict' }),
+  authorUserId: text('author_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  stage: text('stage').notNull(),
+  comment: varchar('comment', { length: 1000 }).notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('employer_feedback_item_idx').on(table.shortlistItemId, table.createdAt)])

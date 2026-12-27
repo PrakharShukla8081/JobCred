@@ -1,0 +1,121 @@
+# JobCred handoff
+
+Last update: 27 December 2026, after phase 6.3. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+
+## START HERE: naye Claude ya AI ke liye
+
+User is file ke saath latest code zip dega. Coding aap karoge. User se Hinglish mein baat karo.
+
+1. Code padho aur pehle `pnpm install`, `lint`, `typecheck`, `test`, `build` chalao. Is file par bharosa karne se pehle code se verify karo.
+2. "Agla step" se chhota step chuno aur 2-3 line mein plan batao.
+3. `CLAUDE.md`, `AGENTS.md`, `apps/web/AGENTS.md` follow karo. Next.js code se pehle `apps/web/node_modules/next/dist/docs/` padho. Sirf maanga hua badlo; code comments English mein.
+4. Sirf badli aur nayi files ki zip do, repo root ke paths ke saath (`jobcred-phaseX.zip`). `node_modules`, `.next`, `.env` kabhi nahi.
+5. Terminal commands do: `unzip -o ~/Downloads/<zip> -d .`, `pnpm install`, lint, typecheck, test, build, zarurat ho to `pnpm db:migrate` (sirf test database), git commit, push.
+6. Browser test steps do. Jo test nahi hua use saaf likho.
+7. **Har step ke saath ye file update karke zip mein daalo.**
+
+Kabhi nahi:
+- Production database par kuch mat chalwao; `db:push` use mat karo.
+- Secret, token ya database URL chat mein mat maango.
+- Hard rules mat todo.
+
+## Product aur hard rules
+
+JobCred: AI-assisted, human-reviewed tech talent platform (India; pehle backend aur DevOps/cloud). Job portal, staffing agency ya background verification company nahi. Employer paisa deta hai, candidate ke liye launch par free.
+
+Flow: employer role -> rubric approve -> consent wale candidates -> rule-based matching -> reviewer -> shortlist approval -> employer report -> feedback.
+
+- Employer candidates search ya browse nahi karta. Sirf apni organization ki approved aur consented shortlist dekhta hai.
+- Do consent: processing se pehle, aur har role/employer ke saath naam/contact share karne se pehle.
+- Koi auto-reject nahi. Percentage score nahi, sirf Strong / Partial / Insufficient evidence.
+- Matching input mein naam, gender, photo, DOB, age, address nahi.
+- CV private. Dev mein sirf dummy data. "Verified" tabhi likho jab sach mein check hua ho.
+
+Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreSQL (Neon), Better Auth 1.7.30, Zod, `packages/shared`. Server logic `apps/web/server/` mein (`apps/api` abhi nahi bana).
+
+## Setup
+
+- `apps/web/.env.example` ko `.env.local` mein copy karo: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`.
+- `pnpm db:migrate`, phir `pnpm dev:web`. Dev mein email links terminal mein print hote hain.
+- Admin: `pnpm auth:promote-admin <verified-email>` (ye script sirf localhost database par chalti hai).
+- Roles: ADMIN, REVIEWER, EMPLOYER, CANDIDATE. REVIEWER dene ka koi screen ya script nahi hai.
+
+## Phase status
+
+| Phase | Kya | Status |
+| --- | --- | --- |
+| 0 | Audit, Vitest, data model doc | Done; client conflicts open |
+| 1 | Auth, roles, organizations, audit, admin shell | Code complete |
+| 2 | Role intake, ops queue, mock AI rubric, approval | Code complete |
+| 3 | Candidate profile, consent, CV, parsing, data requests | Code complete |
+| 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
+| 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
+| 6 | 6.1, 6.1b, 6.2, 6.3 | Done; 6.4 (emails) baaki |
+| 7 | Reporting, billing, hardening, launch | Shuru nahi |
+
+## Progress log
+
+| Step | Kya bana | Migration |
+| --- | --- | --- |
+| Pehle | Marketing website, lead forms | 0000-0001 |
+| 0.1-0.4 | Audit, Vitest, `docs/data-model.md` | - |
+| 1.1-1.7 | Schema, Better Auth, auth pages, role guard, invitations, audit, admin shell | 0002-0003 |
+| 2.1-2.5 | Role tables, employer intake, ops queue, AIService (sirf mock), rubric versioning | 0004 |
+| 3a | `/admin/organizations`: create aur owner invite | - |
+| 3b | Candidate tables, processing consent at sign up | 0005 |
+| 3c | `/candidate` profile aur skills | - |
+| 3d | CV upload/download (PDF/DOCX, 5 MB, local storage) | 0006 |
+| 3e | `/candidate/privacy`, `/admin/requests` | 0007 |
+| 3f | Rule-based CV parsing (rules-v1), candidate confirm | 0008 |
+| 4.1-4.2 | `/ops/roles/[id]/workspace`, candidate detail, filters | 0009 |
+| 4.3 | Rule-based blind matching (match-rules-v1) | - |
+| 4.4 | Reviewer assign aur scorecard, review history | 0010 |
+| 4.5 | Reviewer evidence status aur CV download | - |
+| 6.1 | Shortlist aur sharing consent | 0011 |
+| 6.1b | Shortlist remove, invited employer role fix, reset rate limit path, account links | - |
+| 6.2 | `/employer/roles/[id]/report`, browser print se PDF | - |
+| 6.3 | Employer feedback aur stages; ops shortlist page par dikhta hai | 0012 |
+
+## Zaroori files
+
+- Auth aur guard: `server/auth.ts`, `server/auth-guard.ts`
+- Organizations: `server/organizations/`; roles aur rubric: `server/roles/`
+- Candidate: `server/candidates*.ts`, `server/cv-*.ts`, `server/privacy*.ts`
+- Matching aur review: `server/pipeline*.ts`, `server/matching.ts`, `server/review*.ts`, `server/evidence*.ts`
+- Shortlist, report, feedback: `server/shortlist*.ts`, `server/report*.ts`, `server/feedback*.ts`
+- Schema: `lib/db/schema.ts`, `lib/db/auth-schema.ts` (sab paths `apps/web/` ke andar)
+
+## Faisle aur assumptions (client se confirm karo)
+
+- Match: Strong jab har must-have document/assessment se supported ho; Partial jab kam se kam aadhe must-have milen. Experience/level match mein nahi; skill names exact.
+- Pipeline stages: Added, In review, Reviewed. Koi reject stage nahi.
+- Employer stages: Interested, Interviewing, On hold, Offer made, Hired, Not proceeding. Sirf employer chunta hai.
+- Invited Candidate account, jisme candidate data nahi, accept par Employer ban jata hai.
+- Shortlist se hatane par us role ki sharing consent withdraw hoti hai. Approved shortlist edit nahi hoti.
+- Report approval ke waqt ka review aur profile dikhati hai; consent har view par check hoti hai. Internal ratings nahi dikhte.
+- Consent se pehle anonymous preview nahi bana, jabki `CLAUDE.md` maangta hai.
+- Role APPROVED karne ke liye approved rubric zaroori nahi.
+- Organization `PENDING_APPROVAL` hi rehti hai; approval flow nahi.
+- Assessment: `CLAUDE.md` scope se bahar kehta hai, PRD andar.
+- Reviewer CV dekh sakta hai, to review poori tarah blind nahi (matching input blind hai).
+
+## Production se pehle baaki
+
+- Email service (production sender abhi error deta hai).
+- Private object storage (abhi local `.storage`), malware scan, upload rate limit.
+- CV parsing job queue par (abhi Next.js `after()`).
+- Consent notices, privacy policy, terms ka legal review (DPDP).
+- Lead rate limit memory mein hai. Privileged accounts par MFA.
+- `docs/db-migrations.md` review; backup/restore aur monitoring.
+- `CLAUDE.md`/`AGENTS.md` ka `apps/api` wala rule purana hai.
+
+## Test status
+
+- 27 December: lint, typecheck, 81 tests, production build pass (build ke liye Google Fonts stub kiye, AI sandbox mein network block tha).
+- Migrations 0000-0012 local Postgres par lagin.
+- 6.2 report page asli sign-in ke saath HTTP se test hua. 6.3 access rules database par test hue (login mock), pages HTTP se render hue.
+- Browser UI: AI ne test nahi kiya. User ne 6.1b ke baad "done" aur 6.2 ke baad "next" kaha; koi test output nahi aaya.
+
+## Agla step
+
+6.4: transactional email notifications (sharing consent request, shortlist ready), bina CV content ke; templates versioned, delivery failure log. Email provider user/client se confirm karo. Phir Phase 7. Phase 5 client confirmation ke baad.
