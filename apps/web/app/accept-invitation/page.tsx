@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { auth } from '@/server/auth'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
-import { evaluateInvitationEligibility, normalizeEmail } from '@/server/organizations/policy'
+import { evaluateInvitationEligibility, invitationAccountAction, normalizeEmail } from '@/server/organizations/policy'
 import { AcceptInvitationButton } from '@/components/auth/accept-invitation-button'
 
 export const metadata: Metadata = {
@@ -56,6 +56,11 @@ export default async function AcceptInvitationPage({ searchParams }: { searchPar
       return <InvitationState title="Invitation already used" message="This invitation is no longer available." />
     }
     return <InvitationState title="Invitation unavailable" message="This invitation is invalid or has expired." />
+  }
+
+  const candidateData = await db.query.candidate.findFirst({ where: eq(schema.candidate.userId, session.user.id) })
+  if (invitationAccountAction(session.user.role, Boolean(candidateData)) === 'BLOCK') {
+    return <InvitationState title="Use a different account" message="This account already has candidate or JobCred staff access, so it cannot join an organization. Ask JobCred to invite another email address." />
   }
 
   return (

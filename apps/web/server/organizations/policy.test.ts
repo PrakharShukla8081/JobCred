@@ -5,7 +5,7 @@ import {
   evaluateOrganizationScope,
   normalizeEmail,
   validateOrganizationRole,
-  validateOrganizationStatus,
+  validateOrganizationStatus, invitationAccountAction
 } from './policy'
 
 describe('organization role and status validation', () => {
@@ -68,5 +68,15 @@ describe('invitation eligibility', () => {
 
   it('normalizes emails consistently', () => {
     expect(normalizeEmail('  USER@Example.COM ')).toBe('user@example.com')
+  })
+})
+
+describe('invitation account type', () => {
+  it('converts only a candidate account with no candidate data', () => {
+    expect(invitationAccountAction('EMPLOYER', false)).toBe('KEEP')
+    expect(invitationAccountAction('CANDIDATE', false)).toBe('MAKE_EMPLOYER')
+    expect(invitationAccountAction('CANDIDATE', true)).toBe('BLOCK')
+    expect(invitationAccountAction('ADMIN', false)).toBe('BLOCK')
+    expect(invitationAccountAction('REVIEWER', false)).toBe('BLOCK')
   })
 })

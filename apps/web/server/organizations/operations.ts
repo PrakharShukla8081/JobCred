@@ -10,7 +10,7 @@ import * as schema from '@/lib/db/schema'
 import { auth } from '@/server/auth'
 import { authEmailSender } from '@/server/email'
 import { requireRole, requireSession } from '@/server/auth-guard'
-import { evaluateInvitationEligibility, evaluateOrganizationScope, isOrganizationRole, normalizeEmail } from './policy'
+import { evaluateInvitationEligibility, evaluateOrganizationScope, invitationAccountAction, isOrganizationRole, normalizeEmail } from './policy'
 import { writeAuditEvent } from '@/server/audit'
 
 const createOrganizationSchema = z.object({
@@ -218,6 +218,23 @@ export async function acceptOrganizationInvitation(invitationIdInput: unknown): 
   })
   if (!eligibility.ok) return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
 
+  const userId = guard.context.user.id
+  const candidateData = await db.query.candidate.findFirst({ where: eq(schema.candidate.userId, userId) })
+  const accountAction = invitationAccountAction(guard.context.user.role, Boolean(candidateData))
+  if (accountAction === 'BLOCK') return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
+
+  // Done before accepting, so that a failure here does not use up the invitation.
+  if (accountAction === 'MAKE_EMPLOYER') {
+    await db.transaction(async (tx) => {
+      await tx.update(schema.user).set({ role: 'EMPLOYER' }).where(eq(schema.user.id, userId))
+      await writeAuditEvent({
+        organizationId: invitation.organizationId, actorUserId: userId, actorRole: 'CANDIDATE',
+        action: 'USER_ROLE_CHANGED', entityType: 'user', entityId: userId, subjectUserId: userId,
+        result: 'SUCCESS', metadata: { from: 'CANDIDATE', to: 'EMPLOYER' },
+      }, tx as never)
+    })
+  }
+
   await auth.api.acceptInvitation({
     headers: await headers(),
     body: { invitationId: parsed.data.invitationId },
@@ -228,7 +245,7 @@ export async function acceptOrganizationInvitation(invitationIdInput: unknown): 
   await writeAuditEvent({
     organizationId: invitation.organizationId,
     actorUserId: guard.context.user.id,
-    actorRole: guard.context.user.role,
+    actorRole: 'EMPLOYER',
     organizationRole: invitation.role,
     action: 'INVITATION_ACCEPTED',
     entityType: 'invitation',

@@ -53,6 +53,7 @@ export async function getShortlist(roleId: string) {
     title: role.title,
     status: list?.status ?? 'DRAFT',
     items,
+    removable: open,
     addable: open ? reviewed.map((row) => row.candidateId).filter((candidateId) => !listed.has(candidateId)) : [],
     canApprove: open && guard.context.user.role === 'ADMIN' && canApprove(items),
   }
@@ -107,6 +108,42 @@ export async function approveShortlist(roleId: string) {
       organizationId: role.organizationId, actorUserId: guard.context.user.id, actorRole: 'ADMIN',
       action: 'SHORTLIST_APPROVED', entityType: 'shortlist', entityId: list.id, result: 'SUCCESS',
     }, tx as never)
+    return { ok: true }
+  })
+}
+
+// Removing an item also withdraws that role's sharing consent, because the candidate
+// can no longer see (or stop) a request for a shortlist they are not on.
+export async function removeFromShortlist(input: unknown) {
+  const parsed = ShortlistItemSchema.safeParse(input)
+  if (!parsed.success) return { ok: false }
+  const guard = await requireRole(OPS_ROLES)
+  if (!guard.ok) return { ok: false }
+  const { roleId, candidateId } = parsed.data
+  const role = await findRole(roleId)
+  if (!role || !isWorkableRole(role.status)) return { ok: false }
+
+  return db.transaction(async (tx) => {
+    const [list] = await tx.select().from(schema.shortlist).where(eq(schema.shortlist.jobRequirementId, roleId)).for('update')
+    if (!list || list.status !== 'DRAFT') return { ok: false }
+    const [item] = await tx.select({ id: schema.shortlistItem.id, userId: schema.candidate.userId })
+      .from(schema.shortlistItem)
+      .innerJoin(schema.roleCandidate, eq(schema.shortlistItem.roleCandidateId, schema.roleCandidate.id))
+      .innerJoin(schema.candidate, eq(schema.roleCandidate.candidateId, schema.candidate.id))
+      .where(and(eq(schema.shortlistItem.shortlistId, list.id), eq(schema.roleCandidate.candidateId, candidateId)))
+    if (!item) return { ok: false }
+
+    const actor = { organizationId: role.organizationId, actorUserId: guard.context.user.id, actorRole: guard.context.user.role }
+    await tx.delete(schema.shortlistItem).where(eq(schema.shortlistItem.id, item.id))
+    await writeAuditEvent({ ...actor, action: 'SHORTLIST_ITEM_REMOVED', entityType: 'shortlist_item', entityId: item.id, subjectUserId: item.userId, result: 'SUCCESS' }, tx as never)
+
+    const withdrawn = await tx.update(schema.consentRecord).set({ withdrawnAt: new Date() }).where(and(
+      eq(schema.consentRecord.userId, item.userId), eq(schema.consentRecord.stage, 'SHARING'),
+      eq(schema.consentRecord.jobRequirementId, roleId), isNull(schema.consentRecord.withdrawnAt),
+    )).returning({ id: schema.consentRecord.id })
+    for (const consent of withdrawn) {
+      await writeAuditEvent({ ...actor, action: 'CONSENT_SHARING_REVOKED', entityType: 'consent_record', entityId: consent.id, subjectUserId: item.userId, result: 'SUCCESS' }, tx as never)
+    }
     return { ok: true }
   })
 }

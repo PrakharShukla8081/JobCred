@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { auth } from '@/server/auth'
@@ -21,7 +22,10 @@ export default async function AccountPage() {
             <div><dt>Email</dt><dd>{session.user.email}</dd></div>
             <div><dt>Role</dt><dd>{String(session.user.role ?? 'CANDIDATE')}</dd></div>
           </dl>
-          {session.user.role === 'CANDIDATE' && <p className="auth-links"><a className="text-link" href="/candidate">My profile</a></p>}
+          {session.user.role === 'CANDIDATE' && <p className="auth-links"><Link className="text-link" href="/candidate">My profile</Link></p>}
+          {session.user.role === 'EMPLOYER' && <p className="auth-links"><Link className="text-link" href="/employer/roles">My roles</Link></p>}
+          {session.user.role === 'ADMIN' && <p className="auth-links"><Link className="text-link" href="/admin">Admin</Link></p>}
+          {(session.user.role === 'ADMIN' || session.user.role === 'REVIEWER') && <p className="auth-links"><Link className="text-link" href="/ops/roles">Role queue</Link></p>}
           <SignOutButton />
         </div>
       </section>

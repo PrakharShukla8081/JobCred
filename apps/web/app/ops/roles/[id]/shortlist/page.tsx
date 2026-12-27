@@ -21,7 +21,8 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
         <ul>
           {data.items.map((item) => (
             <li key={item.candidateId}>
-              {candidateCode(item.candidateId)} · {!item.hasProcessing ? 'Consent withdrawn' : item.hasSharing ? 'Sharing allowed' : 'Waiting for sharing consent'}
+              {candidateCode(item.candidateId)} · {!item.hasProcessing ? 'Consent withdrawn' : item.hasSharing ? 'Sharing allowed' : 'Waiting for sharing consent'}{' '}
+              {data.removable && <ShortlistButton action={{ kind: 'remove', roleId: id, candidateId: item.candidateId }} label={`Remove ${candidateCode(item.candidateId)}`} />}
             </li>
           ))}
         </ul>

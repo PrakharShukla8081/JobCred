@@ -115,7 +115,7 @@ export const auth = betterAuth({
     customRules: {
       '/sign-up/email': { window: 60 * 15, max: 5 },
       '/sign-in/email': { window: 60 * 15, max: 10 },
-      '/forget-password': { window: 60 * 15, max: 5 },
+      '/request-password-reset': { window: 60 * 15, max: 5 },
       '/send-verification-email': { window: 60 * 15, max: 5 },
       '/reset-password': { window: 60 * 15, max: 5 },
     },

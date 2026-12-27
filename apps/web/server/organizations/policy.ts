@@ -100,6 +100,14 @@ export function evaluateInvitationEligibility(input: InvitationEligibilityInput)
   return { ok: true, value: { normalizedEmail: invitationEmail } }
 }
 
+// An invited person often signs up as a candidate by mistake. Such an account can become
+// an employer account only while it has no candidate data.
+export function invitationAccountAction(platformRole: unknown, hasCandidateData: boolean): 'KEEP' | 'MAKE_EMPLOYER' | 'BLOCK' {
+  if (platformRole === 'EMPLOYER') return 'KEEP'
+  if (platformRole === 'CANDIDATE' && !hasCandidateData) return 'MAKE_EMPLOYER'
+  return 'BLOCK'
+}
+
 export function isOnlyRoleAllowed(globalRole: unknown, allowed: readonly Role[]): boolean {
   return typeof globalRole === 'string' && allowed.includes(globalRole as Role)
 }
