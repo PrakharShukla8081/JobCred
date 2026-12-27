@@ -7,6 +7,8 @@ import { STAGE_LABELS, candidateCode } from '@/server/pipeline-policy'
 
 export const metadata: Metadata = { title: 'Candidate detail | JobCred', robots: { index: false, follow: false } }
 
+const RESULT_LABELS = { SUPPORTED: 'Supported by evidence', CLAIMED: 'Self-reported only', NOT_FOUND: 'Not found' }
+
 export default async function CandidateDetailPage({ params }: { params: Promise<{ id: string; candidateId: string }> }) {
   const { id, candidateId } = await params
   const data = await getRoleCandidate(id, candidateId)
@@ -25,6 +27,14 @@ export default async function CandidateDetailPage({ params }: { params: Promise<
       <article className="admin-empty-card">
         <h1 id="candidate-heading">{candidateCode(candidateId)}</h1>
         <p>{data.profile?.headline || 'No headline'} · Stage: {STAGE_LABELS[data.stage]}</p>
+        <h2>Match against rubric</h2>
+        {data.match ? (
+          <>
+            <p><strong>{data.match.band}</strong> · rubric v{data.match.rubricVersion} · {data.match.rulesVersion}</p>
+            <ul>{data.match.rows.map((row) => <li key={row.name}>{row.name} ({row.type}) · {RESULT_LABELS[row.result]}</li>)}</ul>
+            <p>Rule-based on listed skill names only. “Not found” does not mean the candidate lacks the skill. A reviewer decides.</p>
+          </>
+        ) : <p>Approve a rubric for this role to see the match.</p>}
         <h2>Skills</h2>
         {data.skills.length === 0 ? <p>None added.</p> : (
           <ul>{data.skills.map((skill) => <li key={skill.id}>{skill.name} · {EVIDENCE_LABELS[skill.evidenceStatus] ?? 'Self-reported'}</li>)}</ul>

@@ -3,10 +3,13 @@
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq, exists, inArray, isNull, notInArray } from 'drizzle-orm'
 
+import { RoleRubricSkillsSchema } from '@jobcred/shared'
+
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
 import { OPS_ROLES, requireRole } from '@/server/auth-guard'
+import { RULES_VERSION, matchCandidate } from './matching'
 import { AddCandidateSchema, SearchSchema, StageSchema, isWorkableRole, matchesSearch } from './pipeline-policy'
 
 // Only candidates with active processing consent are ever listed or changed.
@@ -26,6 +29,16 @@ async function latestHeadlines(candidateIds: string[]) {
     .orderBy(desc(schema.candidateProfileVersion.version))
   for (const item of versions) if (!headlines.has(item.candidateId)) headlines.set(item.candidateId, item.headline)
   return headlines
+}
+
+async function approvedRubric(roleId: string) {
+  const [rubric] = await db.select().from(schema.roleRubric)
+    .where(and(eq(schema.roleRubric.jobRequirementId, roleId), eq(schema.roleRubric.status, 'APPROVED')))
+    .orderBy(desc(schema.roleRubric.version))
+    .limit(1)
+  if (!rubric) return null
+  const skills = RoleRubricSkillsSchema.safeParse(rubric.skills)
+  return skills.success ? { version: rubric.version, skills: skills.data } : null
 }
 
 export async function getRoleWorkspace(roleId: string, searchInput: unknown = {}) {
@@ -63,12 +76,20 @@ export async function getRoleWorkspace(roleId: string, searchInput: unknown = {}
     })
   }
 
+  const rubric = await approvedRubric(roleId)
+
   return {
     title: role.title,
+    rubricVersion: rubric?.version ?? null,
     workable: isWorkableRole(role.status),
     search,
     candidates: rows
-      .map((row) => ({ ...row, headline: headlines.get(row.candidateId) ?? '', skills: skillsOf(row.candidateId) }))
+      .map((row) => ({
+        ...row,
+        headline: headlines.get(row.candidateId) ?? '',
+        skills: skillsOf(row.candidateId),
+        band: rubric ? matchCandidate(rubric.skills, skills.filter((skill) => skill.candidateId === row.candidateId)).band : null,
+      }))
       .filter((item) => matchesSearch(item, search)),
     available: available
       .map((item) => ({ ...item, headline: headlines.get(item.candidateId) ?? '', skills: skillsOf(item.candidateId) }))
@@ -151,5 +172,7 @@ export async function getRoleCandidate(roleId: string, candidateId: string) {
     organizationId: found.organizationId, actorUserId: guard.context.user.id, actorRole: guard.context.user.role,
     action: 'CANDIDATE_VIEWED', entityType: 'role_candidate', entityId: found.id, subjectUserId: found.userId, result: 'SUCCESS',
   })
-  return { stage: found.stage, profile: profile ?? null, skills }
+  const rubric = await approvedRubric(roleId)
+  const match = rubric ? { ...matchCandidate(rubric.skills, skills), rubricVersion: rubric.version, rulesVersion: RULES_VERSION } : null
+  return { stage: found.stage, profile: profile ?? null, skills, match }
 }

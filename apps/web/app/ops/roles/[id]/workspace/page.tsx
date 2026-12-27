@@ -48,12 +48,13 @@ export default async function RoleWorkspacePage({ params, searchParams }: Props)
           {shown.length === 0 ? <p>No candidates to show.</p> : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                <thead><tr><th>Candidate</th><th>Headline</th><th>Skills (self-reported)</th><th>Stage</th></tr></thead>
+                <thead><tr><th>Candidate</th><th>Headline</th><th>Skills (self-reported)</th><th>Match</th><th>Stage</th></tr></thead>
                 <tbody>{shown.map((item) => (
                   <tr key={item.candidateId} style={{ borderTop: '1px solid var(--border)' }}>
                     <td style={{ padding: 8 }}><Link className="text-link" href={`${base}/${item.candidateId}`} prefetch={false}>{candidateCode(item.candidateId)}</Link></td>
                     <td style={{ padding: 8 }}>{item.headline || 'Not added'}</td>
                     <td style={{ padding: 8 }}>{item.skills.join(', ') || 'None'}</td>
+                    <td style={{ padding: 8 }}>{item.band ?? 'No approved rubric'}</td>
                     <td style={{ padding: 8 }}>
                       {data.workable
                         ? <StageSelect roleId={id} candidateId={item.candidateId} stage={item.stage} label={candidateCode(item.candidateId)} />
