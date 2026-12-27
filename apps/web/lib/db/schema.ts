@@ -252,3 +252,16 @@ export const notification = pgTable('notification', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   sentAt: timestamp('sent_at', { withTimezone: true }),
 }, (table) => [index('notification_status_idx').on(table.status, table.createdAt)])
+
+// Manual billing record, one per role. No card or payment data.
+export const pilotBilling = pgTable('pilot_billing', {
+  id: text('id').primaryKey(),
+  jobRequirementId: text('job_requirement_id').notNull().references(() => jobRequirement.id, { onDelete: 'restrict' }),
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'restrict' }),
+  feeInr: integer('fee_inr').notNull(),
+  invoiceReference: varchar('invoice_reference', { length: 80 }).notNull().default(''),
+  status: text('status').notNull().default('NOT_INVOICED'),
+  updatedByUserId: text('updated_by_user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [uniqueIndex('pilot_billing_role_uidx').on(table.jobRequirementId)])

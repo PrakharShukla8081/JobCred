@@ -19,7 +19,6 @@ const placeholders = [
   'Reviews',
   'Shortlists',
   'Audit Log',
-  'Billing',
 ]
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -57,6 +56,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/requests">Data requests</Link>
           <Link href="/admin/notifications">Email delivery</Link>
           <Link href="/admin/reports">Reports</Link>
+          <Link href="/admin/billing">Billing</Link>
           <Link href="/account">Account</Link>
           <div className="admin-placeholders" aria-label="Admin sections">
             {placeholders.map((label) => (
@@ -90,6 +90,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/requests">Data requests</Link>
           <Link href="/admin/notifications">Email delivery</Link>
           <Link href="/admin/reports">Reports</Link>
+          <Link href="/admin/billing">Billing</Link>
           <Link href="/account">Account</Link>
           {placeholders.map((label) => label === 'Role Queue' ? <Link className="admin-placeholder-mobile" href="/ops/roles" key={label}>{label}</Link> : <span className="admin-placeholder-mobile" key={label}>{label} · Coming soon</span>)}
           <SignOutButton />

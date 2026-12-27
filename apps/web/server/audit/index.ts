@@ -44,6 +44,7 @@ export const AuditActionSchema = z.enum([
   'ROLE_CANDIDATE_STAGE_CHANGED',
   'CV_PARSE_REQUESTED',
   'DATA_REQUEST_STATUS_CHANGED',
+  'BILLING_UPDATED',
 ])
 
 export const AuditResultSchema = z.enum(['SUCCESS', 'DENIED', 'SYSTEM_ERROR'])

@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 7.1. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after phase 7.2. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -51,7 +51,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
 | 6 | 6.1 se 6.4 | Code complete; browser test baaki |
-| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2-7.4 baaki |
+| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3-7.4 baaki |
 
 ## Progress log
 
@@ -77,6 +77,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 6.3 | Employer feedback aur stages; ops shortlist page par dikhta hai | 0012 |
 | 6.4 | Emails (Resend adapter): sharing request, shortlist ready, auth emails; delivery log, `/admin/notifications` | 0013 |
 | 7.1 | `/admin/reports`: filters aur CSV export (sirf ADMIN, export audit hota hai, candidate ka personal data nahi) | - |
+| 7.2 | `/admin/billing`: har role ka pilot fee, invoice reference, payment status (sirf ADMIN, audit) | 0014 (`db:generate` se banani hai) |
 
 ## Zaroori files
 
@@ -85,6 +86,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Candidate: `server/candidates*.ts`, `server/cv-*.ts`, `server/privacy*.ts`
 - Matching aur review: `server/pipeline*.ts`, `server/matching.ts`, `server/review*.ts`, `server/evidence*.ts`
 - Reporting: `server/reporting*.ts`, `app/api/admin/report/`
+- Billing: `server/billing*.ts`, `app/admin/billing/`
 - Email: `server/email.ts`, `server/notifications/`
 - Shortlist, report, feedback: `server/shortlist*.ts`, `server/report*.ts`, `server/feedback*.ts`
 - Schema: `lib/db/schema.ts`, `lib/db/auth-schema.ts` (sab paths `apps/web/` ke andar)
@@ -105,6 +107,8 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Assessment: `CLAUDE.md` scope se bahar kehta hai, PRD andar.
 - Reviewer CV dekh sakta hai, to review poori tarah blind nahi (matching input blind hai).
 
+- Billing har role ki ek record hai (poore rupees). Status: Not invoiced, Invoiced, Paid, Waived; kisi bhi status se kisi bhi status par ja sakte hain, har save audit hota hai. Invoiced/Paid ke liye fee aur reference zaroori. Screen par newest 100 submitted roles.
+
 ## Production se pehle baaki
 
 - Resend account, verified sender domain aur env vars; asli email abhi kabhi nahi bheji gayi. Email retry, job queue.
@@ -124,6 +128,8 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - 7.1 report page aur CSV HTTP se test hue (admin, employer, bina login).
 - Browser UI: AI ne test nahi kiya. User ne 6.1b ke baad "done" aur 6.2 ke baad "next" kaha; koi test output nahi aaya. 6.3, 6.4 aur 7.1 se pehle sirf "next" kaha.
 
+- 7.2: AI sandbox mein dependencies install nahi ho sakin (network band), isliye lint, typecheck, test, build, migration aur browser test nahi hue.
+
 ## Agla step
 
-7.2: manual billing status (FR-018): pilot fee, invoice reference, payment status; card processing nahi. ADMIN only. Phir 7.3 security review (pehle report, phir fix) aur 7.4 backup/restore/monitoring runbook. Phase 5 client confirmation ke baad.
+Pehle 7.2 verify karo: `pnpm --filter @jobcred/web db:generate` (migration 0014), lint, typecheck, test, build, `pnpm db:migrate` (test database). Phir 7.3 security review (pehle report, phir fix) aur 7.4 backup/restore/monitoring runbook. Phase 5 client confirmation ke baad.
