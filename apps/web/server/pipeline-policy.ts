@@ -12,3 +12,15 @@ export const isWorkableRole = (status: string) => ['SUBMITTED', 'IN_REVIEW', 'AP
 
 // Short code shown instead of name and email.
 export const candidateCode = (candidateId: string) => `C-${candidateId.replaceAll('-', '').slice(0, 8).toUpperCase()}`
+
+export const SearchSchema = z.object({
+  skill: z.string().trim().max(160).catch(''),
+  keyword: z.string().trim().max(160).catch(''),
+})
+
+export function matchesSearch(item: { headline: string; skills: string[] }, search: z.infer<typeof SearchSchema>) {
+  const skill = search.skill.toLowerCase()
+  const keyword = search.keyword.toLowerCase()
+  return (!skill || item.skills.some((value) => value.toLowerCase() === skill))
+    && (!keyword || item.headline.toLowerCase().includes(keyword))
+}

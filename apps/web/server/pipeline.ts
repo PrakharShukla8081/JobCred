@@ -7,7 +7,7 @@ import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
 import { OPS_ROLES, requireRole } from '@/server/auth-guard'
-import { AddCandidateSchema, StageSchema, isWorkableRole } from './pipeline-policy'
+import { AddCandidateSchema, SearchSchema, StageSchema, isWorkableRole, matchesSearch } from './pipeline-policy'
 
 // Only candidates with active processing consent are ever listed or changed.
 const consented = () => exists(
@@ -28,7 +28,7 @@ async function latestHeadlines(candidateIds: string[]) {
   return headlines
 }
 
-export async function getRoleWorkspace(roleId: string) {
+export async function getRoleWorkspace(roleId: string, searchInput: unknown = {}) {
   const guard = await requireRole(OPS_ROLES)
   if (!guard.ok) return null
   const role = await db.query.jobRequirement.findFirst({ where: eq(schema.jobRequirement.id, roleId) })
@@ -45,21 +45,34 @@ export async function getRoleWorkspace(roleId: string) {
   const available = await db.select({ candidateId: schema.candidate.id }).from(schema.candidate)
     .where(and(notInArray(schema.candidate.id, added), consented()))
     .orderBy(desc(schema.candidate.createdAt))
-    .limit(100)
+    .limit(500)
 
   const ids = rows.map((row) => row.candidateId)
   const headlines = await latestHeadlines([...ids, ...available.map((item) => item.candidateId)])
-  const skills = ids.length ? await db.select().from(schema.candidateSkill).where(inArray(schema.candidateSkill.candidateId, ids)) : []
+  const allIds = [...ids, ...available.map((item) => item.candidateId)]
+  const skills = allIds.length ? await db.select().from(schema.candidateSkill).where(inArray(schema.candidateSkill.candidateId, allIds)) : []
+  const skillsOf = (candidateId: string) => skills.filter((skill) => skill.candidateId === candidateId).map((skill) => skill.name)
+
+  const search = SearchSchema.parse(searchInput)
+  if (search.skill || search.keyword) {
+    // The search is logged without the typed text, which could contain a name.
+    await writeAuditEvent({
+      organizationId: role.organizationId, actorUserId: guard.context.user.id, actorRole: guard.context.user.role,
+      action: 'CANDIDATE_SEARCHED', entityType: 'job_requirement', entityId: roleId, result: 'SUCCESS',
+      metadata: { bySkill: Boolean(search.skill), byKeyword: Boolean(search.keyword) },
+    })
+  }
 
   return {
     title: role.title,
     workable: isWorkableRole(role.status),
-    candidates: rows.map((row) => ({
-      ...row,
-      headline: headlines.get(row.candidateId) ?? '',
-      skills: skills.filter((skill) => skill.candidateId === row.candidateId).map((skill) => skill.name),
-    })),
-    available: available.map((item) => ({ ...item, headline: headlines.get(item.candidateId) ?? '' })),
+    search,
+    candidates: rows
+      .map((row) => ({ ...row, headline: headlines.get(row.candidateId) ?? '', skills: skillsOf(row.candidateId) }))
+      .filter((item) => matchesSearch(item, search)),
+    available: available
+      .map((item) => ({ ...item, headline: headlines.get(item.candidateId) ?? '', skills: skillsOf(item.candidateId) }))
+      .filter((item) => matchesSearch(item, search)),
   }
 }
 
@@ -116,4 +129,27 @@ export async function setRoleCandidateStage(input: unknown) {
     }, tx as never)
     return { ok: true }
   })
+}
+
+// Detail is available only for a candidate already added to this role.
+export async function getRoleCandidate(roleId: string, candidateId: string) {
+  const guard = await requireRole(OPS_ROLES)
+  if (!guard.ok) return null
+  const [found] = await db.select({ id: schema.roleCandidate.id, stage: schema.roleCandidate.stage, userId: schema.candidate.userId, organizationId: schema.jobRequirement.organizationId })
+    .from(schema.roleCandidate)
+    .innerJoin(schema.candidate, eq(schema.roleCandidate.candidateId, schema.candidate.id))
+    .innerJoin(schema.jobRequirement, eq(schema.roleCandidate.jobRequirementId, schema.jobRequirement.id))
+    .where(and(eq(schema.roleCandidate.jobRequirementId, roleId), eq(schema.roleCandidate.candidateId, candidateId), consented()))
+  if (!found) return null
+
+  const [profile] = await db.select().from(schema.candidateProfileVersion)
+    .where(eq(schema.candidateProfileVersion.candidateId, candidateId))
+    .orderBy(desc(schema.candidateProfileVersion.version))
+    .limit(1)
+  const skills = await db.select().from(schema.candidateSkill).where(eq(schema.candidateSkill.candidateId, candidateId))
+  await writeAuditEvent({
+    organizationId: found.organizationId, actorUserId: guard.context.user.id, actorRole: guard.context.user.role,
+    action: 'CANDIDATE_VIEWED', entityType: 'role_candidate', entityId: found.id, subjectUserId: found.userId, result: 'SUCCESS',
+  })
+  return { stage: found.stage, profile: profile ?? null, skills }
 }
