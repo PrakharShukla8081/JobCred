@@ -6,16 +6,16 @@ import { and, desc, eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
-import { getRoleCandidate } from '@/server/pipeline'
+import { loadRoleCandidate } from '@/server/pipeline-data'
 import { OPS_ROLES, requireRole } from '@/server/auth-guard'
 import { isWorkableRole } from './pipeline-policy'
 import { AssignSchema, ReviewSchema, canAssign, coversRubric } from './review-policy'
 
-// getRoleCandidate already enforces the ops role, active consent and membership of the role.
+// loadRoleCandidate already enforces the ops role, active consent and membership of the role.
 async function load(roleId: string, candidateId: string) {
   const guard = await requireRole(OPS_ROLES)
   if (!guard.ok) return null
-  const detail = await getRoleCandidate(roleId, candidateId, false)
+  const detail = (await loadRoleCandidate(roleId, candidateId))?.detail
   if (!detail) return null
   const role = await db.query.jobRequirement.findFirst({ where: eq(schema.jobRequirement.id, roleId) })
   const link = await db.query.roleCandidate.findFirst({

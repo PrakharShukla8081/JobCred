@@ -122,10 +122,12 @@ export async function saveRubricDraft(input: unknown): Promise<RubricResult> {
   const id = draft?.id ?? randomUUID()
   const version = draft?.version ?? (latest?.version ?? 0) + 1
 
-  await db.transaction(async (tx) => {
+  const saved = await db.transaction(async (tx) => {
     if (draft) {
-      await tx.update(schema.roleRubric).set({ skills, source: 'REVIEWER_EDITED' })
+      const updated = await tx.update(schema.roleRubric).set({ skills, source: 'REVIEWER_EDITED' })
         .where(and(eq(schema.roleRubric.id, draft.id), eq(schema.roleRubric.status, 'DRAFT')))
+        .returning({ id: schema.roleRubric.id })
+      if (updated.length === 0) return false
     } else {
       await tx.insert(schema.roleRubric).values({
         id,
@@ -139,9 +141,10 @@ export async function saveRubricDraft(input: unknown): Promise<RubricResult> {
       })
     }
     await audit(tx, 'RUBRIC_SAVED', role, actor, id, version)
+    return true
   })
 
-  return { ok: true }
+  return saved ? { ok: true } : { ok: false, error: 'CONFLICT' }
 }
 
 export async function approveRubric(input: unknown): Promise<RubricResult> {
@@ -156,13 +159,19 @@ export async function approveRubric(input: unknown): Promise<RubricResult> {
   const draft = versions.find((row) => row.id === parsed.data.rubricId && row.status === 'DRAFT')
   if (!draft) return { ok: false, error: 'CONFLICT' }
 
-  await db.transaction(async (tx) => {
+  const approved = await db.transaction(async (tx) => {
+    // Lock and re-check the draft first, so that an earlier approval is not superseded for nothing.
+    const [current] = await tx.select({ status: schema.roleRubric.status }).from(schema.roleRubric)
+      .where(eq(schema.roleRubric.id, draft.id))
+      .for('update')
+    if (current?.status !== 'DRAFT') return false
     await tx.update(schema.roleRubric).set({ status: 'SUPERSEDED' })
       .where(and(eq(schema.roleRubric.jobRequirementId, role.id), eq(schema.roleRubric.status, 'APPROVED')))
     await tx.update(schema.roleRubric).set({ status: 'APPROVED', approvedByUserId: actor.id, approvedAt: new Date() })
       .where(and(eq(schema.roleRubric.id, draft.id), eq(schema.roleRubric.status, 'DRAFT')))
     await audit(tx, 'RUBRIC_APPROVED', role, actor, draft.id, draft.version)
+    return true
   })
 
-  return { ok: true }
+  return approved ? { ok: true } : { ok: false, error: 'CONFLICT' }
 }

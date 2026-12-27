@@ -1,6 +1,8 @@
 import {
   pgTable,
   text,
+  integer,
+  bigint,
   timestamp,
   boolean,
   index,
@@ -147,3 +149,11 @@ export const invitation = pgTable(
     index("invitation_email_idx").on(table.email),
   ],
 );
+
+// Request counters for Better Auth's rate limit (and the lead form, with its own key prefix).
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});

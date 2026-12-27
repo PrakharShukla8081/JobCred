@@ -1,25 +1,15 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq, exists, inArray, isNull, notInArray } from 'drizzle-orm'
-
-import { RoleRubricSkillsSchema } from '@jobcred/shared'
+import { and, desc, eq, inArray, notInArray } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
 import { OPS_ROLES, requireRole } from '@/server/auth-guard'
-import { RULES_VERSION, matchCandidate } from './matching'
+import { matchCandidate } from './matching'
+import { approvedRubric, consented, loadRoleCandidate } from './pipeline-data'
 import { AddCandidateSchema, SearchSchema, StageSchema, isWorkableRole, matchesSearch } from './pipeline-policy'
-
-// Only candidates with active processing consent are ever listed or changed.
-const consented = () => exists(
-  db.select({ id: schema.consentRecord.id }).from(schema.consentRecord).where(and(
-    eq(schema.consentRecord.userId, schema.candidate.userId),
-    eq(schema.consentRecord.stage, 'PROCESSING'),
-    isNull(schema.consentRecord.withdrawnAt),
-  )),
-)
 
 async function latestHeadlines(candidateIds: string[]) {
   const headlines = new Map<string, string>()
@@ -29,16 +19,6 @@ async function latestHeadlines(candidateIds: string[]) {
     .orderBy(desc(schema.candidateProfileVersion.version))
   for (const item of versions) if (!headlines.has(item.candidateId)) headlines.set(item.candidateId, item.headline)
   return headlines
-}
-
-async function approvedRubric(roleId: string) {
-  const [rubric] = await db.select().from(schema.roleRubric)
-    .where(and(eq(schema.roleRubric.jobRequirementId, roleId), eq(schema.roleRubric.status, 'APPROVED')))
-    .orderBy(desc(schema.roleRubric.version))
-    .limit(1)
-  if (!rubric) return null
-  const skills = RoleRubricSkillsSchema.safeParse(rubric.skills)
-  return skills.success ? { version: rubric.version, skills: skills.data } : null
 }
 
 export async function getRoleWorkspace(roleId: string, searchInput: unknown = {}) {
@@ -152,27 +132,13 @@ export async function setRoleCandidateStage(input: unknown) {
   })
 }
 
-// Detail is available only for a candidate already added to this role.
-export async function getRoleCandidate(roleId: string, candidateId: string, logView = true) {
-  const guard = await requireRole(OPS_ROLES)
-  if (!guard.ok) return null
-  const [found] = await db.select({ id: schema.roleCandidate.id, stage: schema.roleCandidate.stage, userId: schema.candidate.userId, organizationId: schema.jobRequirement.organizationId })
-    .from(schema.roleCandidate)
-    .innerJoin(schema.candidate, eq(schema.roleCandidate.candidateId, schema.candidate.id))
-    .innerJoin(schema.jobRequirement, eq(schema.roleCandidate.jobRequirementId, schema.jobRequirement.id))
-    .where(and(eq(schema.roleCandidate.jobRequirementId, roleId), eq(schema.roleCandidate.candidateId, candidateId), consented()))
+// Every view through this action is audited.
+export async function getRoleCandidate(roleId: string, candidateId: string) {
+  const found = await loadRoleCandidate(roleId, candidateId)
   if (!found) return null
-
-  const [profile] = await db.select().from(schema.candidateProfileVersion)
-    .where(eq(schema.candidateProfileVersion.candidateId, candidateId))
-    .orderBy(desc(schema.candidateProfileVersion.version))
-    .limit(1)
-  const skills = await db.select().from(schema.candidateSkill).where(eq(schema.candidateSkill.candidateId, candidateId))
-  if (logView) await writeAuditEvent({
-    organizationId: found.organizationId, actorUserId: guard.context.user.id, actorRole: guard.context.user.role,
-    action: 'CANDIDATE_VIEWED', entityType: 'role_candidate', entityId: found.id, subjectUserId: found.userId, result: 'SUCCESS',
+  await writeAuditEvent({
+    organizationId: found.link.organizationId, actorUserId: found.actor.id, actorRole: found.actor.role,
+    action: 'CANDIDATE_VIEWED', entityType: 'role_candidate', entityId: found.link.id, subjectUserId: found.link.userId, result: 'SUCCESS',
   })
-  const rubric = await approvedRubric(roleId)
-  const match = rubric ? { ...matchCandidate(rubric.skills, skills), rubricVersion: rubric.version, rulesVersion: RULES_VERSION } : null
-  return { stage: found.stage, profile: profile ?? null, skills, match }
+  return found.detail
 }

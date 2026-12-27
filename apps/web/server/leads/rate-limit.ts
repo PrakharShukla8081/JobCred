@@ -1,23 +1,29 @@
+import { randomUUID } from 'node:crypto'
+import { sql } from 'drizzle-orm'
+
 const windowMs = 15 * 60 * 1000
 const maxAttempts = 5
-const attemptsByIp = new Map<string, { count: number; resetAt: number }>()
 
-export function isRateLimited(ip: string, now = Date.now()): boolean {
-  const current = attemptsByIp.get(ip)
-
-  if (!current || current.resetAt <= now) {
-    attemptsByIp.set(ip, { count: 1, resetAt: now + windowMs })
+// Counted in the database (the table Better Auth also uses), so all server instances share the limit.
+// The "lead:" prefix keeps these keys apart from the auth keys.
+export async function isRateLimited(ip: string, now = Date.now()): Promise<boolean> {
+  try {
+    const [{ db }, { rateLimit }] = await Promise.all([import('@/lib/db'), import('@/lib/db/schema')])
+    const expired = sql`${rateLimit.lastRequest} <= ${now - windowMs}::bigint`
+    const [row] = await db.insert(rateLimit)
+      .values({ id: randomUUID(), key: `lead:${ip}`, count: 1, lastRequest: now })
+      .onConflictDoUpdate({
+        target: rateLimit.key,
+        set: {
+          count: sql`case when ${expired} then 1 else ${rateLimit.count} + 1 end`,
+          lastRequest: sql`case when ${expired} then ${now}::bigint else ${rateLimit.lastRequest} end`,
+        },
+      })
+      .returning({ count: rateLimit.count })
+    return row.count > maxAttempts
+  } catch {
+    // A limiter fault must not stop real inquiries; the lead insert reports database errors itself.
+    console.error('Lead rate limit could not be checked.')
     return false
   }
-
-  if (current.count >= maxAttempts) return true
-
-  current.count += 1
-  if (attemptsByIp.size > 1000) {
-    for (const [key, value] of attemptsByIp) {
-      if (value.resetAt <= now) attemptsByIp.delete(key)
-    }
-  }
-
-  return false
 }

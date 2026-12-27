@@ -18,7 +18,7 @@ type RoleInsertExecutor = {
 
 type RoleUpdateExecutor = {
   update: (table: typeof schema.jobRequirement) => {
-    set: (value: unknown) => { where: (predicate: unknown) => Promise<unknown> | unknown }
+    set: (value: unknown) => { where: (predicate: unknown) => Promise<unknown> & { returning: (fields: unknown) => Promise<unknown[]> } }
   }
 }
 
@@ -226,12 +226,13 @@ export async function submitRole(roleIdInput: unknown): Promise<RoleOperationRes
   })) return { ok: false, error: role.status === 'DRAFT' ? 'INVALID_INPUT' : 'NOT_DRAFT' }
 
   const submittedAt = new Date()
-  await db.transaction(async (tx) => {
-    await (tx as unknown as RoleUpdateExecutor).update(schema.jobRequirement).set({ status: 'SUBMITTED', submittedAt, updatedAt: submittedAt }).where(and(
+  const submitted = await db.transaction(async (tx) => {
+    const updated = await (tx as unknown as RoleUpdateExecutor).update(schema.jobRequirement).set({ status: 'SUBMITTED', submittedAt, updatedAt: submittedAt }).where(and(
       eq(schema.jobRequirement.id, parsedId.data.roleId),
       eq(schema.jobRequirement.organizationId, context.context.organizationId),
       eq(schema.jobRequirement.status, 'DRAFT'),
-    ) as never)
+    ) as never).returning({ id: schema.jobRequirement.id })
+    if (updated.length === 0) return false
 
     await writeAuditEvent({
       organizationId: context.context.organizationId,
@@ -245,7 +246,9 @@ export async function submitRole(roleIdInput: unknown): Promise<RoleOperationRes
       result: 'SUCCESS',
       metadata: { status: 'SUBMITTED' },
     }, tx as never)
+    return true
   })
+  if (!submitted) return { ok: false, error: 'NOT_DRAFT' }
 
   return { ok: true, value: { roleId: parsedId.data.roleId } }
 }

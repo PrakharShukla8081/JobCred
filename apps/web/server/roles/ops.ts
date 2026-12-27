@@ -113,10 +113,10 @@ export async function transitionOpsRoleStatus(input: unknown): Promise<OpsRoleOp
   const previousStatus = role.status
   const nextStatus = parsed.data.nextStatus
 
-  await db.transaction(async (tx) => {
-    await (tx as unknown as {
+  const changed = await db.transaction(async (tx) => {
+    const updated = await (tx as unknown as {
       update: (table: typeof schema.jobRequirement) => {
-        set: (value: unknown) => { where: (predicate: unknown) => Promise<unknown> | unknown }
+        set: (value: unknown) => { where: (predicate: unknown) => { returning: (fields: unknown) => Promise<unknown[]> } }
       }
     }).update(schema.jobRequirement).set({
       status: nextStatus,
@@ -124,7 +124,8 @@ export async function transitionOpsRoleStatus(input: unknown): Promise<OpsRoleOp
     } as never).where(and(
       eq(schema.jobRequirement.id, parsed.data.roleId),
       eq(schema.jobRequirement.status, previousStatus),
-    ) as never)
+    ) as never).returning({ id: schema.jobRequirement.id })
+    if (updated.length === 0) return false
 
     await writeAuditEvent({
       organizationId: role.organizationId,
@@ -142,7 +143,9 @@ export async function transitionOpsRoleStatus(input: unknown): Promise<OpsRoleOp
         note: parsed.data.note,
       },
     }, tx as never)
+    return true
   })
+  if (!changed) return { ok: false, error: 'INVALID_TRANSITION' }
 
   return { ok: true, value: { roleId: role.id, previousStatus, nextStatus } }
 }

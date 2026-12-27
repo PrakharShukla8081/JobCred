@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, gt } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
 import { ensureCandidate, loadSelf } from '@/server/candidates-self'
-import { CV_TYPES, MAX_CV_BYTES, detectCvType } from '@/server/cv-file'
+import { CV_TYPES, MAX_CV_BYTES, MAX_CV_UPLOADS_PER_DAY, detectCvType } from '@/server/cv-file'
 import { getCv, putCv } from '@/server/cv-storage'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
@@ -16,6 +16,14 @@ export async function POST(request: Request) {
 
   const self = await loadSelf()
   if (!self.ok) return fail(self.error, 403)
+
+  if (self.candidateId) {
+    const [recent] = await db.select({ total: count() }).from(schema.candidateDocument).where(and(
+      eq(schema.candidateDocument.candidateId, self.candidateId),
+      gt(schema.candidateDocument.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000)),
+    ))
+    if (recent.total >= MAX_CV_UPLOADS_PER_DAY) return fail('UPLOAD_LIMIT', 429)
+  }
 
   const declared = Number(request.headers.get('content-length'))
   if (!declared || declared > MAX_CV_BYTES + 100_000) return fail('TOO_LARGE', 413)

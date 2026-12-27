@@ -10,11 +10,9 @@ import { authEmailSender } from './email'
 import { assertProcessingConsent, canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
 import { writeAuditEvent } from './audit'
 
-const ciBuildSecret = 'ci-build-only-secret-not-for-runtime'
-
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL?.trim() || 'http://localhost:3000',
-  secret: process.env.BETTER_AUTH_SECRET?.trim() || (process.env.CI === 'true' ? ciBuildSecret : undefined),
+  secret: process.env.BETTER_AUTH_SECRET?.trim() || undefined,
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema,
@@ -111,6 +109,8 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: true,
+    // Shared by all server instances. Client IP header settings depend on the hosting provider.
+    storage: 'database',
     window: 60,
     max: 30,
     customRules: {
