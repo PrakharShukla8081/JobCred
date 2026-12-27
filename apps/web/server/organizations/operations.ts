@@ -1,5 +1,6 @@
 'use server'
 
+import { randomUUID } from 'node:crypto'
 import { headers } from 'next/headers'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -7,6 +8,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { auth } from '@/server/auth'
+import { authEmailSender } from '@/server/email'
 import { requireRole, requireSession } from '@/server/auth-guard'
 import { evaluateInvitationEligibility, evaluateOrganizationScope, isOrganizationRole, normalizeEmail } from './policy'
 import { writeAuditEvent } from '@/server/audit'
@@ -29,76 +31,60 @@ export type OperationErrorCode =
   | 'INVALID_INPUT'
   | 'NOT_FOUND'
   | 'INVITATION_NOT_ELIGIBLE'
+  | 'SLUG_TAKEN'
 
 export type OrganizationOperationResult<T> =
   | { ok: true; value: T }
   | { ok: false, error: OperationErrorCode }
 
-export async function createOrganizationWithOwnerInvite(input: unknown): Promise<OrganizationOperationResult<{ organizationId: string; invitationId: string }>> {
+export async function createOrganizationWithOwnerInvite(input: unknown): Promise<OrganizationOperationResult<{ organizationId: string; invitationId: string; emailSent: boolean }>> {
   const parsed = createOrganizationSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
 
   const guard = await requireRole(['ADMIN'])
   if (!guard.ok) return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
 
-  const requestHeaders = await headers()
-  const created = await auth.api.createOrganization({
-    headers: requestHeaders,
-    body: {
-      name: parsed.data.name,
-      slug: parsed.data.slug,
-      keepCurrentActiveOrganization: false,
-    },
-  })
+  const taken = await db.query.organization.findFirst({ where: eq(schema.organization.slug, parsed.data.slug) })
+  if (taken) return { ok: false, error: 'SLUG_TAKEN' }
 
-  if (!created) return { ok: false, error: 'NOT_FOUND' }
-
-  const invitation = await auth.api.createInvitation({
-    headers: requestHeaders,
-    body: {
-      organizationId: created.id,
-      email: normalizeEmail(parsed.data.employerEmail),
-      role: 'owner',
-      resend: false,
-    },
-  })
-
-  if (!invitation) return { ok: false, error: 'NOT_FOUND' }
+  // Rows are written directly so the platform admin never becomes a member of the organization.
+  const organizationId = randomUUID()
+  const invitationId = randomUUID()
+  const email = normalizeEmail(parsed.data.employerEmail)
+  const now = new Date()
+  const audit = {
+    organizationId,
+    actorUserId: guard.context.user.id,
+    actorRole: 'ADMIN',
+    organizationRole: null,
+    subjectUserId: null,
+    result: 'SUCCESS' as const,
+  }
 
   await db.transaction(async (tx) => {
-    await tx.delete(schema.member).where(and(
-      eq(schema.member.organizationId, created.id),
-      eq(schema.member.userId, guard.context.user.id),
-    ))
-
-    await writeAuditEvent({
-      organizationId: created.id,
-      actorUserId: guard.context.user.id,
-      actorRole: 'ADMIN',
-      organizationRole: null,
-      action: 'ORGANIZATION_CREATED',
-      entityType: 'organization',
-      entityId: created.id,
-      subjectUserId: null,
-      result: 'SUCCESS',
-      metadata: { status: 'PENDING_APPROVAL' },
-    }, tx as never)
-
-    await writeAuditEvent({
-      organizationId: created.id,
-      actorUserId: guard.context.user.id,
-      actorRole: 'ADMIN',
-      organizationRole: null,
-      action: 'INVITATION_SENT',
-      entityType: 'invitation',
-      entityId: invitation.id,
-      subjectUserId: null,
-      result: 'SUCCESS',
-      metadata: { email: normalizeEmail(parsed.data.employerEmail), role: 'owner', expiresInHours: 48 },
-    }, tx as never)
+    await tx.insert(schema.organization).values({ id: organizationId, name: parsed.data.name, slug: parsed.data.slug, createdAt: now })
+    await tx.insert(schema.invitation).values({
+      id: invitationId,
+      organizationId,
+      email,
+      role: 'owner',
+      status: 'pending',
+      expiresAt: new Date(now.getTime() + 48 * 60 * 60 * 1000),
+      inviterId: guard.context.user.id,
+    })
+    await writeAuditEvent({ ...audit, action: 'ORGANIZATION_CREATED', entityType: 'organization', entityId: organizationId, metadata: { status: 'PENDING_APPROVAL' } }, tx as never)
+    await writeAuditEvent({ ...audit, action: 'INVITATION_SENT', entityType: 'invitation', entityId: invitationId, metadata: { role: 'owner', expiresInHours: 48 } }, tx as never)
   })
 
-  return { ok: true, value: { organizationId: created.id, invitationId: invitation.id } }
+  const base = process.env.BETTER_AUTH_URL?.trim() || 'http://localhost:3000'
+  let emailSent = true
+  try {
+    await authEmailSender.send({ kind: 'invitation', to: email, url: `${base}/accept-invitation?id=${invitationId}` })
+  } catch {
+    emailSent = false
+  }
+
+  return { ok: true, value: { organizationId, invitationId, emailSent } }
 }
 
 export async function createOrganizationInvitation(input: unknown): Promise<OrganizationOperationResult<{ invitationId: string }>> {

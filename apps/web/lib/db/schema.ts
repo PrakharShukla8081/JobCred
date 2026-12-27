@@ -102,3 +102,61 @@ export const roleRubric = pgTable('role_rubric', {
   index('role_rubric_organization_job_requirement_idx').on(table.organizationId, table.jobRequirementId),
   index('role_rubric_status_idx').on(table.status),
 ])
+
+export const candidate = pgTable('candidate', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [uniqueIndex('candidate_user_uidx').on(table.userId)])
+
+export const candidateProfileVersion = pgTable('candidate_profile_version', {
+  id: text('id').primaryKey(),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull(),
+  headline: varchar('headline', { length: 160 }).notNull().default(''),
+  experience: jsonb('experience').notNull().default([]),
+  education: jsonb('education').notNull().default([]),
+  projects: jsonb('projects').notNull().default([]),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('candidate_profile_version_uidx').on(table.candidateId, table.version)])
+
+export const candidateSkill = pgTable('candidate_skill', {
+  id: text('id').primaryKey(),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  name: varchar('name', { length: 160 }).notNull(),
+  evidenceStatus: text('evidence_status').notNull().default('SELF_REPORTED'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('candidate_skill_name_uidx').on(table.candidateId, table.name)])
+
+export const evidence = pgTable('evidence', {
+  id: text('id').primaryKey(),
+  candidateSkillId: text('candidate_skill_id').notNull().references(() => candidateSkill.id, { onDelete: 'cascade' }),
+  kind: varchar('kind', { length: 40 }).notNull(),
+  description: text('description').notNull().default(''),
+  storageKey: text('storage_key'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('evidence_skill_idx').on(table.candidateSkillId)])
+
+export const consentRecord = pgTable('consent_record', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  stage: text('stage').notNull(),
+  purpose: varchar('purpose', { length: 160 }).notNull(),
+  noticeVersion: varchar('notice_version', { length: 40 }).notNull(),
+  channel: varchar('channel', { length: 40 }).notNull(),
+  organizationId: text('organization_id').references(() => organization.id, { onDelete: 'restrict' }),
+  jobRequirementId: text('job_requirement_id').references(() => jobRequirement.id, { onDelete: 'restrict' }),
+  grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
+  withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+}, (table) => [index('consent_record_user_stage_idx').on(table.userId, table.stage)])
+
+export const candidateDocument = pgTable('candidate_document', {
+  id: text('id').primaryKey(),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  storageKey: text('storage_key').notNull(),
+  originalName: varchar('original_name', { length: 200 }).notNull(),
+  mimeType: varchar('mime_type', { length: 120 }).notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('candidate_document_candidate_idx').on(table.candidateId, table.createdAt)])

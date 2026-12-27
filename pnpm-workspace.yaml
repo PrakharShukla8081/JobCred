@@ -10,3 +10,5 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   esbuild: false
+  '@prisma/client': false
+  better-sqlite3: false

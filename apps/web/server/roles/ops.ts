@@ -1,3 +1,5 @@
+'use server'
+
 import { z } from 'zod'
 import { and, eq, ne } from 'drizzle-orm'
 

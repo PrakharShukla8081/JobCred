@@ -1,0 +1,32 @@
+'use client'
+
+import { useState } from 'react'
+
+export function CvUpload() {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const upload = async (formData: FormData) => {
+    setBusy(true)
+    setMessage('')
+    try {
+      const response = await fetch('/api/candidate/cv', { method: 'POST', body: formData })
+      setMessage(response.ok ? 'CV uploaded.' : 'Upload failed. Use a PDF or DOCX up to 5 MB.')
+    } catch {
+      setMessage('Upload failed. Please try again.')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <form className="pilot-form" action={upload}>
+      <div className="pilot-field">
+        <label htmlFor="cv">CV (PDF or DOCX, up to 5 MB)</label>
+        <input id="cv" name="cv" type="file" accept=".pdf,.docx" required />
+      </div>
+      <button className="button button-primary pilot-submit" type="submit" disabled={busy}>{busy ? 'Uploading…' : 'Upload CV'}</button>
+      <p className="auth-links"><a className="text-link" href="/api/candidate/cv">Download my latest CV</a></p>
+      {message && <p role="status">{message}</p>}
+    </form>
+  )
+}

@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { getOpsRoleDetail } from '@/server/roles/ops'
+import { getRoleRubrics } from '@/server/roles/rubric'
+import { RubricEditor } from '@/components/ops/rubric-editor'
 import { getValidNextRoleStatuses } from '@/server/roles/policy'
 import { RoleStatusForm } from '@/components/ops/role-status-form'
 
@@ -22,6 +24,7 @@ export default async function OpsRoleDetailPage({ params }: { params: Promise<{ 
   }
 
   const role = result.value
+  const rubric = await getRoleRubrics({ roleId: id })
   const nextStatuses = getValidNextRoleStatuses(role.status)
 
   return (
@@ -31,6 +34,7 @@ export default async function OpsRoleDetailPage({ params }: { params: Promise<{ 
         <article className="admin-empty-card"><h2>Role brief</h2><dl className="ops-role-meta"><div><dt>Organization</dt><dd>{role.organizationName}</dd></div><div><dt>Role family</dt><dd>{role.roleFamily}</dd></div><div><dt>Location</dt><dd>{role.locationMode ? role.locationMode : 'Not specified'}{role.location ? ` — ${role.location}` : ''}</dd></div><div><dt>Employment</dt><dd>{role.employmentType ?? 'Not specified'}</dd></div><div><dt>Experience</dt><dd>{role.experienceMin == null && role.experienceMax == null ? 'Not specified' : `${role.experienceMin ?? '0'}–${role.experienceMax ?? 'No maximum'} years`}</dd></div></dl><h3>Description</h3><p>{role.description || 'No description provided.'}</p><h3>Role brief</h3><p>{role.roleBrief || 'No role brief provided.'}</p><h3>Mandatory requirements</h3>{Array.isArray(role.mandatoryRequirements) ? <ul>{role.mandatoryRequirements.filter((item): item is string => typeof item === 'string').map((item) => <li key={item}>{item}</li>)}</ul> : <p>None provided.</p>}</article>
         <aside className="pilot-form-card"><h2>Status</h2><RoleStatusForm roleId={role.id} nextStatuses={nextStatuses} /></aside>
       </div>
+      {rubric.ok && <RubricEditor key={rubric.versions[0]?.id ?? 'none'} roleId={role.id} editable={rubric.editable} versions={rubric.versions} />}
     </section>
   )
 }

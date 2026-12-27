@@ -21,6 +21,7 @@ export default async function AccountPage() {
             <div><dt>Email</dt><dd>{session.user.email}</dd></div>
             <div><dt>Role</dt><dd>{String(session.user.role ?? 'CANDIDATE')}</dd></div>
           </dl>
+          {session.user.role === 'CANDIDATE' && <p className="auth-links"><a className="text-link" href="/candidate">My profile</a></p>}
           <SignOutButton />
         </div>
       </section>
