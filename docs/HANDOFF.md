@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 6.4. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after phase 7.1. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -51,7 +51,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
 | 6 | 6.1 se 6.4 | Code complete; browser test baaki |
-| 7 | Reporting, billing, hardening, launch | Shuru nahi |
+| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2-7.4 baaki |
 
 ## Progress log
 
@@ -76,6 +76,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 6.2 | `/employer/roles/[id]/report`, browser print se PDF | - |
 | 6.3 | Employer feedback aur stages; ops shortlist page par dikhta hai | 0012 |
 | 6.4 | Emails (Resend adapter): sharing request, shortlist ready, auth emails; delivery log, `/admin/notifications` | 0013 |
+| 7.1 | `/admin/reports`: filters aur CSV export (sirf ADMIN, export audit hota hai, candidate ka personal data nahi) | - |
 
 ## Zaroori files
 
@@ -83,6 +84,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Organizations: `server/organizations/`; roles aur rubric: `server/roles/`
 - Candidate: `server/candidates*.ts`, `server/cv-*.ts`, `server/privacy*.ts`
 - Matching aur review: `server/pipeline*.ts`, `server/matching.ts`, `server/review*.ts`, `server/evidence*.ts`
+- Reporting: `server/reporting*.ts`, `app/api/admin/report/`
 - Email: `server/email.ts`, `server/notifications/`
 - Shortlist, report, feedback: `server/shortlist*.ts`, `server/report*.ts`, `server/feedback*.ts`
 - Schema: `lib/db/schema.ts`, `lib/db/auth-schema.ts` (sab paths `apps/web/` ke andar)
@@ -99,6 +101,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Role APPROVED karne ke liye approved rubric zaroori nahi.
 - Organization `PENDING_APPROVAL` hi rehti hai; approval flow nahi.
 - Email provider Resend maana hai (user ne alag nahi bataya). Failed email retry nahi hota. Auth emails delivery log mein nahi aate.
+- Report ki date filter role banne ki tarikh (India time) par hai. Time-to-shortlist metric alag se nahi.
 - Assessment: `CLAUDE.md` scope se bahar kehta hai, PRD andar.
 - Reviewer CV dekh sakta hai, to review poori tarah blind nahi (matching input blind hai).
 
@@ -114,12 +117,13 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 
 ## Test status
 
-- 27 December: lint, typecheck, 82 tests, production build pass (build ke liye Google Fonts stub kiye, AI sandbox mein network block tha).
+- 27 December: lint, typecheck, 85 tests, production build pass (build ke liye Google Fonts stub kiye, AI sandbox mein network block tha).
 - Migrations 0000-0013 local Postgres par lagin.
 - 6.2 report page asli sign-in ke saath HTTP se test hua. 6.3 access rules database par test hue (login mock), pages HTTP se render hue.
 - 6.4: dev mode mein add aur approve se email log bane; failure logging fake Resend response se test hui.
-- Browser UI: AI ne test nahi kiya. User ne 6.1b ke baad "done" aur 6.2 ke baad "next" kaha; koi test output nahi aaya. 6.3 ke baad "next" kaha.
+- 7.1 report page aur CSV HTTP se test hue (admin, employer, bina login).
+- Browser UI: AI ne test nahi kiya. User ne 6.1b ke baad "done" aur 6.2 ke baad "next" kaha; koi test output nahi aaya. 6.3, 6.4 aur 7.1 se pehle sirf "next" kaha.
 
 ## Agla step
 
-7.1: admin reporting (date, role family, employer, status filters) aur permission-controlled export (FR-017). Phir 7.2 manual billing status, 7.3 security review, 7.4 backup/restore/monitoring runbook. Phase 5 client confirmation ke baad.
+7.2: manual billing status (FR-018): pilot fee, invoice reference, payment status; card processing nahi. ADMIN only. Phir 7.3 security review (pehle report, phir fix) aur 7.4 backup/restore/monitoring runbook. Phase 5 client confirmation ke baad.
