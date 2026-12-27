@@ -1,23 +1,29 @@
 import { auth } from '@/server/auth'
+import { isBlockedAuthPath } from '@/server/auth-routes'
 
 export const runtime = 'nodejs'
 
-export async function GET(request: Request) {
+function handle(request: Request) {
+  if (isBlockedAuthPath(new URL(request.url).pathname)) return Response.json({ error: 'NOT_FOUND' }, { status: 404 })
   return auth.handler(request)
+}
+
+export async function GET(request: Request) {
+  return handle(request)
 }
 
 export async function POST(request: Request) {
-  return auth.handler(request)
+  return handle(request)
 }
 
 export async function PUT(request: Request) {
-  return auth.handler(request)
+  return handle(request)
 }
 
 export async function PATCH(request: Request) {
-  return auth.handler(request)
+  return handle(request)
 }
 
 export async function DELETE(request: Request) {
-  return auth.handler(request)
+  return handle(request)
 }

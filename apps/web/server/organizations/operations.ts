@@ -10,7 +10,7 @@ import * as schema from '@/lib/db/schema'
 import { auth } from '@/server/auth'
 import { authEmailSender } from '@/server/email'
 import { requireRole, requireSession } from '@/server/auth-guard'
-import { evaluateInvitationEligibility, evaluateOrganizationScope, invitationAccountAction, isOrganizationRole, normalizeEmail } from './policy'
+import { canInviteRole, evaluateInvitationEligibility, evaluateOrganizationScope, invitationAccountAction, isOrganizationRole, normalizeEmail } from './policy'
 import { writeAuditEvent } from '@/server/audit'
 
 const createOrganizationSchema = z.object({
@@ -121,6 +121,7 @@ export async function createOrganizationInvitation(input: unknown): Promise<Orga
   }
 
   if (!scope.ok) return { ok: false, error: 'FORBIDDEN' }
+  if (!canInviteRole(scope.value.organizationRole, platformAdmin, parsed.data.role)) return { ok: false, error: 'FORBIDDEN' }
 
   const requestHeaders = await headers()
   const invitation = await auth.api.createInvitation({

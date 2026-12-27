@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 7.2. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after phase 7.3a. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -12,7 +12,8 @@ User is file ke saath latest code zip dega. Coding aap karoge. User se Hinglish 
 4. Sirf badli aur nayi files ki zip do, repo root ke paths ke saath (`jobcred-phaseX.zip`). `node_modules`, `.next`, `.env` kabhi nahi.
 5. Terminal commands do: `unzip -o ~/Downloads/<zip> -d .`, `pnpm install`, lint, typecheck, test, build, zarurat ho to `pnpm db:migrate` (sirf test database), git commit, push.
 6. Browser test steps do. Jo test nahi hua use saaf likho.
-7. **Har step ke saath ye file update karke zip mein daalo.**
+7. **Har step ke saath ye file update karke zip mein daalo, saare changes aur pending tests ke saath.**
+8. User abhi har step test nahi kar raha; end mein sab ek saath test karega. Isliye "Pending testing" list badhate raho.
 
 Kabhi nahi:
 - Production database par kuch mat chalwao; `db:push` use mat karo.
@@ -51,7 +52,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
 | 6 | 6.1 se 6.4 | Code complete; browser test baaki |
-| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3-7.4 baaki |
+| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3 report aur 7.3a done; 7.3b-c baaki; 7.4 baaki |
 
 ## Progress log
 
@@ -78,6 +79,8 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 6.4 | Emails (Resend adapter): sharing request, shortlist ready, auth emails; delivery log, `/admin/notifications` | 0013 |
 | 7.1 | `/admin/reports`: filters aur CSV export (sirf ADMIN, export audit hota hai, candidate ka personal data nahi) | - |
 | 7.2 | `/admin/billing`: har role ka pilot fee, invoice reference, payment status (sirf ADMIN, audit) | 0014 (`db:generate` se banani hai) |
+| 7.3 | `docs/security-review.md`: sirf report, code nahi badla | - |
+| 7.3a | S1: `/api/auth/organization/*` HTTP par band, org deletion band. S2: default `creatorRole`, owner invite sirf owner/ADMIN. S3: reset par sessions revoke. S8: redirect fix. Lint/typecheck/test/build nahi chale | - |
 
 ## Zaroori files
 
@@ -130,6 +133,18 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 
 - 7.2: AI sandbox mein dependencies install nahi ho sakin (network band), isliye lint, typecheck, test, build, migration aur browser test nahi hue.
 
+## Pending testing (user end mein ek saath karega)
+
+- 7.2 files: `jobcred-phase7-2.zip` wale changes `jobcred-phase7-3.zip` mein bhi hain.
+- Commands: `pnpm install`, `pnpm --filter @jobcred/web db:generate` (0014, sirf `pilot_billing`), lint, typecheck, test, build, `pnpm db:migrate` (test database).
+- 7.2 browser: ADMIN `/admin/billing` par draft roles na dikhein; save aur reload; Invoiced bina reference error de; Paid save ho; EMPLOYER ko access na mile.
+- Phase 1 se 7.1 tak ka browser UI test: koi test output report nahi hua.
+
+- 7.3a commands: upar wale hi (koi nayi migration nahi).
+- 7.3a browser: (1) ADMIN se organization banao, owner invite accept ho. (2) Sign in ke baad DevTools console mein `fetch('/api/auth/organization/list').then(r => r.status)` 404 de. (3) Do browsers mein sign in, ek se password reset, doosra logged out ho. (4) `/sign-in?redirect=/%09/example.com` se login karne par `/account` khule.
+
 ## Agla step
 
-Pehle 7.2 verify karo: `pnpm --filter @jobcred/web db:generate` (migration 0014), lint, typecheck, test, build, `pnpm db:migrate` (test database). Phir 7.3 security review (pehle report, phir fix) aur 7.4 backup/restore/monitoring runbook. Phase 5 client confirmation ke baad.
+7.3b: S4 (rate limit; pehle hosting provider user se poochho), S5, S10, S11, S13, S14. Phir 7.3c (S9), S6 alag step, aur 7.4 runbook (S7). Phase 5 client confirmation ke baad.
+
+Note: platform ADMIN member nahi hota, isliye `createOrganizationInvitation` ka admin wala raasta (`auth.api.createInvitation`) shayad fail ho; abhi koi screen ise use nahi karti. Confirm nahi.

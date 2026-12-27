@@ -188,7 +188,7 @@ An organization is the tenant boundary for employer data and is represented by B
 
 - No parent foreign key is required by Better Auth's organization table.
 - Only admins may create organizations; the application server must set `status` and write the `ORGANIZATION_CREATED` audit event.
-- The admin who creates an organization must not remain its owner. Better Auth should create the organization with `creatorRole: "member"` for the temporary creator row, then the server creates or accepts an invitation for the approved employer and assigns the employer `owner`. The admin's temporary membership is removed in the same transaction and a `MEMBERSHIP_REMOVED` audit event is written.
+- The admin who creates an organization must not be its member. The server writes the organization and the `owner` invitation directly, so no temporary creator row exists. Better Auth keeps its default creator role (`owner`), and its organization HTTP endpoints are closed (`server/auth-routes.ts`).
 - `session.activeOrganizationId` uses `ON DELETE SET NULL`.
 - Organization deletion is not a normal Phase 1 operation. If it becomes required, dependent memberships and invitations must be removed explicitly and employer data must remain retained or deleted according to policy.
 

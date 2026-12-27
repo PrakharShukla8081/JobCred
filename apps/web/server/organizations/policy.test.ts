@@ -5,7 +5,8 @@ import {
   evaluateOrganizationScope,
   normalizeEmail,
   validateOrganizationRole,
-  validateOrganizationStatus, invitationAccountAction
+  validateOrganizationStatus, invitationAccountAction,
+  canInviteRole,
 } from './policy'
 
 describe('organization role and status validation', () => {
@@ -78,5 +79,14 @@ describe('invitation account type', () => {
     expect(invitationAccountAction('CANDIDATE', true)).toBe('BLOCK')
     expect(invitationAccountAction('ADMIN', false)).toBe('BLOCK')
     expect(invitationAccountAction('REVIEWER', false)).toBe('BLOCK')
+  })
+})
+
+describe('owner invitations', () => {
+  it('can come only from an owner or a platform admin', () => {
+    expect(canInviteRole('admin', false, 'owner')).toBe(false)
+    expect(canInviteRole('owner', false, 'owner')).toBe(true)
+    expect(canInviteRole(null, true, 'owner')).toBe(true)
+    expect(canInviteRole('admin', false, 'member')).toBe(true)
   })
 })

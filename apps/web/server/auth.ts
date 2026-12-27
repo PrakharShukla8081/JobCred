@@ -24,6 +24,7 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     minPasswordLength: 12,
     maxPasswordLength: 128,
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
       await authEmailSender.send({
         kind: 'password-reset',
@@ -123,7 +124,7 @@ export const auth = betterAuth({
   plugins: [
     organization({
       allowUserToCreateOrganization: async (user) => canCreateOrganization(user.role),
-      creatorRole: 'member',
+      disableOrganizationDeletion: true,
       invitationExpiresIn: 60 * 60 * 48,
       requireEmailVerificationOnInvitation: true,
       sendInvitationEmail: async (data) => {

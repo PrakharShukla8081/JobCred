@@ -45,6 +45,11 @@ export function validateOrganizationRole(role: unknown): PolicyResult<Organizati
     : { ok: false, error: 'INVALID_ORGANIZATION_ROLE' }
 }
 
+// Only an owner or a platform ADMIN may invite another owner.
+export function canInviteRole(inviterRole: OrganizationRole | null, platformAdmin: boolean, invitedRole: OrganizationRole): boolean {
+  return invitedRole !== 'owner' || platformAdmin || inviterRole === 'owner'
+}
+
 export function isOrganizationStatus(status: unknown): status is OrganizationStatus {
   return status === 'PENDING_APPROVAL' || status === 'ACTIVE' || status === 'SUSPENDED'
 }
