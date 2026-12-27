@@ -27,3 +27,6 @@ SELECT action, count(*) FROM audit_event
 
 \echo 'New leads (last 24 hours). No email is sent for these.'
 SELECT type, count(*) FROM leads WHERE created_at > now() - interval '24 hours' GROUP BY type;
+
+\echo 'Staff accounts without two-step sign-in'
+SELECT role, email FROM "user" WHERE role IN ('ADMIN', 'REVIEWER') AND two_factor_enabled = false;

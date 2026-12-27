@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 7.4. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after step 7.5 (S6, staff MFA). This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -52,7 +52,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
 | 6 | 6.1 se 6.4 | Code complete; browser test baaki |
-| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3 aur 7.3a-c code done (run nahi hua); 7.4 runbook done; 7.4 baaki |
+| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2, 7.3a-c aur 7.5 ka code likha, project mein run nahi hua; 7.3 report aur 7.4 runbook done |
 
 ## Progress log
 
@@ -84,6 +84,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 7.3b | S4: rate limit database mein. S5: 10 CV uploads/24h, DOCX unpack limit 30 MB. S10, S11, S13, S14 fix | 0015 `rate_limit` (`db:generate` se) |
 | 7.3c | S9: CSP header. 4 directives enforced, poori policy Report-Only | - |
 | 7.4 | `docs/runbook.md` aur `docs/ops/*.sql` (health checks, cleanup, anonymise). Code nahi badla. SQL local Postgres par dummy data se chali | - |
+| 7.5 | S6: ADMIN/REVIEWER ke liye TOTP MFA aur backup codes. `/account/security`, `/two-factor`, audit `MFA_ENABLED`/`MFA_DISABLED`, `docs/ops/reset-mfa.sql`. `REQUIRE_STAFF_MFA` default off. Lint/typecheck/test/build nahi chale | `two_factor` table aur `user.two_factor_enabled` (`db:generate` se) |
 
 ## Zaroori files
 
@@ -95,6 +96,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - Billing: `server/billing*.ts`, `app/admin/billing/`
 - Email: `server/email.ts`, `server/notifications/`
 - Shortlist, report, feedback: `server/shortlist*.ts`, `server/report*.ts`, `server/feedback*.ts`
+- MFA: `server/mfa-policy.ts`, `components/auth/mfa-setup.tsx`, `components/auth/two-factor-form.tsx`, `lib/totp-uri.ts`
 - Schema: `lib/db/schema.ts`, `lib/db/auth-schema.ts` (sab paths `apps/web/` ke andar)
 
 ## Faisle aur assumptions (client se confirm karo)
@@ -115,13 +117,25 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 
 - Billing har role ki ek record hai (poore rupees). Status: Not invoiced, Invoiced, Paid, Waived; kisi bhi status se kisi bhi status par ja sakte hain, har save audit hota hai. Invoiced/Paid ke liye fee aur reference zaroori. Screen par newest 100 submitted roles.
 
+## MFA (7.5) kaise on karein
+
+1. Migration lagao. Iske bina koi bhi sign in nahi kar payega.
+2. Har ADMIN aur REVIEWER sign in karke `/account/security` par setup kare aur backup codes save kare.
+3. Uske baad hi `REQUIRE_STAFF_MFA=true` set karke app restart karo.
+
+- Flag off ho tab bhi jisne setup kiya usse code maanga jata hai.
+- Jisne setup nahi kiya, uska password kisi aur ko pata ho to woh apna authenticator jod sakta hai. Isliye flag on karte hi sab turant setup karein.
+- Secret aur backup codes `BETTER_AUTH_SECRET` se encrypted hain; secret badalne par sabko MFA reset karna padega.
+- "Trust this device" aur staff ke liye disable button jaan-boojh kar nahi diya.
+- Library ka behaviour 1.6 aur latest docs se liya hai; 1.7.30 ka installed code nahi dekha. Ye browser test mein confirm karo: enable, code se sign in, backup code, audit entry.
+
 ## Production se pehle baaki
 
 - Resend account, verified sender domain aur env vars; asli email abhi kabhi nahi bheji gayi. Email retry, job queue.
 - Private object storage (abhi local `.storage`), malware scan. CV upload limit (10/24h) laga hai, par ek saath requests se thoda zyada ho sakta hai.
 - CV parsing job queue par (abhi Next.js `after()`).
 - Consent notices, privacy policy, terms ka legal review (DPDP).
-- Rate limit ab database mein hai, par client IP header hosting ke hisaab se set karna baaki. Privileged accounts par MFA.
+- Rate limit ab database mein hai, par client IP header hosting ke hisaab se set karna baaki. Staff MFA on karna (upar "MFA (7.5)" dekho).
 - DOCX/PDF parsing par timeout nahi (job queue ke saath karo).
 - `docs/db-migrations.md` review; backup/restore aur monitoring.
 - `CLAUDE.md`/`AGENTS.md` ka `apps/api` wala rule purana hai.
@@ -150,8 +164,11 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - 7.3a browser: (1) ADMIN se organization banao, owner invite accept ho. (2) Sign in ke baad DevTools console mein `fetch('/api/auth/organization/list').then(r => r.status)` 404 de. (3) Do browsers mein sign in, ek se password reset, doosra logged out ho. (4) `/sign-in?redirect=/%09/example.com` se login karne par `/account` khule.
 - 7.3c browser (production build, `pnpm build` phir `pnpm --filter @jobcred/web start`): home, resources, sign in, candidate, employer, ops, admin pages kholkar console mein "Content Security Policy" violations dekho. Violation na ho to `next.config.mjs` mein Report-Only policy ko enforce karo (`frame-ancestors` saath rakho).
 
+- 7.5 commands: `db:generate` (two_factor table aur user column; pichli migrations na bani hon to sab ek file mein aayengi), `db:migrate` (test database), phir lint, typecheck, test, build.
+- 7.5 browser: (1) flag off: ADMIN `/account/security` par setup kare, 10 backup codes dikhein, code se on ho. (2) Sign out, sign in: `/two-factor` aaye; galat code fail, sahi code se andar. (3) Ek backup code ek hi baar chale. (4) `REQUIRE_STAFF_MFA=true`: bina MFA wala ADMIN `/admin` kholne par `/account/security` par jaye; CANDIDATE aur EMPLOYER par koi asar nahi. (5) Audit mein `MFA_ENABLED` ho. (6) Dusre browser ka purana session setup ke baad logged out ho.
+
 ## Agla step
 
-User ka end-to-end testing (Pending testing list). Uske baad S6 (ADMIN/REVIEWER MFA) alag step. CSP enforce browser test ke baad. Phase 5 aur retention periods client confirmation ke baad. Hosting provider abhi nahi bataya; tay hone par client IP headers, uptime check, alerts aur CV ke liye private storage.
+User ka end-to-end testing (Pending testing list). CSP enforce browser test ke baad. Phase 5 aur retention periods client confirmation ke baad. Hosting provider abhi nahi bataya; tay hone par client IP headers, uptime check, alerts aur CV ke liye private storage.
 
 Note: platform ADMIN member nahi hota, isliye `createOrganizationInvitation` ka admin wala raasta (`auth.api.createInvitation`) shayad fail ho; abhi koi screen ise use nahi karti. Confirm nahi.

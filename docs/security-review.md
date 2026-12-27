@@ -35,7 +35,8 @@ Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3,
 - Fix: per-user upload limit, DOCX ka uncompressed size check, parsing job queue mein timeout ke saath.
 
 ### S6. ADMIN/REVIEWER par MFA nahi
-- Fix: Better Auth ka two-factor plugin. Iske liye schema change, migration aur screens chahiye, alag step banao.
+- Status: code likha (7.5), run nahi hua. TOTP aur backup codes; `REQUIRE_STAFF_MFA=true` karne par hi zaroori hota hai, default off. Production mein on karna baaki.
+- Limit: pehli baar setup sirf password se hota hai.
 
 ### S7. Deletion/retention ka tareeka nahi
 - Data request sirf status track karta hai. `audit_event` append-only hai aur foreign keys `restrict` hain, isliye user row delete nahi hogi; anonymise karne ka script ya runbook nahi hai.
@@ -68,4 +69,4 @@ Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3,
 
 1. 7.3a: S1, S2, S3, S8 (bina migration).
 2. 7.3b: S4, S5, S10, S11, S13, S14 (S4 database storage ke liye migration lagegi).
-3. 7.3c: S9. Phir S6 alag step; S7 7.4 runbook ke saath.
+3. 7.3c: S9. S6 ka code 7.5 mein; S7 7.4 runbook ke saath.

@@ -25,6 +25,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const access = await requireRole(ADMIN_ONLY)
 
   if (!access.ok) {
+    if (access.reason === 'MFA_REQUIRED') redirect('/account/security')
+
     if (access.error === 'UNAUTHENTICATED') {
       redirect('/sign-in?redirect=%2Fadmin')
     }

@@ -87,7 +87,18 @@ server logs, and reports an employer already saved or printed. The script handle
 3. Find what was accessed from `audit_event` (actions such as `CV_DOWNLOADED`, `CANDIDATE_VIEWED`, `REPORT_EXPORTED`).
 4. Tell the client at once. A lawyer decides who must be notified and by when (DPDP).
 
-## 8. Release checklist
+## 8. Staff two-step sign-in (MFA)
+
+- Turn on: each ADMIN and REVIEWER sets up at `/account/security` first, then set `REQUIRE_STAFF_MFA=true` and restart.
+- Lost authenticator: use a backup code, then set up again. With no codes left, confirm the person through another channel and run:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v email=STAFF -v admin_email=ADMIN -f docs/ops/reset-mfa.sql
+```
+
+- Changing `BETTER_AUTH_SECRET` makes stored authenticator secrets unreadable; reset MFA for every staff account.
+
+## 9. Release checklist
 
 - Backup taken, and `docs/db-migrations.md` read.
 - `pnpm lint`, `typecheck`, `test`, `build` pass.

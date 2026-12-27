@@ -155,6 +155,10 @@ Required by Better Auth for verification codes and time-limited operations.
 
 - None.
 
+### Two-factor (step 7.5)
+
+`user.twoFactorEnabled` (boolean, default false) and table `twoFactor` (`id`, `userId` cascade, encrypted `secret` and `backupCodes`, `verified`, `failedVerificationCount`, `lockedUntil`), used by the Better Auth two-factor plugin.
+
 ## Phase 1 organization tables
 
 ### `organization`

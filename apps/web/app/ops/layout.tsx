@@ -13,6 +13,8 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
   const access = await requireRole(OPS_ROLES)
 
   if (!access.ok) {
+    if (access.reason === 'MFA_REQUIRED') redirect('/account/security')
+
     if (access.error === 'UNAUTHENTICATED') {
       redirect('/sign-in?redirect=%2Fops%2Froles')
     }

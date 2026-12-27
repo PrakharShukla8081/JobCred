@@ -113,6 +113,13 @@
       "when": 1798361106445,
       "tag": "0015_open_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798380849733,
+      "tag": "0016_gray_the_fury",
+      "breakpoints": true
     }
   ]
 }

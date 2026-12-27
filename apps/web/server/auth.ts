@@ -2,13 +2,14 @@ import { randomUUID } from 'node:crypto'
 import { PROCESSING_NOTICE_VERSION } from '@jobcred/shared'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { organization } from 'better-auth/plugins'
+import { organization, twoFactor } from 'better-auth/plugins'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { authEmailSender } from './email'
 import { assertProcessingConsent, canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
 import { writeAuditEvent } from './audit'
+import { mfaAuditAction } from './mfa-policy'
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL?.trim() || 'http://localhost:3000',
@@ -55,6 +56,23 @@ export const auth = betterAuth({
   },
   databaseHooks: {
     user: {
+      update: {
+        after: async (user, context) => {
+          const action = mfaAuditAction(context?.path, (user as { twoFactorEnabled?: unknown }).twoFactorEnabled)
+          if (!action) return
+          const actorRole = typeof user.role === 'string' ? user.role : 'CANDIDATE'
+          await writeAuditEvent({
+            actorUserId: user.id,
+            actorRole,
+            action,
+            entityType: 'user',
+            entityId: user.id,
+            subjectUserId: user.id,
+            result: 'SUCCESS',
+            metadata: {},
+          })
+        },
+      },
       create: {
         before: async (user, context) => {
           const requestBody = context?.body as { role?: unknown; noticeVersion?: unknown } | undefined
@@ -119,9 +137,14 @@ export const auth = betterAuth({
       '/request-password-reset': { window: 60 * 15, max: 5 },
       '/send-verification-email': { window: 60 * 15, max: 5 },
       '/reset-password': { window: 60 * 15, max: 5 },
+      '/two-factor/enable': { window: 60 * 15, max: 5 },
+      '/two-factor/verify-totp': { window: 60 * 15, max: 10 },
+      '/two-factor/verify-backup-code': { window: 60 * 15, max: 10 },
     },
   },
   plugins: [
+    // Required for ADMIN and REVIEWER when REQUIRE_STAFF_MFA=true (server/auth-guard.ts).
+    twoFactor({ issuer: 'JobCred' }),
     organization({
       allowUserToCreateOrganization: async (user) => canCreateOrganization(user.role),
       disableOrganizationDeletion: true,

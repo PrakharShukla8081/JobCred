@@ -1,5 +1,6 @@
 import type { Role } from '@jobcred/shared'
 import { isJobCredRole } from './auth-policy'
+import { isMfaRole, isStaffMfaRequired } from './mfa-policy'
 
 export type AuthorizationUser = {
   id: string
@@ -15,11 +16,13 @@ export type AuthorizationErrorCode = 'UNAUTHENTICATED' | 'FORBIDDEN'
 
 export type AuthorizationResult =
   | { ok: true; context: AuthorizationContext }
-  | { ok: false, error: AuthorizationErrorCode }
+  // `reason` lets a page send staff to set up MFA; callers that ignore it still see FORBIDDEN.
+  | { ok: false, error: AuthorizationErrorCode, reason?: 'MFA_REQUIRED' }
 
 export type AuthorizationOptions = {
   allowedRoles: readonly Role[]
   requireEmailVerified?: boolean
+  requireStaffMfa?: boolean
 }
 
 export function evaluateAuthorization(
@@ -27,6 +30,7 @@ export function evaluateAuthorization(
     id?: unknown
     role?: unknown
     emailVerified?: unknown
+    twoFactorEnabled?: unknown
   } | null,
   options: AuthorizationOptions,
 ): AuthorizationResult {
@@ -49,6 +53,10 @@ export function evaluateAuthorization(
 
   if (!options.allowedRoles.includes(sessionUser.role)) {
     return { ok: false, error: 'FORBIDDEN' }
+  }
+
+  if (options.requireStaffMfa && isMfaRole(sessionUser.role) && sessionUser.twoFactorEnabled !== true) {
+    return { ok: false, error: 'FORBIDDEN', reason: 'MFA_REQUIRED' }
   }
 
   return {
@@ -89,6 +97,7 @@ export async function requireRole(
   return evaluateAuthorization(session?.user ?? null, {
     allowedRoles,
     requireEmailVerified: options?.requireEmailVerified,
+    requireStaffMfa: isStaffMfaRequired(process.env.REQUIRE_STAFF_MFA),
   })
 }
 

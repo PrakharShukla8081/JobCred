@@ -32,6 +32,11 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
       setMessage(result.error.code === 'EMAIL_NOT_VERIFIED' ? 'Verify your email before signing in.' : 'Sign-in failed. Check your details and try again.')
       return
     }
+    // The password was right but there is no session until the second step passes.
+    if (result.data && 'twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
+      router.replace(`/two-factor?redirect=${encodeURIComponent(destination)}`)
+      return
+    }
     router.replace(destination)
     router.refresh()
   }

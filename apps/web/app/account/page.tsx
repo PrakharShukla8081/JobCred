@@ -26,6 +26,7 @@ export default async function AccountPage() {
           {session.user.role === 'EMPLOYER' && <p className="auth-links"><Link className="text-link" href="/employer/roles">My roles</Link></p>}
           {session.user.role === 'ADMIN' && <p className="auth-links"><Link className="text-link" href="/admin">Admin</Link></p>}
           {(session.user.role === 'ADMIN' || session.user.role === 'REVIEWER') && <p className="auth-links"><Link className="text-link" href="/ops/roles">Role queue</Link></p>}
+          {(session.user.role === 'ADMIN' || session.user.role === 'REVIEWER') && <p className="auth-links"><Link className="text-link" href="/account/security">Two-step sign-in</Link></p>}
           <SignOutButton />
         </div>
       </section>

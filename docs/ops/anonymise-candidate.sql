@@ -28,6 +28,7 @@ SELECT d.storage_key FROM candidate_document d
 DELETE FROM candidate WHERE user_id IN (SELECT id FROM target);
 
 DELETE FROM session WHERE user_id IN (SELECT id FROM target);
+DELETE FROM two_factor WHERE user_id IN (SELECT id FROM target);
 DELETE FROM account WHERE user_id IN (SELECT id FROM target);
 DELETE FROM verification
   WHERE value IN (SELECT id FROM target)
@@ -47,6 +48,7 @@ UPDATE "user" SET
   email = 'deleted+' || id || '@invalid.example',
   email_verified = false,
   image = NULL,
+  two_factor_enabled = false,
   updated_at = now()
   WHERE id IN (SELECT id FROM target);
 
