@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { CvUpload } from '@/components/candidate/cv-upload'
 import { ProfileEditor } from '@/components/candidate/profile-editor'
 import { requireSession } from '@/server/auth-guard'
 import { getMyProfile } from '@/server/candidates'
@@ -34,6 +35,7 @@ export default async function CandidatePage() {
           ) : (
             <p role="alert">{result.error === 'NO_CONSENT' ? 'There is no active processing consent on this account.' : 'This page is for candidate accounts.'}</p>
           )}
+          {result.ok && <CvUpload />}
           <p className="auth-links"><Link className="text-link" href="/account">Account</Link></p>
         </div>
       </section>

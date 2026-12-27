@@ -1,41 +1,16 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
-import { requireRole } from '@/server/auth-guard'
+import { ensureCandidate, loadSelf } from '@/server/candidates-self'
 import { ProfileInputSchema, SkillNameSchema } from './candidates-policy'
 
 type Result = { ok: true } | { ok: false; error: 'FORBIDDEN' | 'NO_CONSENT' | 'INVALID_INPUT' | 'DUPLICATE' }
-
-// Every read and write is limited to the signed-in candidate, who needs an active processing consent.
-async function loadSelf() {
-  const guard = await requireRole(['CANDIDATE'])
-  if (!guard.ok) return { ok: false as const, error: 'FORBIDDEN' as const }
-  const userId = guard.context.user.id
-
-  const consent = await db.query.consentRecord.findFirst({
-    where: and(
-      eq(schema.consentRecord.userId, userId),
-      eq(schema.consentRecord.stage, 'PROCESSING'),
-      isNull(schema.consentRecord.withdrawnAt),
-    ),
-  })
-  if (!consent) return { ok: false as const, error: 'NO_CONSENT' as const }
-
-  const record = await db.query.candidate.findFirst({ where: eq(schema.candidate.userId, userId) })
-  return { ok: true as const, userId, candidateId: record?.id ?? null }
-}
-
-async function ensureCandidate(userId: string) {
-  await db.insert(schema.candidate).values({ id: randomUUID(), userId }).onConflictDoNothing({ target: schema.candidate.userId })
-  const record = await db.query.candidate.findFirst({ where: eq(schema.candidate.userId, userId) })
-  return record!.id
-}
 
 function audit(userId: string, entityType: string, entityId: string) {
   return writeAuditEvent({

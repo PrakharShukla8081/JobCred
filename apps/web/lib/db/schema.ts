@@ -150,3 +150,13 @@ export const consentRecord = pgTable('consent_record', {
   grantedAt: timestamp('granted_at', { withTimezone: true }).notNull().defaultNow(),
   withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
 }, (table) => [index('consent_record_user_stage_idx').on(table.userId, table.stage)])
+
+export const candidateDocument = pgTable('candidate_document', {
+  id: text('id').primaryKey(),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  storageKey: text('storage_key').notNull(),
+  originalName: varchar('original_name', { length: 200 }).notNull(),
+  mimeType: varchar('mime_type', { length: 120 }).notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index('candidate_document_candidate_idx').on(table.candidateId, table.createdAt)])
