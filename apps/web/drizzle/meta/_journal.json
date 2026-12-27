@@ -57,6 +57,13 @@
       "when": 1798354686771,
       "tag": "0007_mute_chameleon",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798354963668,
+      "tag": "0008_milky_bloodscream",
+      "breakpoints": true
     }
   ]
 }

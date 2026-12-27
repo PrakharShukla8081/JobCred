@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 export function CvUpload() {
+  const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -11,6 +13,7 @@ export function CvUpload() {
     setMessage('')
     try {
       const response = await fetch('/api/candidate/cv', { method: 'POST', body: formData })
+      if (response.ok) router.refresh()
       setMessage(response.ok ? 'CV uploaded.' : 'Upload failed. Use a PDF or DOCX up to 5 MB.')
     } catch {
       setMessage('Upload failed. Please try again.')

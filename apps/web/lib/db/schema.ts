@@ -178,3 +178,15 @@ export const dataRequest = pgTable('data_request', {
   uniqueIndex('data_request_unfinished_uidx').on(table.userId, table.type).where(sql`${table.status} in ('OPEN', 'IN_PROGRESS')`),
   index('data_request_status_created_idx').on(table.status, table.createdAt),
 ])
+
+export const cvParse = pgTable('cv_parse', {
+  id: text('id').primaryKey(),
+  documentId: text('document_id').notNull().references(() => candidateDocument.id, { onDelete: 'cascade' }),
+  candidateId: text('candidate_id').notNull().references(() => candidate.id, { onDelete: 'cascade' }),
+  status: text('status').$type<'PENDING' | 'DONE' | 'FAILED'>().notNull().default('PENDING'),
+  parserVersion: varchar('parser_version', { length: 40 }).notNull(),
+  result: jsonb('result'),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [uniqueIndex('cv_parse_document_uidx').on(table.documentId)])
