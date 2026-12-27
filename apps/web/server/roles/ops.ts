@@ -1,0 +1,146 @@
+import { z } from 'zod'
+import { and, eq, ne } from 'drizzle-orm'
+
+import { db } from '@/lib/db'
+import * as schema from '@/lib/db/schema'
+import { OPS_ROLES, requireRole } from '@/server/auth-guard'
+import { writeAuditEvent } from '@/server/audit'
+import { JobRequirementStatusSchema } from '@jobcred/shared'
+import { canTransitionRoleStatus, OpsRoleStatusTransitionSchema } from './policy'
+
+export type OpsRoleOperationError = 'UNAUTHENTICATED' | 'FORBIDDEN' | 'INVALID_INPUT' | 'NOT_FOUND' | 'INVALID_TRANSITION'
+
+export type OpsRoleOperationResult<T> =
+  | { ok: true; value: T }
+  | { ok: false, error: OpsRoleOperationError }
+
+export type OpsRoleQueueItem = typeof schema.jobRequirement.$inferSelect & {
+  organizationName: string
+}
+
+export type OpsRoleDetail = typeof schema.jobRequirement.$inferSelect & {
+  organizationName: string
+}
+
+const OpsQueueFiltersSchema = z.object({
+  status: JobRequirementStatusSchema.optional(),
+  roleFamily: z.string().trim().max(160).optional(),
+  organizationId: z.string().trim().min(1).max(128).optional(),
+})
+
+export async function listOpsRoleQueue(filtersInput: unknown = {}): Promise<OpsRoleOperationResult<OpsRoleQueueItem[]>> {
+  const guard = await requireRole(OPS_ROLES)
+  if (!guard.ok) {
+    return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
+  }
+
+  const parsed = OpsQueueFiltersSchema.safeParse(filtersInput ?? {})
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+
+  let where
+  if (parsed.data.status) {
+    where = eq(schema.jobRequirement.status, parsed.data.status)
+  } else {
+    where = ne(schema.jobRequirement.status, 'DRAFT')
+  }
+  if (parsed.data.roleFamily) {
+    where = and(where, eq(schema.jobRequirement.roleFamily, parsed.data.roleFamily))
+  }
+  if (parsed.data.organizationId) {
+    where = and(where, eq(schema.jobRequirement.organizationId, parsed.data.organizationId))
+  }
+
+  const roles = await db.query.jobRequirement.findMany({
+    where,
+    orderBy: (table, { desc }) => [desc(table.submittedAt), desc(table.createdAt), desc(table.id)],
+  })
+
+  const items: OpsRoleQueueItem[] = []
+  for (const role of roles) {
+    const organization = await db.query.organization.findFirst({
+      where: eq(schema.organization.id, role.organizationId),
+    })
+    items.push({ ...role, organizationName: organization?.name ?? 'Organization unavailable' })
+  }
+
+  return { ok: true, value: items }
+}
+
+export async function getOpsRoleDetail(roleIdInput: unknown): Promise<OpsRoleOperationResult<OpsRoleDetail>> {
+  const parsed = z.object({ roleId: z.string().trim().min(1).max(128) }).safeParse(roleIdInput)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+
+  const guard = await requireRole(OPS_ROLES)
+  if (!guard.ok) {
+    return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
+  }
+
+  const role = await db.query.jobRequirement.findFirst({
+    where: eq(schema.jobRequirement.id, parsed.data.roleId),
+  })
+  if (!role) return { ok: false, error: 'NOT_FOUND' }
+
+  const organization = await db.query.organization.findFirst({
+    where: eq(schema.organization.id, role.organizationId),
+  })
+
+  return {
+    ok: true,
+    value: { ...role, organizationName: organization?.name ?? 'Organization unavailable' },
+  }
+}
+
+export async function transitionOpsRoleStatus(input: unknown): Promise<OpsRoleOperationResult<{ roleId: string; previousStatus: string; nextStatus: string }>> {
+  const parsed = OpsRoleStatusTransitionSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+
+  const guard = await requireRole(OPS_ROLES)
+  if (!guard.ok) {
+    return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
+  }
+
+  const role = await db.query.jobRequirement.findFirst({
+    where: eq(schema.jobRequirement.id, parsed.data.roleId),
+  })
+  if (!role) return { ok: false, error: 'NOT_FOUND' }
+
+  if (!canTransitionRoleStatus(role.status, parsed.data.nextStatus)) {
+    return { ok: false, error: 'INVALID_TRANSITION' }
+  }
+
+  const previousStatus = role.status
+  const nextStatus = parsed.data.nextStatus
+
+  await db.transaction(async (tx) => {
+    await (tx as unknown as {
+      update: (table: typeof schema.jobRequirement) => {
+        set: (value: unknown) => { where: (predicate: unknown) => Promise<unknown> | unknown }
+      }
+    }).update(schema.jobRequirement).set({
+      status: nextStatus,
+      updatedAt: new Date(),
+    } as never).where(and(
+      eq(schema.jobRequirement.id, parsed.data.roleId),
+      eq(schema.jobRequirement.status, previousStatus),
+    ) as never)
+
+    await writeAuditEvent({
+      organizationId: role.organizationId,
+      actorUserId: guard.context.user.id,
+      actorRole: guard.context.user.role,
+      organizationRole: null,
+      action: 'ROLE_STATUS_CHANGED',
+      entityType: 'job_requirement',
+      entityId: role.id,
+      subjectUserId: null,
+      result: 'SUCCESS',
+      metadata: {
+        previousStatus,
+        nextStatus,
+        note: parsed.data.note,
+      },
+    }, tx as never)
+  })
+
+  return { ok: true, value: { roleId: role.id, previousStatus, nextStatus } }
+}

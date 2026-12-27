@@ -21,6 +21,10 @@ export const AuditActionSchema = z.enum([
   'DATA_REQUESTED',
   'DATA_CORRECTED',
   'DATA_DELETED',
+  'ROLE_CREATED',
+  'ROLE_UPDATED',
+  'ROLE_SUBMITTED',
+  'ROLE_STATUS_CHANGED',
 ])
 
 export const AuditResultSchema = z.enum(['SUCCESS', 'DENIED', 'SYSTEM_ERROR'])

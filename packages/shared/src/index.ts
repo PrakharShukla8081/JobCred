@@ -78,3 +78,26 @@ export const LeadTypeLabels = {
   partnership: 'Partnership',
   candidate_interest: 'Candidate interest',
 } satisfies Record<LeadType, string>
+
+export const JobRequirementStatus = ['DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'PAUSED', 'CLOSED'] as const
+export type JobRequirementStatus = (typeof JobRequirementStatus)[number]
+export const JobRequirementStatusSchema = z.enum(JobRequirementStatus)
+
+export const RoleRubricStatus = ['DRAFT', 'APPROVED', 'SUPERSEDED'] as const
+export type RoleRubricStatus = (typeof RoleRubricStatus)[number]
+export const RoleRubricStatusSchema = z.enum(RoleRubricStatus)
+
+export const RubricSkillType = ['must', 'preferred', 'transferable'] as const
+export type RubricSkillType = (typeof RubricSkillType)[number]
+export const RubricSkillTypeSchema = z.enum(RubricSkillType)
+
+export const RoleRubricSkillSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  type: RubricSkillTypeSchema,
+  level: z.string().trim().min(1).max(80).optional(),
+  importance: z.number().int().min(1).max(5).optional(),
+  rationale: z.string().trim().max(1000).optional(),
+  source: z.enum(['AI_PROPOSED', 'MANUAL', 'REVIEWER_EDITED']),
+})
+export type RoleRubricSkill = z.infer<typeof RoleRubricSkillSchema>
+export const RoleRubricSkillsSchema = z.array(RoleRubricSkillSchema)

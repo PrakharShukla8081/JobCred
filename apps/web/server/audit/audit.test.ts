@@ -64,6 +64,23 @@ describe('audit module', () => {
     expect(rows[0].result).toBe('DENIED')
     expect(rows[0].metadata).toEqual({ requestedOrganization: 'org-b', password: '[REDACTED]' })
   })
+
+  it('records ROLE_STATUS_CHANGED with sanitized previous and next status metadata', async () => {
+    const rows: Array<Record<string, unknown>> = []
+    await writeAuditEvent({
+      organizationId: 'org-a',
+      actorUserId: 'reviewer-a',
+      actorRole: 'REVIEWER',
+      action: 'ROLE_STATUS_CHANGED',
+      entityType: 'job_requirement',
+      entityId: 'role-a',
+      result: 'SUCCESS',
+      metadata: { previousStatus: 'SUBMITTED', nextStatus: 'IN_REVIEW', note: 'Review started', token: 'must-not-leak' },
+    }, auditExecutor(rows))
+
+    expect(rows[0].action).toBe('ROLE_STATUS_CHANGED')
+    expect(rows[0].metadata).toEqual({ previousStatus: 'SUBMITTED', nextStatus: 'IN_REVIEW', note: 'Review started', token: '[REDACTED]' })
+  })
 })
 
 describe('cross-org isolation', () => {
