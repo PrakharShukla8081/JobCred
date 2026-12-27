@@ -31,6 +31,7 @@ export default async function RoleWorkspacePage({ params, searchParams }: Props)
               </Link>
             ))}
             <Link className="text-link" href={`/ops/roles/${id}`}>Role brief and rubric</Link>
+            <Link className="text-link" href={`/ops/roles/${id}/shortlist`}>Shortlist</Link>
           </nav>
         </aside>
 

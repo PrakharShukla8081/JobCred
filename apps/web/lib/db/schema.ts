@@ -212,3 +212,20 @@ export const reviewerReview = pgTable('reviewer_review', {
   matchSnapshot: jsonb('match_snapshot').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index('reviewer_review_candidate_idx').on(table.roleCandidateId, table.createdAt)])
+
+export const shortlist = pgTable('shortlist', {
+  id: text('id').primaryKey(),
+  jobRequirementId: text('job_requirement_id').notNull().references(() => jobRequirement.id, { onDelete: 'restrict' }),
+  organizationId: text('organization_id').notNull().references(() => organization.id, { onDelete: 'restrict' }),
+  status: text('status').notNull().default('DRAFT'),
+  approvedByUserId: text('approved_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
+  approvedAt: timestamp('approved_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('shortlist_role_uidx').on(table.jobRequirementId)])
+
+export const shortlistItem = pgTable('shortlist_item', {
+  id: text('id').primaryKey(),
+  shortlistId: text('shortlist_id').notNull().references(() => shortlist.id, { onDelete: 'cascade' }),
+  roleCandidateId: text('role_candidate_id').notNull().references(() => roleCandidate.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [uniqueIndex('shortlist_item_uidx').on(table.shortlistId, table.roleCandidateId)])
