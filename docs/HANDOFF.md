@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after phase 7.3b. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after phase 7.3c. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -52,7 +52,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 4 | Workspace, filters, matching, reviewer, evidence status | Code complete |
 | 5 | Assessment | Ruka hai: client scope confirm kare (skip nahi) |
 | 6 | 6.1 se 6.4 | Code complete; browser test baaki |
-| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3 report, 7.3a, 7.3b done (run nahi hua); 7.3c baaki; 7.4 baaki |
+| 7 | Reporting, billing, hardening, launch | 7.1 done; 7.2 code likha, run nahi hua; 7.3 report aur 7.3a-c code done (run nahi hua); 7.4 baaki |
 
 ## Progress log
 
@@ -82,6 +82,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 | 7.3 | `docs/security-review.md`: sirf report, code nahi badla | - |
 | 7.3a | S1: `/api/auth/organization/*` HTTP par band, org deletion band. S2: default `creatorRole`, owner invite sirf owner/ADMIN. S3: reset par sessions revoke. S8: redirect fix. Lint/typecheck/test/build nahi chale | - |
 | 7.3b | S4: rate limit database mein. S5: 10 CV uploads/24h, DOCX unpack limit 30 MB. S10, S11, S13, S14 fix | 0015 `rate_limit` (`db:generate` se) |
+| 7.3c | S9: CSP header. 4 directives enforced, poori policy Report-Only | - |
 
 ## Zaroori files
 
@@ -146,9 +147,10 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - 7.3b: `db:generate` se `rate_limit` table ki migration (0015; agar 0014 pehle nahi bani thi to dono tables ek file mein aayengi, theek hai). `db:migrate` ke bina sign in/sign up fail honge.
 - 7.3b browser: galat password 11 baar, 11va block ho (server restart ke baad bhi); lead form 6va submit block ho; 11va CV upload 429 de; normal DOCX upload ho; role submit, status change, rubric approve pehle jaise chalein; candidate detail aur review page chalein.
 - 7.3a browser: (1) ADMIN se organization banao, owner invite accept ho. (2) Sign in ke baad DevTools console mein `fetch('/api/auth/organization/list').then(r => r.status)` 404 de. (3) Do browsers mein sign in, ek se password reset, doosra logged out ho. (4) `/sign-in?redirect=/%09/example.com` se login karne par `/account` khule.
+- 7.3c browser (production build, `pnpm build` phir `pnpm --filter @jobcred/web start`): home, resources, sign in, candidate, employer, ops, admin pages kholkar console mein "Content Security Policy" violations dekho. Violation na ho to `next.config.mjs` mein Report-Only policy ko enforce karo (`frame-ancestors` saath rakho).
 
 ## Agla step
 
-7.3c: S9 (Content-Security-Policy). Phir S6 (ADMIN/REVIEWER MFA) alag step, aur 7.4 backup/restore/monitoring runbook (S7 ke saath). Phase 5 client confirmation ke baad. Hosting provider user ne abhi nahi bataya; tay hone par Better Auth `ipAddressHeaders` / `trustedProxies` aur lead form ka `getIp` set karna hai.
+7.4: backup/restore/monitoring runbook `docs/` mein, S7 (anonymise/retention) ke saath. Uske baad S6 (ADMIN/REVIEWER MFA) alag step. CSP enforce karna browser test ke baad. Phase 5 client confirmation ke baad. Hosting provider user ne abhi nahi bataya; tay hone par Better Auth `ipAddressHeaders` / `trustedProxies` aur lead form ka `getIp` set karna hai.
 
 Note: platform ADMIN member nahi hota, isliye `createOrganizationInvitation` ka admin wala raasta (`auth.api.createInvitation`) shayad fail ho; abhi koi screen ise use nahi karti. Confirm nahi.

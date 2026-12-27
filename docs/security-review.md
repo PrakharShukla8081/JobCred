@@ -1,6 +1,6 @@
 # Security review (7.3), 27 December 2026
 
-Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3, S8. **Fixed in 7.3b (run karke verify nahi hua):** S4 (IP header hosting tay hone tak pending), S5 (upload limit aur DOCX size; malware scan, job queue baaki), S10, S11, S13, S14. Baaki khule hain. Neeche ka text fix se pehle ki halat batata hai.
+Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3, S8. **Fixed in 7.3b (run karke verify nahi hua):** S4 (IP header hosting tay hone tak pending), S5 (upload limit aur DOCX size; malware scan, job queue baaki), S10, S11, S13, S14. **7.3c:** S9 aadha: 4 directives enforced, poori CSP Report-Only hai; browser check ke baad enforce karni hai. Baaki khule hain. Neeche ka text fix se pehle ki halat batata hai.
 
 **Tareeka:** code padhkar review. App chalayi nahi gayi, `pnpm audit` nahi chala (network band). Better Auth ka source available nahi tha; library behaviour wale points uske docs ya AI ki jaankari par hain, fix se pehle installed version par confirm karo. Website ke UI components poore nahi padhe.
 
