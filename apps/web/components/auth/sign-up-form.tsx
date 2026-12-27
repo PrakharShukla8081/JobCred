@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { PROCESSING_NOTICE_VERSION } from '@jobcred/shared'
 import { authClient } from '@/lib/auth-client'
 
 const schema = z.object({
@@ -12,6 +13,7 @@ const schema = z.object({
   email: z.string().trim().email('Enter a valid email address.').max(254, 'Email must be 254 characters or fewer.'),
   password: z.string().min(12, 'Password must be at least 12 characters.').max(128, 'Password must be 128 characters or fewer.'),
   role: z.enum(['CANDIDATE', 'EMPLOYER']),
+  consent: z.boolean().refine(Boolean, 'Please accept the notice to continue.'),
 })
 
 type Values = z.infer<typeof schema>
@@ -21,7 +23,7 @@ export function SignUpForm() {
   const [message, setMessage] = useState('')
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', password: '', role: 'CANDIDATE' },
+    defaultValues: { name: '', email: '', password: '', role: 'CANDIDATE', consent: false },
   })
 
   const onSubmit = async (values: Values) => {
@@ -33,6 +35,7 @@ export function SignUpForm() {
       password: values.password,
       callbackURL: '/verify-email?verified=1',
       role: values.role,
+      noticeVersion: PROCESSING_NOTICE_VERSION,
     } as never)
 
     if (result.error) {
@@ -76,6 +79,10 @@ export function SignUpForm() {
             <label><input type="radio" value="CANDIDATE" {...register('role')} /> Candidate</label>
             <label><input type="radio" value="EMPLOYER" {...register('role')} /> Employer</label>
           </fieldset>
+          <div className="pilot-field">
+            <label><input type="checkbox" {...register('consent')} aria-invalid={Boolean(errors.consent)} /> I agree that JobCred may process my name, email and the profile details I add, to run my account. It is not shared with an employer without my separate permission. <Link className="text-link" href="/privacy-policy">Privacy policy (draft)</Link></label>
+            {errors.consent && <span className="pilot-field-error" role="alert">{errors.consent.message}</span>}
+          </div>
           <button className="button button-primary pilot-submit" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Creating account…' : 'Create account'}</button>
         </form>
       )}

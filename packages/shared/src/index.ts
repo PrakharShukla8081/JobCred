@@ -101,3 +101,6 @@ export const RoleRubricSkillSchema = z.object({
 })
 export type RoleRubricSkill = z.infer<typeof RoleRubricSkillSchema>
 export const RoleRubricSkillsSchema = z.array(RoleRubricSkillSchema)
+
+// Draft wording: needs legal review before production.
+export const PROCESSING_NOTICE_VERSION = 'draft-2026-12'

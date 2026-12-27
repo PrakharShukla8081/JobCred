@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { PROCESSING_NOTICE_VERSION } from '@jobcred/shared'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { organization } from 'better-auth/plugins'
@@ -5,7 +7,7 @@ import { organization } from 'better-auth/plugins'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { authEmailSender } from './email'
-import { canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
+import { assertProcessingConsent, canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
 import { writeAuditEvent } from './audit'
 
 const ciBuildSecret = 'ci-build-only-secret-not-for-runtime'
@@ -56,7 +58,8 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user, context) => {
-          const requestBody = context?.body as { role?: unknown } | undefined
+          const requestBody = context?.body as { role?: unknown; noticeVersion?: unknown } | undefined
+          assertProcessingConsent(requestBody?.noticeVersion)
           const role = resolvePublicSignupRole(requestBody?.role)
 
           return {
@@ -79,6 +82,27 @@ export const auth = betterAuth({
             subjectUserId: user.id,
             result: 'SUCCESS',
             metadata: {},
+          })
+          await db.transaction(async (tx) => {
+            const consentId = randomUUID()
+            await tx.insert(schema.consentRecord).values({
+              id: consentId,
+              userId: user.id,
+              stage: 'PROCESSING',
+              purpose: 'ACCOUNT_AND_PROFILE',
+              noticeVersion: PROCESSING_NOTICE_VERSION,
+              channel: 'WEB_SIGNUP',
+            })
+            await writeAuditEvent({
+              actorUserId: user.id,
+              actorRole,
+              action: 'CONSENT_PROCESSING_GRANTED',
+              entityType: 'consent_record',
+              entityId: consentId,
+              subjectUserId: user.id,
+              result: 'SUCCESS',
+              metadata: { noticeVersion: PROCESSING_NOTICE_VERSION },
+            }, tx as never)
           })
         },
       },
