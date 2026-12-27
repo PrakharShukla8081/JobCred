@@ -1,5 +1,6 @@
 export * from './auth-schema'
 import { organization, user } from './auth-schema'
+import { sql } from 'drizzle-orm'
 
 import { boolean, jsonb, pgEnum, pgTable, text, timestamp, uuid, varchar, index, integer, uniqueIndex } from 'drizzle-orm/pg-core'
 
@@ -160,3 +161,20 @@ export const candidateDocument = pgTable('candidate_document', {
   sizeBytes: integer('size_bytes').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [index('candidate_document_candidate_idx').on(table.candidateId, table.createdAt)])
+
+export const dataRequestStatus = pgEnum('data_request_status', ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'REJECTED'])
+
+export const dataRequest = pgTable('data_request', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
+  type: text('type').notNull(),
+  details: varchar('details', { length: 2000 }).notNull(),
+  status: dataRequestStatus('status').notNull().default('OPEN'),
+  resolutionNote: varchar('resolution_note', { length: 1000 }).notNull().default(''),
+  handledByUserId: text('handled_by_user_id').references(() => user.id, { onDelete: 'restrict' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [
+  uniqueIndex('data_request_unfinished_uidx').on(table.userId, table.type).where(sql`${table.status} in ('OPEN', 'IN_PROGRESS')`),
+  index('data_request_status_created_idx').on(table.status, table.createdAt),
+])

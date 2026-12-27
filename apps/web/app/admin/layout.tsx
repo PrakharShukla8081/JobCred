@@ -55,6 +55,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <nav className="admin-nav" aria-label="Admin navigation">
           <Link href="/admin">Overview</Link>
           <Link href="/admin/organizations">Organizations</Link>
+          <Link href="/admin/requests">Data requests</Link>
           <Link href="/account">Account</Link>
           <div className="admin-placeholders" aria-label="Admin sections">
             {placeholders.map((label) => (
@@ -85,6 +86,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <nav aria-label="Mobile admin navigation">
           <Link href="/admin">Overview</Link>
           <Link href="/admin/organizations">Organizations</Link>
+          <Link href="/admin/requests">Data requests</Link>
           <Link href="/account">Account</Link>
           {placeholders.map((label) => label === 'Role Queue' ? <Link className="admin-placeholder-mobile" href="/ops/roles" key={label}>{label}</Link> : <span className="admin-placeholder-mobile" key={label}>{label} · Coming soon</span>)}
           <SignOutButton />
