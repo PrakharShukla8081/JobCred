@@ -140,11 +140,15 @@ export const auth = betterAuth({
       '/two-factor/enable': { window: 60 * 15, max: 5 },
       '/two-factor/verify-totp': { window: 60 * 15, max: 10 },
       '/two-factor/verify-backup-code': { window: 60 * 15, max: 10 },
+      // These also check the password, so limit guessing from a signed-in session.
+      '/two-factor/disable': { window: 60 * 15, max: 5 },
+      '/two-factor/get-totp-uri': { window: 60 * 15, max: 5 },
+      '/two-factor/generate-backup-codes': { window: 60 * 15, max: 5 },
     },
   },
   plugins: [
     // Required for ADMIN and REVIEWER when REQUIRE_STAFF_MFA=true (server/auth-guard.ts).
-    twoFactor({ issuer: 'JobCred' }),
+    twoFactor({ issuer: 'JobCred', backupCodeOptions: { storeBackupCodes: 'encrypted' } }),
     organization({
       allowUserToCreateOrganization: async (user) => canCreateOrganization(user.role),
       disableOrganizationDeletion: true,

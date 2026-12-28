@@ -167,6 +167,12 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - 7.5 commands: `db:generate` (two_factor table aur user column; pichli migrations na bani hon to sab ek file mein aayengi), `db:migrate` (test database), phir lint, typecheck, test, build.
 - 7.5 browser: (1) flag off: ADMIN `/account/security` par setup kare, 10 backup codes dikhein, code se on ho. (2) Sign out, sign in: `/two-factor` aaye; galat code fail, sahi code se andar. (3) Ek backup code ek hi baar chale. (4) `REQUIRE_STAFF_MFA=true`: bina MFA wala ADMIN `/admin` kholne par `/account/security` par jaye; CANDIDATE aur EMPLOYER par koi asar nahi. (5) Audit mein `MFA_ENABLED` ho. (6) Dusre browser ka purana session setup ke baad logged out ho.
 
+## CI se check (bina local setup ke)
+
+`.github/workflows/ci.yml` pull request aur `main` par push hone pe lint, typecheck, test aur build chalata hai. Naya kaam pehle alag branch par push karke PR banao; CI green ho tab merge. CI database migration aur browser test nahi karta.
+
+28 December: 7.5 mein backup codes `encrypted` explicitly set kiye aur password check karne wale baaki two-factor endpoints par rate limit lagaya. Bina packages ke TypeScript check (purane code se compare) mein naye errors sirf missing libraries wale dikhe; ye asli typecheck nahi hai.
+
 ## Agla step
 
 User ka end-to-end testing (Pending testing list). CSP enforce browser test ke baad. Phase 5 aur retention periods client confirmation ke baad. Hosting provider abhi nahi bataya; tay hone par client IP headers, uptime check, alerts aur CV ke liye private storage.
