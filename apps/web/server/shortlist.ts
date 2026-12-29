@@ -74,6 +74,8 @@ export async function getShortlist(roleId: string) {
   return {
     feedback: feedback.filter((entry) => active.has(entry.candidateId)),
     title: role.title,
+    roleStatus: role.status,
+    organization: (await db.query.organization.findFirst({ where: eq(schema.organization.id, role.organizationId) }))?.name ?? '',
     status: list?.status ?? 'DRAFT',
     items,
     removable: open,

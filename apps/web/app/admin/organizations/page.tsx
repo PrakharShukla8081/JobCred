@@ -37,7 +37,7 @@ export default async function AdminOrganizationsPage() {
       {organizations.length === 0 ? <p>No organizations yet.</p> : (
         <ul>{organizations.map((item) => (
           <li key={item.id}>
-            <strong>{item.name}</strong> <span className="role-status-badge">{statusLabel(item.status)}</span><p>{item.slug}. {hasOwner.has(item.id) ? 'Owner joined' : 'Owner has not joined'}</p>
+            <strong>{item.name}</strong> <span className="role-status-badge">{statusLabel(item.status)}</span><p>{hasOwner.has(item.id) ? 'Owner joined' : 'Owner has not joined'}</p>
             {!hasOwner.has(item.id) && item.status !== 'SUSPENDED' && <ResendInviteForm organizationId={item.id} email={invitations.find((invitation) => invitation.organizationId === item.id)?.email ?? ''} />}
             <div className="row-actions">
               {item.status !== 'ACTIVE' && <ConfirmAction action={{ kind: 'organization', organizationId: item.id, status: 'ACTIVE' }} label="Mark active" />}

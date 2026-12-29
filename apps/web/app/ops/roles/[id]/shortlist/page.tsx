@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 import { ShortlistButton } from '@/components/shortlist/shortlist-button'
+import { RoleHeader } from '@/components/ops/role-header'
 import { statusLabel } from '@/lib/status'
 import { stageLabel } from '@/server/feedback-policy'
 import { candidateCode } from '@/server/pipeline-policy'
@@ -16,9 +16,9 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
 
   return (
     <section className="ops-content" aria-labelledby="shortlist-heading">
-      <p><Link className="text-link" href={`/ops/roles/${id}/workspace`}>Back to workspace</Link></p>
+      <RoleHeader roleId={id} title={data.title} organization={data.organization} status={data.roleStatus} current="shortlist" titleId="shortlist-heading" />
       <article className="admin-empty-card">
-        <h1 id="shortlist-heading">Shortlist: {data.title}</h1>
+        <h2>Shortlist</h2>
         <p>Status: {statusLabel(data.status)}. Approval needs sharing consent from every candidate listed.</p>
         <ul>
           {data.items.map((item) => (

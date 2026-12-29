@@ -27,8 +27,10 @@ export async function getRoleWorkspace(roleId: string, searchInput: unknown = {}
   const role = await db.query.jobRequirement.findFirst({ where: eq(schema.jobRequirement.id, roleId) })
   if (!role || role.status === 'DRAFT') return null
 
-  const rows = await db.select({ candidateId: schema.roleCandidate.candidateId, stage: schema.roleCandidate.stage })
+  const organization = await db.query.organization.findFirst({ where: eq(schema.organization.id, role.organizationId) })
+  const rows = await db.select({ candidateId: schema.roleCandidate.candidateId, stage: schema.roleCandidate.stage, reviewer: schema.user.name })
     .from(schema.roleCandidate)
+    .leftJoin(schema.user, eq(schema.roleCandidate.assignedReviewerUserId, schema.user.id))
     .innerJoin(schema.candidate, eq(schema.roleCandidate.candidateId, schema.candidate.id))
     .where(and(eq(schema.roleCandidate.jobRequirementId, roleId), consented()))
     .orderBy(desc(schema.roleCandidate.createdAt))
@@ -60,16 +62,23 @@ export async function getRoleWorkspace(roleId: string, searchInput: unknown = {}
 
   return {
     title: role.title,
+    organization: organization?.name ?? '',
+    status: role.status,
     rubricVersion: rubric?.version ?? null,
     workable: isWorkableRole(role.status),
     search,
     candidates: rows
-      .map((row) => ({
-        ...row,
-        headline: headlines.get(row.candidateId) ?? '',
-        skills: skillsOf(row.candidateId),
-        band: rubric ? matchCandidate(rubric.skills, skills.filter((skill) => skill.candidateId === row.candidateId)).band : null,
-      }))
+      .map((row) => {
+        const match = rubric ? matchCandidate(rubric.skills, skills.filter((skill) => skill.candidateId === row.candidateId)) : null
+        return {
+          ...row,
+          headline: headlines.get(row.candidateId) ?? '',
+          skills: skillsOf(row.candidateId),
+          band: match?.band ?? null,
+          supported: match?.rows.filter((item) => item.result === 'SUPPORTED').length ?? 0,
+          total: match?.rows.length ?? 0,
+        }
+      })
       .filter((item) => matchesSearch(item, search)),
     available: available
       .map((item) => ({ ...item, headline: headlines.get(item.candidateId) ?? '', skills: skillsOf(item.candidateId) }))

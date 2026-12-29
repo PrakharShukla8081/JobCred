@@ -53,6 +53,8 @@
   --text-soft: #4a5a73;
   --line: #d8e0ea;
   --field: #6b7a90;
+  --good: #08766e;
+  --mark: #08766e;
   --amber: #8a5200;
   --amber-tint: #fdf1de;
   --font-heading: var(--font-manrope);
@@ -94,6 +96,8 @@
   --ink-raised: #213257;
   --ink-line: #3a4c74;
   --accent: #b5391c;
+  --good: #1f6b4a;
+  --mark: #29477e;
   --accent-deep: #8f2a12;
   --bright: #ff8e70;
   --tint: #fbeae5;
@@ -105,6 +109,8 @@
   --ink-raised: #185048;
   --ink-line: #2f6b61;
   --accent: #1f6b4a;
+  --good: #1f6b4a;
+  --mark: #1f6b4a;
   --accent-deep: #165237;
   --bright: #c6f24e;
   --tint: #e8f3e3;

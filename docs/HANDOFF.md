@@ -274,6 +274,26 @@ Check hua: lint, typecheck, 120 tests, production build; poora flow 118 checks; 
 
 Client se confirm karo: final theme (uske baad picker hata sakte hain), logo mark.
 
+## 7.10 Compact workspace (29 December)
+
+Client ne ek recruiting dashboard ka screenshot sample mein bheja. Uska layout idea liya, hubahu copy nahi.
+
+| Kya | Kahan |
+| --- | --- |
+| Ek candidate ek screen par: candidate card, scorecard, next actions, role ke baaki candidates | `app/ops/roles/[id]/workspace/[candidateId]/page.tsx` |
+| Role ka header, tabs aur stage bar | `components/ops/role-header.tsx` |
+| Compact table, "Next step" ke saath | `components/ops/candidate-table.tsx`, `nextStep` in `server/pipeline-policy.ts` |
+| Rating 1-5 buttons aur dots (sirf internal) | `components/ops/review-panel.tsx`, `rating-dots.tsx` |
+| Menu mein waiting ki ginti | `server/waiting.ts` |
+| Admin overview: waiting roles aur follow up list | `app/admin/page.tsx` |
+| Queue mein organization ka naam se filter; organization ka short name khud banta hai | `app/ops/roles/page.tsx`, `components/admin/create-organization-form.tsx` |
+| Mobile par tables cards ban jati hain | `app/styles/workspace.css` |
+| Coral theme mein "Done" aur evidence marks laal nahi | `--good`, `--mark` tokens |
+
+Sample ki ye cheezein jaan-boojh kar nahi li: candidate ki photo aur naam (reviewer ko sirf code), average score se ranking, ek candidate ke kai reviewers, AI summary aur email draft. Inke liye client ka faisla aur AI provider chahiye. Koi migration nahi.
+
+Launch se pehle: final colour chunne ke baad footer ka `ThemePicker` hatao.
+
 ## Agla step
 
 1. User ka testing guide ke hisaab se testing.

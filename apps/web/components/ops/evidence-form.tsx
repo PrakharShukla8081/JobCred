@@ -29,8 +29,6 @@ export function EvidenceForm({ roleId, candidateId, skills }: { roleId: string; 
       }
       setBusy(false)
     }}>
-      <h3>Evidence check</h3>
-      <p><a className="text-link" href={`/api/ops/cv?roleId=${encodeURIComponent(roleId)}&candidateId=${encodeURIComponent(candidateId)}`}>Download CV (logged; may show personal details)</a></p>
       <div className="pilot-field"><label htmlFor="skillId">Skill</label><select id="skillId" name="skillId">{skills.map((skill) => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</select></div>
       <div className="pilot-field">
         <label htmlFor="status">New status</label>

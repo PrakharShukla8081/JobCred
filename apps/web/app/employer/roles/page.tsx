@@ -25,13 +25,18 @@ export default async function EmployerRolesPage() {
         {result.value.length === 0 ? (
           <div className="admin-empty-card"><h2>No roles yet</h2><p>Create your first role draft to begin.</p></div>
         ) : (
-          <div className="employer-role-list">
-            {result.value.map((role) => (
-              <Link className="employer-role-row" href={`/employer/roles/${role.id}`} key={role.id}>
-                <div><strong>{role.title}</strong><span>{role.roleFamily}</span></div>
-                <span className="role-status-badge">{statusLabel(role.status)}</span>
-              </Link>
-            ))}
+          <div className="ops-table-wrap">
+            <table className="ops-table">
+              <thead><tr><th scope="col">Role</th><th scope="col">Role family</th><th scope="col">Status</th><th scope="col">Submitted</th></tr></thead>
+              <tbody>{result.value.map((role) => (
+                <tr key={role.id}>
+                  <td data-label="Role"><Link className="text-link" href={`/employer/roles/${role.id}`}>{role.title}</Link></td>
+                  <td data-label="Role family">{role.roleFamily}</td>
+                  <td data-label="Status"><span className="role-status-badge">{statusLabel(role.status)}</span></td>
+                  <td data-label="Submitted">{role.submittedAt ? role.submittedAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Not yet'}</td>
+                </tr>
+              ))}</tbody>
+            </table>
           </div>
         )}
       </section>

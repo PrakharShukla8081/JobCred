@@ -48,7 +48,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <div className="admin-report-table" tabIndex={0} role="region" aria-label="Role report table">
           <table>
             <thead><tr>{REPORT_COLUMNS.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
-            <tbody>{report.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{typeof value === 'string' && REPORT_COLUMNS[column] === 'Status' ? statusLabel(value) : value}</td>)}</tr>)}</tbody>
+            <tbody>{report.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column} data-label={REPORT_COLUMNS[column]}>{typeof value === 'string' && /status/i.test(REPORT_COLUMNS[column]) ? statusLabel(value) : value}</td>)}</tr>)}</tbody>
           </table>
         </div>
       )}

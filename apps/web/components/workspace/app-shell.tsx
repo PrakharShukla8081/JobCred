@@ -4,6 +4,7 @@ import { SignOutButton } from '@/components/auth/sign-out-button'
 import { LogoMark, Wordmark } from '@/components/site-header'
 import { NavLinks, type NavItem } from '@/components/workspace/nav-links'
 import { getSession } from '@/server/session'
+import { getMenuCounts } from '@/server/waiting'
 
 const ACCOUNT: NavItem = { label: 'Account', href: '/account', icon: 'account' }
 const CANDIDATE: NavItem[] = [
@@ -36,13 +37,15 @@ const NAVIGATION: Record<string, NavItem[]> = { CANDIDATE, EMPLOYER, REVIEWER, A
 export async function AppShell({ children }: { children: ReactNode }) {
   const session = await getSession()
   if (!session) return children
-  const items = NAVIGATION[String(session.user.role)] ?? [ACCOUNT]
+  const role = String(session.user.role)
+  const items = NAVIGATION[role] ?? [ACCOUNT]
+  const counts = await getMenuCounts(role)
 
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Wordmark />
-        <nav className="admin-nav" aria-label="Workspace navigation"><NavLinks items={items} /></nav>
+        <nav className="admin-nav" aria-label="Workspace navigation"><NavLinks items={items} counts={counts} /></nav>
         <div className="admin-user">
           <strong>{session.user.name}</strong>
           <span>{session.user.email}</span>
@@ -52,7 +55,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
       <details className="admin-mobile-menu">
         <summary><span className="wordmark"><LogoMark /><span>jobcred</span></span><span>Menu</span></summary>
         <nav className="admin-nav" aria-label="Mobile workspace navigation">
-          <NavLinks items={items} />
+          <NavLinks items={items} counts={counts} />
           <SignOutButton />
         </nav>
       </details>

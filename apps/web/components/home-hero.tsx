@@ -33,6 +33,7 @@ export function HomeHero() {
   }, [playing, step])
 
   const shared = step === 3
+  const supported = SKILLS.filter((skill) => skill.at(step) !== 'self').length
 
   return (
     <section className="hero" aria-labelledby="hero-heading">
@@ -65,6 +66,10 @@ export function HomeHero() {
             <div className="record-match">
               <span>Backend engineer</span>
               <strong>{step >= 2 ? 'Partial match' : 'Not reviewed yet'}</strong>
+            </div>
+            <div className="record-count">
+              <span aria-hidden="true">{SKILLS.map((skill) => <i key={skill.name} className={skill.at(step) !== 'self' ? 'is-on' : undefined} />)}</span>
+              {supported} of {SKILLS.length} skills supported
             </div>
           </div>
           <blockquote className="record-note">

@@ -62,6 +62,17 @@ export async function listOpsRoleQueue(filtersInput: unknown = {}): Promise<OpsR
   return { ok: true, value: items }
 }
 
+// Only organizations that have sent a role, for the queue filter.
+export async function listQueueOrganizations() {
+  const guard = await requireRole(OPS_ROLES)
+  if (!guard.ok) return []
+  return db.selectDistinct({ id: schema.organization.id, name: schema.organization.name })
+    .from(schema.organization)
+    .innerJoin(schema.jobRequirement, eq(schema.jobRequirement.organizationId, schema.organization.id))
+    .where(ne(schema.jobRequirement.status, 'DRAFT'))
+    .orderBy(schema.organization.name)
+}
+
 export async function getOpsRoleDetail(roleIdInput: unknown): Promise<OpsRoleOperationResult<OpsRoleDetail>> {
   const parsed = z.object({ roleId: z.string().trim().min(1).max(128) }).safeParse(roleIdInput)
   if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }

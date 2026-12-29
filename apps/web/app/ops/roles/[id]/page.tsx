@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-import { statusLabel } from '@/lib/status'
 import { getOpsRoleDetail } from '@/server/roles/ops'
 import { getRoleRubrics } from '@/server/roles/rubric'
 import { RubricEditor } from '@/components/ops/rubric-editor'
 import { getValidNextRoleStatuses } from '@/server/roles/policy'
+import { RoleHeader } from '@/components/ops/role-header'
 import { RoleStatusForm } from '@/components/ops/role-status-form'
 
 export const metadata: Metadata = { title: 'Role detail | JobCred', robots: { index: false, follow: false } }
@@ -31,8 +30,7 @@ export default async function OpsRoleDetailPage({ params }: { params: Promise<{ 
 
   return (
     <section className="ops-content" aria-labelledby="ops-role-detail-heading">
-      <div className="ops-heading"><div><h1 id="ops-role-detail-heading">{role.title}</h1></div><span className="role-status-badge">{statusLabel(role.status)}</span></div>
-      <p><Link className="button button-primary" href={`/ops/roles/${role.id}/workspace`}>Open candidate workspace</Link></p>
+      <RoleHeader roleId={role.id} title={role.title} organization={role.organizationName} status={role.status} current="brief" titleId="ops-role-detail-heading" />
       <div className="ops-detail-grid">
         <article className="admin-empty-card"><h2>Role brief</h2><dl className="ops-role-meta"><div><dt>Organization</dt><dd>{role.organizationName}</dd></div><div><dt>Role family</dt><dd>{role.roleFamily}</dd></div><div><dt>Location</dt><dd>{[role.locationMode && `${role.locationMode[0]}${role.locationMode.slice(1).toLowerCase()}`, role.location].filter(Boolean).join(', ') || 'Not specified'}</dd></div><div><dt>Employment</dt><dd>{role.employmentType ? role.employmentType.toLowerCase().replace('_', ' ') : 'Not specified'}</dd></div><div><dt>Experience</dt><dd>{role.experienceMin == null && role.experienceMax == null ? 'Not specified' : `${role.experienceMin ?? '0'}–${role.experienceMax ?? 'No maximum'} years`}</dd></div></dl><h3>Description</h3><p>{role.description || 'No description provided.'}</p><h3>Role brief</h3><p>{role.roleBrief || 'No role brief provided.'}</p><h3>Mandatory requirements</h3>{Array.isArray(role.mandatoryRequirements) ? <ul>{role.mandatoryRequirements.filter((item): item is string => typeof item === 'string').map((item) => <li key={item}>{item}</li>)}</ul> : <p>None provided.</p>}</article>
         <aside className="pilot-form-card"><h2>Status</h2><RoleStatusForm roleId={role.id} nextStatuses={nextStatuses} /></aside>

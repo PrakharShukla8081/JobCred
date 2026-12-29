@@ -56,9 +56,9 @@ export default async function CandidatePage() {
       </section>
 
       <ul className="task-list" aria-label="Your next steps">
-        <li><a href="#your-cv"><span><strong>CV</strong><span>Upload it and let us fill in the sections</span></span><em className={cvStatus === 'Done' ? undefined : 'is-waiting'}>{cvStatus}</em></a></li>
+        <li><a href="#your-cv"><span><strong>CV</strong><span>Upload it and let us fill in the sections</span></span><em className={cvStatus === 'Done' ? 'is-done' : 'is-waiting'}>{cvStatus}</em></a></li>
         <li><a href="#skills"><span><strong>Skills</strong><span>{result.skills.length === 0 ? 'List what you can do' : `${supported} of ${result.skills.length} supported by evidence`}</span></span><em>{result.skills.length === 0 ? 'Add skills' : `${result.skills.length} listed`}</em></a></li>
-        <li><Link href="/candidate/privacy"><span><strong>Sharing</strong><span>{sharing.length === 0 ? 'No employer has asked to see you yet' : `${allowed} allowed`}</span></span><em className={waiting > 0 ? 'is-waiting' : undefined}>{waiting > 0 ? `${waiting} waiting for your answer` : 'Up to date'}</em></Link></li>
+        <li><Link href="/candidate/privacy"><span><strong>Sharing</strong><span>{sharing.length === 0 ? 'No employer has asked to see you yet' : `${allowed} allowed`}</span></span><em className={waiting > 0 ? 'is-waiting' : 'is-done'}>{waiting > 0 ? `${waiting} waiting for your answer` : 'Up to date'}</em></Link></li>
       </ul>
 
       <div className="panel-grid">
