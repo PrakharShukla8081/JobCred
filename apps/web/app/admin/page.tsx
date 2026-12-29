@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { count, gt, inArray, ne } from 'drizzle-orm'
 
+import { db } from '@/lib/db'
+import * as schema from '@/lib/db/schema'
 import { ADMIN_ONLY, requireRole } from '@/server/auth-guard'
 
 export const metadata: Metadata = {
@@ -22,13 +26,26 @@ export default async function AdminPage() {
     )
   }
 
+  const weekAgo = new Date(new Date().getTime() - 7 * 24 * 60 * 60 * 1000)
+  const [[roles], [requests], [emails], [leads]] = await Promise.all([
+    db.select({ total: count() }).from(schema.jobRequirement).where(inArray(schema.jobRequirement.status, ['SUBMITTED', 'IN_REVIEW'])),
+    db.select({ total: count() }).from(schema.dataRequest).where(inArray(schema.dataRequest.status, ['OPEN', 'IN_PROGRESS'])),
+    db.select({ total: count() }).from(schema.notification).where(ne(schema.notification.status, 'SENT')),
+    db.select({ total: count() }).from(schema.leads).where(gt(schema.leads.createdAt, weekAgo)),
+  ])
+  const stats = [
+    ['Roles waiting for review', roles.total, '/ops/roles'],
+    ['Open data requests', requests.total, '/admin/requests'],
+    ['Emails failed or waiting', emails.total, '/admin/notifications'],
+    ['Leads in the last 7 days', leads.total, '/admin/leads'],
+  ] as const
+
   return (
     <section className="admin-content" aria-labelledby="admin-overview-heading">
       <span className="eyebrow"><span className="eyebrow-dot" />JobCred administration</span>
-      <h1 id="admin-overview-heading">Admin shell.</h1>
-      <div className="admin-empty-card">
-        <h2>Overview</h2>
-        <p>This is the JobCred Admin shell. Administration features will be added here.</p>
+      <h1 id="admin-overview-heading">Overview.</h1>
+      <div className="admin-stats">
+        {stats.map(([label, total, href]) => <Link className="admin-stat" href={href} key={href}><strong>{total}</strong>{label}</Link>)}
       </div>
     </section>
   )

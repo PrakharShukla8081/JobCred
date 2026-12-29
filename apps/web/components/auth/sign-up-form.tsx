@@ -80,7 +80,7 @@ export function SignUpForm() {
             <label><input type="radio" value="EMPLOYER" {...register('role')} /> Employer</label>
           </fieldset>
           <div className="pilot-field">
-            <label><input type="checkbox" {...register('consent')} aria-invalid={Boolean(errors.consent)} /> I agree that JobCred may process my name, email and the profile details I add, to run my account. It is not shared with an employer without my separate permission. <Link className="text-link" href="/privacy-policy">Privacy policy (draft)</Link></label>
+            <label className="contact-consent"><input type="checkbox" {...register('consent')} aria-invalid={Boolean(errors.consent)} /> <span>I agree that JobCred may process my name, email and the profile details I add, to run my account. It is not shared with an employer without my separate permission. <Link className="text-link" href="/privacy-policy">Privacy policy (draft)</Link></span></label>
             {errors.consent && <span className="pilot-field-error" role="alert">{errors.consent.message}</span>}
           </div>
           <button className="button button-primary pilot-submit" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Creating account…' : 'Create account'}</button>

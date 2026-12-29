@@ -9,8 +9,8 @@ NOT a job portal, NOT a staffing agency, NOT a background-verification company.
 Flow: Employer submits a role brief -> JobCred + employer agree criteria -> discovery among CONSENTED candidates -> AI-assisted evidence review -> human reviewer approves -> employer gets a reviewed shortlist report -> employer feedback.
 
 ## Repository layout and database boundary
-- This repository is a pnpm workspace. The Next.js website lives in `apps/web`; shared packages belong in `packages/*`; the future API app belongs in `apps/api`.
-- The database is intended to be accessed only by `apps/api`. Temporarily, the website lead form writes directly to the database; treat that as an exception, not a pattern for new features.
+- This repository is a pnpm workspace. The Next.js website lives in `apps/web`; shared packages belong in `packages/*`; there is no separate API app.
+- JobCred stays a modular monolith (user decision, 29 December 2026). Only server code in `apps/web/server` and server-rendered pages may access the database, always behind the central role guard.
 - Run workspace commands from the repository root. Web app configuration, routes, and source files are owned by `apps/web`.
 
 ## Scope: PHASE 1 ONLY

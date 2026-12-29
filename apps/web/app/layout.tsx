@@ -1,13 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
-import { Inter, Geist_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import type { Metadata, Viewport } from 'next'
 import { MotionEffects } from '@/components/motion-effects'
 import { SiteFooter } from '@/components/site-footer'
 import { allowIndexing, siteOrigin } from '@/lib/seo'
 import './globals.css'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+// Kept in the repo so that a build never depends on reaching Google Fonts.
+const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '100 900', variable: '--font-inter' })
+const geistMono = localFont({ src: './fonts/geist-mono-latin.woff2', weight: '100 900', variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
   title: 'JobCred — Hire better. Become better.',
@@ -52,9 +53,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // The font variables must be on <html>, because :root in globals.css refers to them.
   return (
-    <html lang="en" className="bg-background">
-      <body className={`${inter.variable} ${geistMono.variable} font-sans antialiased`}>
+    <html lang="en" className={`${inter.variable} ${geistMono.variable} bg-background`}>
+      <body className="font-sans antialiased">
         <MotionEffects />
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}

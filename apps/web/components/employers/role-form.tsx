@@ -107,7 +107,9 @@ export function EmployerRoleForm({ roleId, initial, readOnly = false }: { roleId
       return
     }
 
-    const result = await submitRole({ roleId })
+    // The server submits what is stored, so store the values on screen first.
+    const saved = await updateDraftRole({ roleId }, parsed.data)
+    const result = saved.ok ? await submitRole({ roleId }) : saved
     if (!result.ok) {
       setMessage({ type: 'error', text: result.error === 'NOT_DRAFT' ? 'This role is no longer editable.' : 'We could not submit this role.' })
       setLoading(null)

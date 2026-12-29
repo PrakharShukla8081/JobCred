@@ -16,6 +16,7 @@ export function CvUpload() {
       if (response.ok) router.refresh()
       setMessage(response.ok ? 'CV uploaded.'
         : response.status === 429 ? 'Upload limit reached. Try again tomorrow.'
+        : response.status === 503 ? 'CV upload is not available right now. Please try again later.'
         : 'Upload failed. Use a PDF or DOCX up to 5 MB.')
     } catch {
       setMessage('Upload failed. Please try again.')

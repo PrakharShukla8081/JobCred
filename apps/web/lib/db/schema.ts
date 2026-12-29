@@ -14,6 +14,8 @@ export const leads = pgTable('leads', {
   company: varchar('company', { length: 160 }).notNull(),
   organization: varchar('organization', { length: 160 }).notNull(),
   roleToHire: varchar('role_to_hire', { length: 160 }),
+  roleFamily: varchar('role_family', { length: 80 }),
+  hiringVolume: varchar('hiring_volume', { length: 40 }),
   partnershipType: varchar('partnership_type', { length: 80 }),
   message: text('message').notNull().default(''),
   consentToContact: boolean('consent_to_contact').notNull().default(false),

@@ -40,7 +40,7 @@ export default async function CandidatePrivacyPage() {
               {result.requests.length === 0 ? <p>No requests yet.</p> : (
                 <ul>{result.requests.map((item) => (
                   <li key={item.id}>
-                    {item.type} · {item.status} · {item.createdAt.toLocaleDateString('en-IN')}
+                    {item.type} · {item.status} · {item.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
                     {item.resolutionNote && <p>{item.resolutionNote}</p>}
                   </li>
                 ))}</ul>

@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { headers } from 'next/headers'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, or } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { db } from '@/lib/db'
@@ -32,6 +32,7 @@ export type OperationErrorCode =
   | 'NOT_FOUND'
   | 'INVITATION_NOT_ELIGIBLE'
   | 'SLUG_TAKEN'
+  | 'OWNER_EXISTS'
 
 export type OrganizationOperationResult<T> =
   | { ok: true; value: T }
@@ -85,6 +86,82 @@ export async function createOrganizationWithOwnerInvite(input: unknown): Promise
   }
 
   return { ok: true, value: { organizationId, invitationId, emailSent } }
+}
+
+const ownerInviteSchema = z.object({
+  organizationId: z.string().trim().min(1).max(128),
+  employerEmail: z.string().trim().email().max(254),
+}).strict()
+
+// The first invitation expires after 48 hours, so an admin can replace it until an owner has joined.
+export async function resendOwnerInvite(input: unknown): Promise<OrganizationOperationResult<{ emailSent: boolean }>> {
+  const guard = await requireRole(['ADMIN'])
+  if (!guard.ok) return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
+  const parsed = ownerInviteSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+  const { organizationId } = parsed.data
+  const email = normalizeEmail(parsed.data.employerEmail)
+  const invitationId = randomUUID()
+
+  const error = await db.transaction(async (tx): Promise<OperationErrorCode | null> => {
+    const [organization] = await tx.select().from(schema.organization).where(eq(schema.organization.id, organizationId)).for('update')
+    if (!organization) return 'NOT_FOUND'
+    if (organization.status === 'SUSPENDED') return 'INVITATION_NOT_ELIGIBLE'
+    const [owner] = await tx.select({ id: schema.member.id }).from(schema.member)
+      .where(and(eq(schema.member.organizationId, organizationId), eq(schema.member.role, 'owner')))
+    if (owner) return 'OWNER_EXISTS'
+
+    // Only the newest link works.
+    await tx.update(schema.invitation).set({ status: 'canceled' }).where(and(
+      eq(schema.invitation.organizationId, organizationId),
+      eq(schema.invitation.status, 'pending'),
+      or(eq(schema.invitation.role, 'owner'), eq(schema.invitation.email, email)),
+    ))
+    await tx.insert(schema.invitation).values({
+      id: invitationId, organizationId, email, role: 'owner', status: 'pending',
+      expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000), inviterId: guard.context.user.id,
+    })
+    await writeAuditEvent({
+      organizationId, actorUserId: guard.context.user.id, actorRole: 'ADMIN', action: 'INVITATION_SENT',
+      entityType: 'invitation', entityId: invitationId, result: 'SUCCESS',
+      metadata: { role: 'owner', expiresInHours: 48, replacement: true },
+    }, tx as never)
+    return null
+  })
+  if (error) return { ok: false, error }
+
+  const base = process.env.BETTER_AUTH_URL?.trim() || 'http://localhost:3000'
+  try {
+    await authEmailSender.send({ kind: 'invitation', to: email, url: `${base}/accept-invitation?id=${invitationId}` })
+    return { ok: true, value: { emailSent: true } }
+  } catch {
+    return { ok: true, value: { emailSent: false } }
+  }
+}
+
+const organizationStatusSchema = z.object({
+  organizationId: z.string().trim().min(1).max(128),
+  status: z.enum(['ACTIVE', 'SUSPENDED']),
+}).strict()
+
+// A suspended organization's members lose access to roles and reports until it is active again.
+export async function setOrganizationStatus(input: unknown): Promise<OrganizationOperationResult<null>> {
+  const guard = await requireRole(['ADMIN'])
+  if (!guard.ok) return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
+  const parsed = organizationStatusSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+  const { organizationId, status } = parsed.data
+
+  return db.transaction(async (tx): Promise<OrganizationOperationResult<null>> => {
+    const [organization] = await tx.select().from(schema.organization).where(eq(schema.organization.id, organizationId)).for('update')
+    if (!organization || organization.status === status) return { ok: false, error: 'NOT_FOUND' }
+    await tx.update(schema.organization).set({ status }).where(eq(schema.organization.id, organizationId))
+    await writeAuditEvent({
+      organizationId, actorUserId: guard.context.user.id, actorRole: 'ADMIN', action: 'ORGANIZATION_STATUS_CHANGED',
+      entityType: 'organization', entityId: organizationId, result: 'SUCCESS', metadata: { from: organization.status, to: status },
+    }, tx as never)
+    return { ok: true, value: null }
+  })
 }
 
 export async function createOrganizationInvitation(input: unknown): Promise<OrganizationOperationResult<{ invitationId: string }>> {
@@ -218,6 +295,9 @@ export async function acceptOrganizationInvitation(invitationIdInput: unknown): 
     userEmail: session?.user.email ?? '',
   })
   if (!eligibility.ok) return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
+
+  const organization = await db.query.organization.findFirst({ where: eq(schema.organization.id, invitation.organizationId) })
+  if (!organization || organization.status === 'SUSPENDED') return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
 
   const userId = guard.context.user.id
   const candidateData = await db.query.candidate.findFirst({ where: eq(schema.candidate.userId, userId) })

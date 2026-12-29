@@ -120,6 +120,13 @@
       "when": 1798380849733,
       "tag": "0016_gray_the_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798559255305,
+      "tag": "0017_bright_matthew_murdock",
+      "breakpoints": true
     }
   ]
 }

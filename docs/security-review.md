@@ -71,6 +71,14 @@ Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3,
 - `Origin: null` se CV upload par 500. Code fix, `server/same-origin.ts`.
 - Dependency warnings: khuli hain, `pnpm audit --prod` se dekho.
 
+## 29 December (7.7)
+
+- S12 fixed: `SUSPENDED` organization ke members roles, report aur feedback nahi khol sakte; naya member join nahi kar sakta.
+- Fixed: processing consent wapas lene wala candidate shortlist mein add ho kar email pa sakta tha.
+- S1, S3 (sign-in limit), S5 (private storage code), S6 (MFA) browser mein check hue. Malware scan aur parsing job queue abhi baaki.
+- `pnpm audit --prod`: critical aur high warnings sirf `shadcn` package se the, jo ab dev dependency hai. `semver` ki moderate warnings baaki.
+- CSP Report-Only: browser mein sirf Zod ka `unsafe-eval` check dikha. Zod iske bina bhi chalta hai.
+
 ## Fix ka order
 
 1. 7.3a: S1, S2, S3, S8 (bina migration).

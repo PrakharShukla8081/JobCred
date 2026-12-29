@@ -3,7 +3,7 @@ import { desc, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
-import { getCv } from '@/server/cv-storage'
+import { getCv, storageFailed } from '@/server/cv-storage'
 import { assignedReviewerAccess } from '@/server/evidence-access'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
@@ -20,7 +20,8 @@ export async function GET(request: Request) {
     .orderBy(desc(schema.candidateDocument.createdAt))
     .limit(1)
   if (!document) return fail('NOT_FOUND', 404)
-  const bytes = await getCv(document.storageKey)
+  const bytes = await getCv(document.storageKey).catch(storageFailed)
+  if (!bytes) return fail('STORAGE_UNAVAILABLE', 503)
 
   await writeAuditEvent({
     organizationId: access.organizationId, actorUserId: access.actor.id, actorRole: access.actor.role,

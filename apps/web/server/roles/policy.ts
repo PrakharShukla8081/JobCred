@@ -58,6 +58,28 @@ export function canEmployerEditRole(status: unknown): boolean {
   return status === 'DRAFT'
 }
 
+type StoredRole = Record<'title' | 'roleFamily' | 'description' | 'roleBrief' | 'notes', string>
+  & Record<'locationMode' | 'location' | 'employmentType', string | null>
+  & Record<'experienceMin' | 'experienceMax', number | null>
+  & { mandatoryRequirements: unknown }
+
+// The database stores an empty optional field as null, which the submit rules would reject.
+export function storedRoleToSubmitInput(role: StoredRole) {
+  return {
+    title: role.title,
+    roleFamily: role.roleFamily,
+    locationMode: role.locationMode ?? undefined,
+    location: role.location ?? undefined,
+    experienceMin: role.experienceMin ?? undefined,
+    experienceMax: role.experienceMax ?? undefined,
+    employmentType: role.employmentType ?? undefined,
+    description: role.description,
+    roleBrief: role.roleBrief,
+    mandatoryRequirements: role.mandatoryRequirements,
+    notes: role.notes,
+  }
+}
+
 export function canEmployerSubmitRole(status: unknown, input: unknown): boolean {
   if (status !== 'DRAFT') return false
   return RoleSubmitInputSchema.safeParse(input).success

@@ -8,8 +8,8 @@ Never paste a database URL, key or password into a chat or commit it.
 | Data | Where | Note |
 | --- | --- | --- |
 | Database (includes migration history) | PostgreSQL (Neon) | Contains personal data |
-| CV files | Local `apps/web/.storage` in development only | Production storage does not exist yet. A database backup does not include CVs |
-| Secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `RESEND_API_KEY`) | Hosting settings | Keep a copy in a password manager |
+| CV files | Private S3-compatible bucket (`CV_STORAGE_*`); local `apps/web/.storage` in development | Turn on versioning or a separate backup for the bucket. A database backup does not include CVs |
+| Secrets (`BETTER_AUTH_SECRET`, `DATABASE_URL`, `RESEND_API_KEY`, `CV_STORAGE_SECRET_ACCESS_KEY`) | Hosting settings | Keep a copy in a password manager |
 
 ## 2. Backup
 

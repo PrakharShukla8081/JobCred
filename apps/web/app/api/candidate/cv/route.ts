@@ -6,7 +6,7 @@ import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
 import { ensureCandidate, loadSelf } from '@/server/candidates-self'
 import { CV_TYPES, MAX_CV_BYTES, MAX_CV_UPLOADS_PER_DAY, detectCvType } from '@/server/cv-file'
-import { getCv, putCv } from '@/server/cv-storage'
+import { getCv, putCv, storageFailed } from '@/server/cv-storage'
 import { isSameOrigin } from '@/server/same-origin'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
@@ -38,7 +38,8 @@ export async function POST(request: Request) {
   const id = randomUUID()
   const storageKey = `${id}.${type}`
   const candidateId = self.candidateId ?? await ensureCandidate(self.userId)
-  await putCv(storageKey, bytes)
+  const stored = await putCv(storageKey, bytes).then(() => true, storageFailed)
+  if (!stored) return fail('STORAGE_UNAVAILABLE', 503)
   await db.insert(schema.candidateDocument).values({
     id,
     candidateId,
@@ -73,7 +74,10 @@ export async function GET() {
     .limit(1)
   if (!document) return fail('NOT_FOUND', 404)
 
-  return new Response(new Uint8Array(await getCv(document.storageKey)), {
+  const bytes = await getCv(document.storageKey).catch(storageFailed)
+  if (!bytes) return fail('STORAGE_UNAVAILABLE', 503)
+
+  return new Response(new Uint8Array(bytes), {
     headers: {
       'Content-Type': document.mimeType,
       'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(document.originalName)}`,

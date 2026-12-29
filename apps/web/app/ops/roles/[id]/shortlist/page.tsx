@@ -36,7 +36,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
           <>
             <h2>Employer feedback</h2>
             <ul>{data.feedback.map((entry) => (
-              <li key={entry.id}>{candidateCode(entry.candidateId)} · {stageLabel(entry.stage)} · {entry.createdAt.toLocaleDateString('en-IN')}{entry.comment && <p>{entry.comment}</p>}</li>
+              <li key={entry.id}>{candidateCode(entry.candidateId)} · {stageLabel(entry.stage)} · {entry.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}{entry.comment && <p>{entry.comment}</p>}</li>
             ))}</ul>
           </>
         )}

@@ -10,7 +10,7 @@ import { auth } from '@/server/auth'
 import { requireRole } from '@/server/auth-guard'
 import { evaluateOrganizationScope, isOrganizationRole } from '@/server/organizations/policy'
 import { writeAuditEvent } from '@/server/audit'
-import { canEmployerEditRole, canEmployerSubmitRole, parseRoleDraftInput } from './policy'
+import { canEmployerEditRole, canEmployerSubmitRole, parseRoleDraftInput, storedRoleToSubmitInput } from './policy'
 
 type RoleInsertExecutor = {
   insert: (table: typeof schema.jobRequirement) => { values: (value: unknown) => Promise<unknown> | unknown }
@@ -57,6 +57,9 @@ async function getEmployerContext() {
   }
 
   if (!member) return { ok: false as const, error: 'NO_MEMBERSHIP' as const }
+
+  const organization = await db.query.organization.findFirst({ where: eq(schema.organization.id, member.organizationId) })
+  if (organization?.status === 'SUSPENDED') return { ok: false as const, error: 'FORBIDDEN' as const }
 
   const scope = evaluateOrganizationScope({
     organizationId: member.organizationId,
@@ -161,8 +164,8 @@ export async function updateDraftRole(roleIdInput: unknown, input: unknown): Pro
   if (!role) return { ok: false, error: 'NOT_FOUND' }
   if (!canEmployerEditRole(role.status)) return { ok: false, error: 'NOT_DRAFT' }
 
-  await db.transaction(async (tx) => {
-    await (tx as unknown as RoleUpdateExecutor).update(schema.jobRequirement).set({
+  const saved = await db.transaction(async (tx) => {
+    const updated = await (tx as unknown as RoleUpdateExecutor).update(schema.jobRequirement).set({
       title: parsed.data.title,
       roleFamily: parsed.data.roleFamily,
       locationMode: parsed.data.locationMode ?? null,
@@ -178,7 +181,10 @@ export async function updateDraftRole(roleIdInput: unknown, input: unknown): Pro
     } as never).where(and(
       eq(schema.jobRequirement.id, parsedId.data.roleId),
       eq(schema.jobRequirement.organizationId, context.context.organizationId),
-    ))
+      // Checked again here, because the role may have been submitted since it was read.
+      eq(schema.jobRequirement.status, 'DRAFT'),
+    )).returning({ id: schema.jobRequirement.id })
+    if (updated.length === 0) return false
 
     await writeAuditEvent({
       organizationId: context.context.organizationId,
@@ -192,7 +198,9 @@ export async function updateDraftRole(roleIdInput: unknown, input: unknown): Pro
       result: 'SUCCESS',
       metadata: { status: 'DRAFT' },
     }, tx as never)
+    return true
   })
+  if (!saved) return { ok: false, error: 'NOT_DRAFT' }
 
   return { ok: true, value: { roleId: parsedId.data.roleId } }
 }
@@ -211,19 +219,7 @@ export async function submitRole(roleIdInput: unknown): Promise<RoleOperationRes
     ),
   })
   if (!role) return { ok: false, error: 'NOT_FOUND' }
-  if (!canEmployerSubmitRole(role.status, {
-    title: role.title,
-    roleFamily: role.roleFamily,
-    locationMode: role.locationMode,
-    location: role.location,
-    experienceMin: role.experienceMin ?? undefined,
-    experienceMax: role.experienceMax ?? undefined,
-    employmentType: role.employmentType ?? undefined,
-    description: role.description,
-    roleBrief: role.roleBrief,
-    mandatoryRequirements: role.mandatoryRequirements,
-    notes: role.notes,
-  })) return { ok: false, error: role.status === 'DRAFT' ? 'INVALID_INPUT' : 'NOT_DRAFT' }
+  if (!canEmployerSubmitRole(role.status, storedRoleToSubmitInput(role))) return { ok: false, error: role.status === 'DRAFT' ? 'INVALID_INPUT' : 'NOT_DRAFT' }
 
   const submittedAt = new Date()
   const submitted = await db.transaction(async (tx) => {

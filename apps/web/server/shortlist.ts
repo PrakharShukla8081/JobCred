@@ -1,13 +1,14 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, exists, isNull, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { writeAuditEvent } from '@/server/audit'
 import { notifyLater, sendShortlistReady, sendSharingRequest } from '@/server/notifications'
 import { ADMIN_ONLY, OPS_ROLES, requireRole } from '@/server/auth-guard'
+import { consented } from './pipeline-data'
 import { isWorkableRole } from './pipeline-policy'
 import { SHARING_NOTICE_VERSION, SharingSchema, ShortlistItemSchema, canApprove } from './shortlist-policy'
 
@@ -45,8 +46,16 @@ export async function getShortlist(roleId: string) {
 
   const list = await findShortlist(roleId)
   const items = await itemsWithConsent(db, roleId)
+  // The same conditions as addToShortlist, so that every candidate offered here can really be added.
   const reviewed = await db.select({ candidateId: schema.roleCandidate.candidateId }).from(schema.roleCandidate)
-    .where(and(eq(schema.roleCandidate.jobRequirementId, roleId), eq(schema.roleCandidate.stage, 'REVIEWED')))
+    .innerJoin(schema.candidate, eq(schema.roleCandidate.candidateId, schema.candidate.id))
+    .where(and(
+      eq(schema.roleCandidate.jobRequirementId, roleId),
+      eq(schema.roleCandidate.stage, 'REVIEWED'),
+      consented(),
+      exists(db.select({ id: schema.reviewerReview.id }).from(schema.reviewerReview)
+        .where(eq(schema.reviewerReview.roleCandidateId, schema.roleCandidate.id))),
+    ))
   const listed = new Set(items.map((item) => item.candidateId))
   const open = isWorkableRole(role.status) && list?.status !== 'APPROVED'
 
@@ -89,7 +98,10 @@ export async function addToShortlist(input: unknown) {
   const review = await db.query.reviewerReview.findFirst({ where: eq(schema.reviewerReview.roleCandidateId, link.id) })
   if (!review) return { ok: false }
 
-  const subject = await db.query.candidate.findFirst({ where: eq(schema.candidate.id, candidateId) })
+  // Without active processing consent the candidate must not be listed or emailed.
+  const [subject] = await db.select({ userId: schema.candidate.userId }).from(schema.candidate)
+    .where(and(eq(schema.candidate.id, candidateId), consented()))
+  if (!subject) return { ok: false }
   const result = await db.transaction(async (tx) => {
     await tx.insert(schema.shortlist).values({ id: randomUUID(), jobRequirementId: roleId, organizationId: role.organizationId }).onConflictDoNothing()
     // The row lock stops an item being added while the shortlist is being approved.
@@ -105,7 +117,7 @@ export async function addToShortlist(input: unknown) {
     }, tx as never)
     return { ok: true }
   })
-  if (result.ok && subject) notifyLater(() => sendSharingRequest(roleId, subject.userId))
+  if (result.ok) notifyLater(() => sendSharingRequest(roleId, subject.userId))
   return result
 }
 

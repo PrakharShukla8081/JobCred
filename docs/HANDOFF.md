@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after step 7.6 (29 December: CSS restore script, security and traffic fixes). This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 29 December 2026, after step 7.7 (bug fixes and browser verification). Neeche "7.7" section sabse naya hai; purane sections se farak ho to use maano. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -39,7 +39,7 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 - `apps/web/.env.example` ko `.env.local` mein copy karo: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. Production email ke liye `RESEND_API_KEY`, `EMAIL_FROM`.
 - `pnpm db:migrate`, phir `pnpm dev:web`. Dev mein email links terminal mein print hote hain.
 - Admin: `pnpm auth:promote-admin <verified-email>` (ye script sirf localhost database par chalti hai).
-- Roles: ADMIN, REVIEWER, EMPLOYER, CANDIDATE. REVIEWER dene ka koi screen ya script nahi hai.
+- Roles: ADMIN, REVIEWER, EMPLOYER, CANDIDATE. REVIEWER access `/admin/team` se milta hai.
 
 ## Phase status
 
@@ -185,8 +185,54 @@ Doosre Claude session ki report (user ne paste ki, maine khud verify nahi ki): 7
 
 Baaki: app restore CSS ke saath dekhna; rate limit browser test; load test (500 users par session API ka jawab record nahi hua, wajah pata nahi); `pnpm audit --prod` (shadcn wali warnings); logged-in pages par baar-baar session read.
 
+## 7.7 (29 December)
+
+**Faisla (user):** project modular monolith hi rahega. Microservices nahi.
+
+### Kya theek hua
+
+| Problem | Fix |
+| --- | --- |
+| Optional field (location, employment type) khaali ho to role submit fail hota tha | `storedRoleToSubmitInput` null ko empty maanta hai, test ke saath |
+| Submit karne par bina save kiye badlav kho jaate the | Submit pehle draft save karta hai |
+| Submit aur edit ek saath ho to submitted role badal sakta tha | Save karte waqt DRAFT status dobara check hota hai |
+| Processing consent wapas lene wala candidate shortlist mein add ho kar email pa sakta tha | `addToShortlist` consent check karta hai |
+| REVIEWER banane ka raasta nahi tha | `/admin/team`: access dena aur hatana, audit ke saath |
+| Owner invitation 48 ghante baad expire, dobara bhejne ka raasta nahi | `/admin/organizations` par "Send a new invitation" (purana link band) |
+| Organization status badalta nahi tha, SUSPENDED enforce nahi tha | Mark active / Suspend, aur enforcement |
+| Leads kisi screen par nahi dikhte the | `/admin/leads` |
+| Pilot form mein PRD ke role family aur hiring volume nahi the | Fields jode, migration `0017` |
+| Production mein CV upload crash hota | Private S3-compatible bucket (`CV_STORAGE_*`); config na ho to saaf message |
+| Inter font lagta hi nahi tha; build ko Google Fonts chahiye tha | Fonts `app/fonts` mein, variable `<html>` par |
+| Candidates, Resources, Admin ke mobile styles gayab; admin mobile menu chhupa | `globals.css` mein wapas, test ke saath |
+| Sign-up checkbox bada; signed-in pages par headings, lists, tables bina style | Styles jode |
+| Employer report ka card website ke example wali class share karta tha | Alag class `shortlist-candidate` |
+| Admin menu mein "Coming soon" wale naam | Hataye; overview par asli counts |
+
+### Kya check hua (AI sandbox, local Postgres, dummy data)
+
+- lint, typecheck, 115 tests, production build (asli fonts ke saath), migrations 0000-0017.
+- Chromium mein poora flow: sign up, verify, organization, invitation, reviewer, role submit, rubric, CV upload aur parsing, matching, evidence, review, shortlist, sharing consent, report, feedback, billing, data request, leads, CSV.
+- Production build: MFA setup, galat code, backup code ek baar; 11va galat password block; CV bucket (S3 emulator) upload, download, parsing.
+- Saare public pages 1280 aur 390 px par; signed-in pages mobile par.
+
+### Kya check nahi hua
+
+- Asli email (Resend), asli bucket (R2/Supabase/S3), Neon, hosting, asli phone, Safari/Firefox, load test, screen reader.
+- DOCX upload browser mein nahi chalaya (PDF chalaya).
+
+### Naye assumptions (client se confirm karo)
+
+- Reviewer sirf us verified account ko milta hai jisme candidate ya employer data nahi. Hatane par uske assigned candidates wapas unassigned hote hain.
+- `PENDING_APPROVAL` organization kaam kar sakti hai; sirf `SUSPENDED` band hoti hai.
+- Role family: Backend, DevOps / Cloud, Other. Hiring volume: 1, 2 to 5, 6 to 10, More than 10.
+
 ## Agla step
 
-User ka end-to-end testing (Pending testing list). CSP enforce browser test ke baad. Phase 5 aur retention periods client confirmation ke baad. Hosting provider abhi nahi bataya; tay hone par client IP headers, uptime check, alerts aur CV ke liye private storage.
+1. Hosting tay karo, phir client IP header, private bucket aur Resend set karo.
+2. Staff MFA on karo ("MFA (7.5)" dekho).
+3. CV parsing aur email retry ke liye job queue, malware scan.
+4. Client/lawyer: consent notice, privacy policy, terms, retention, assessment scope (Phase 5).
+5. CSP enforce karo.
 
 Note: platform ADMIN member nahi hota, isliye `createOrganizationInvitation` ka admin wala raasta (`auth.api.createInvitation`) shayad fail ho; abhi koi screen ise use nahi karti. Confirm nahi.

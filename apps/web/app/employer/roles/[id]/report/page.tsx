@@ -44,7 +44,7 @@ export default async function ShortlistReportPage({ params }: { params: Promise<
         {report.candidates.length === 0 && <p>No candidate details are available.</p>}
 
         {report.candidates.map((candidate) => (
-          <section className="report-candidate" key={candidate.id} aria-labelledby={`candidate-${candidate.id}`}>
+          <section className="shortlist-candidate" key={candidate.id} aria-labelledby={`candidate-${candidate.id}`}>
             <h2 id={`candidate-${candidate.id}`}>{candidate.name}</h2>
             <p>{candidate.email}</p>
             {candidate.headline && <p>{candidate.headline}</p>}

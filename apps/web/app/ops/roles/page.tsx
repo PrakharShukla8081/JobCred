@@ -40,7 +40,7 @@ export default async function OpsRolesPage({ searchParams }: { searchParams: Pro
             <thead><tr><th>Role</th><th>Organization</th><th>Role family</th><th>Status</th><th>Submitted</th><th><span className="visually-hidden">Open</span></th></tr></thead>
             <tbody>
               {result.value.map((role) => (
-                <tr key={role.id}><td><strong>{role.title}</strong></td><td>{role.organizationName}</td><td>{role.roleFamily}</td><td><span className="role-status-badge">{role.status}</span></td><td>{role.submittedAt ? new Date(role.submittedAt).toLocaleDateString() : '—'}</td><td><Link className="text-link" href={`/ops/roles/${role.id}`}>Open</Link></td></tr>
+                <tr key={role.id}><td><strong>{role.title}</strong></td><td>{role.organizationName}</td><td>{role.roleFamily}</td><td><span className="role-status-badge">{role.status}</span></td><td>{role.submittedAt ? role.submittedAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}</td><td><Link className="text-link" href={`/ops/roles/${role.id}`}>Open</Link></td></tr>
               ))}
             </tbody>
           </table>

@@ -12,14 +12,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-const placeholders = [
-  'Organizations',
-  'Role Queue',
-  'Candidates',
-  'Reviews',
-  'Shortlists',
-  'Audit Log',
-]
+const links = [
+  ['Overview', '/admin'],
+  ['Role queue', '/ops/roles'],
+  ['Organizations', '/admin/organizations'],
+  ['Team', '/admin/team'],
+  ['Leads', '/admin/leads'],
+  ['Data requests', '/admin/requests'],
+  ['Email delivery', '/admin/notifications'],
+  ['Reports', '/admin/reports'],
+  ['Billing', '/admin/billing'],
+  ['Account', '/account'],
+] as const
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const access = await requireRole(ADMIN_ONLY)
@@ -53,28 +57,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="admin-brand"><span className="brand-mark" aria-hidden="true"><span>J</span><span>C</span></span><strong>JobCred Admin</strong></div>
 
         <nav className="admin-nav" aria-label="Admin navigation">
-          <Link href="/admin">Overview</Link>
-          <Link href="/admin/organizations">Organizations</Link>
-          <Link href="/admin/requests">Data requests</Link>
-          <Link href="/admin/notifications">Email delivery</Link>
-          <Link href="/admin/reports">Reports</Link>
-          <Link href="/admin/billing">Billing</Link>
-          <Link href="/account">Account</Link>
-          <div className="admin-placeholders" aria-label="Admin sections">
-            {placeholders.map((label) => (
-              label === 'Role Queue' ? (
-                <Link className="admin-placeholder admin-placeholder-link" href="/ops/roles" key={label}>
-                  <span>{label}</span>
-                  <small>Open</small>
-                </Link>
-              ) : (
-                <div className="admin-placeholder" key={label}>
-                  <span>{label}</span>
-                  <small>Coming soon</small>
-                </div>
-              )
-            ))}
-          </div>
+          {links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}
         </nav>
 
         <div className="admin-user">
@@ -87,14 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <details className="admin-mobile-menu">
         <summary aria-label="Open admin navigation">Admin menu</summary>
         <nav aria-label="Mobile admin navigation">
-          <Link href="/admin">Overview</Link>
-          <Link href="/admin/organizations">Organizations</Link>
-          <Link href="/admin/requests">Data requests</Link>
-          <Link href="/admin/notifications">Email delivery</Link>
-          <Link href="/admin/reports">Reports</Link>
-          <Link href="/admin/billing">Billing</Link>
-          <Link href="/account">Account</Link>
-          {placeholders.map((label) => label === 'Role Queue' ? <Link className="admin-placeholder-mobile" href="/ops/roles" key={label}>{label}</Link> : <span className="admin-placeholder-mobile" key={label}>{label} · Coming soon</span>)}
+          {links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}
           <SignOutButton />
         </nav>
       </details>

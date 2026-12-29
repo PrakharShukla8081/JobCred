@@ -31,7 +31,7 @@ export default async function AdminRequestsPage() {
       {requests.length === 0 ? <p>No requests yet.</p> : (
         <ul>{requests.map(({ request, email }) => (
           <li key={request.id}>
-            <strong>{request.type}</strong> · {request.status} · {email} · {request.createdAt.toLocaleDateString('en-IN')}
+            <strong>{request.type}</strong> · {request.status} · {email} · {request.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
             <p>{request.details}</p>
             {request.resolutionNote && <p>Note: {request.resolutionNote}</p>}
             {nextRequestStatuses(request.status).length > 0 && <RequestStatusForm requestId={request.id} nextStatuses={nextRequestStatuses(request.status)} />}

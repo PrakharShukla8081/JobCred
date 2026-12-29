@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers'
 import { z } from 'zod'
+import { HIRING_VOLUMES, ROLE_FAMILIES } from './options'
 import { isRateLimited } from './rate-limit'
 
 export type LeadActionState = {
@@ -24,6 +25,8 @@ const leadSubmissionSchema = z.object({
   company: z.string().trim().max(160, 'Company must be 160 characters or fewer.'),
   organization: z.string().trim().max(160, 'Organization must be 160 characters or fewer.'),
   roleToHire: z.string().trim().max(160, 'Role must be 160 characters or fewer.'),
+  roleFamily: z.union([z.enum(ROLE_FAMILIES), z.literal('')]),
+  hiringVolume: z.union([z.enum(HIRING_VOLUMES), z.literal('')]),
   isEmployerForm: z.boolean(),
   partnershipType: z.string().trim(),
   isPartnershipForm: z.boolean(),
@@ -40,6 +43,12 @@ const leadSubmissionSchema = z.object({
     }
     if (!value.roleToHire) {
       context.addIssue({ code: 'custom', path: ['roleToHire'], message: 'Enter the role you are hiring for.' })
+    }
+    if (!value.roleFamily) {
+      context.addIssue({ code: 'custom', path: ['roleFamily'], message: 'Choose a role family.' })
+    }
+    if (!value.hiringVolume) {
+      context.addIssue({ code: 'custom', path: ['hiringVolume'], message: 'Choose how many people you plan to hire.' })
     }
   } else if (value.isPartnershipForm) {
     if (value.type !== 'partnership') {
@@ -92,6 +101,8 @@ export async function submitLead(
     company: getValue(formData, 'company'),
     organization: getValue(formData, 'organization'),
     roleToHire: getValue(formData, 'roleToHire'),
+    roleFamily: getValue(formData, 'roleFamily'),
+    hiringVolume: getValue(formData, 'hiringVolume'),
     isEmployerForm: formData.has('roleToHire'),
     partnershipType: getValue(formData, 'partnershipType'),
     isPartnershipForm: formData.has('partnershipType'),
@@ -134,6 +145,8 @@ export async function submitLead(
       company: parsed.data.company,
       organization: parsed.data.organization,
       roleToHire: parsed.data.roleToHire || null,
+      roleFamily: parsed.data.roleFamily || null,
+      hiringVolume: parsed.data.hiringVolume || null,
       partnershipType: parsed.data.partnershipType || null,
       message: parsed.data.message,
       consentToContact,

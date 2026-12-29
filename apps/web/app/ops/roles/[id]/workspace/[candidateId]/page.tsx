@@ -63,7 +63,7 @@ export default async function CandidateDetailPage({ params }: { params: Promise<
           )}
           {panel.reviews.map(({ review, author }) => (
             <div key={review.id}>
-              <h3>{author} · {review.createdAt.toLocaleString('en-IN')} · rubric v{review.rubricVersion}</h3>
+              <h3>{author} · {review.createdAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · rubric v{review.rubricVersion}</h3>
               <ul>{review.ratings.map((item) => <li key={item.skill}>{item.skill}: {item.rating}/5. {item.note}</li>)}</ul>
               <p>{review.summary}</p>
             </div>

@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { submitLead } from '@/server/leads/actions'
+import { HIRING_VOLUMES, ROLE_FAMILIES } from '@/server/leads/options'
 import type { LeadActionState } from '@/server/leads/actions'
 
 const pilotRequestSchema = z.object({
@@ -14,6 +15,8 @@ const pilotRequestSchema = z.object({
   workEmail: z.string().trim().email('Enter a valid email address.').max(254, 'Email must be 254 characters or fewer.'),
   company: z.string().trim().min(1, 'Enter your company.').max(160, 'Company must be 160 characters or fewer.'),
   roleToHire: z.string().trim().min(1, 'Enter the role you are hiring for.').max(160, 'Role must be 160 characters or fewer.'),
+  roleFamily: z.string().min(1, 'Choose a role family.'),
+  hiringVolume: z.string().min(1, 'Choose how many people you plan to hire.'),
   message: z.string().trim().max(2000, 'Message must be 2,000 characters or fewer.'),
   consent: z.boolean().refine((consented) => consented, 'Please consent to being contacted.'),
 })
@@ -44,6 +47,8 @@ export function PilotRequestForm() {
       workEmail: '',
       company: '',
       roleToHire: '',
+      roleFamily: '',
+      hiringVolume: '',
       message: '',
       consent: false,
     },
@@ -72,7 +77,7 @@ export function PilotRequestForm() {
         if (result.status === 'success') {
           setIsSubmitted(true)
         } else {
-          const fieldNames = ['name', 'workEmail', 'company', 'roleToHire', 'message', 'consent'] as const
+          const fieldNames = ['name', 'workEmail', 'company', 'roleToHire', 'roleFamily', 'hiringVolume', 'message', 'consent'] as const
           for (const field of fieldNames) {
             const message = result.fieldErrors?.[field]
             if (message) setError(field, { type: 'server', message })
@@ -133,6 +138,16 @@ export function PilotRequestForm() {
             </div>
           )
         })}
+        {([['roleFamily', 'Role family', ROLE_FAMILIES], ['hiringVolume', 'People to hire', HIRING_VOLUMES]] as const).map(([name, label, options]) => (
+          <div className="pilot-field" key={name}>
+            <label htmlFor={name}>{label}<span aria-hidden="true"> *</span></label>
+            <select id={name} {...register(name)} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-error` : undefined} required>
+              <option value="">Choose</option>
+              {options.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+            {errors[name] && <span className="pilot-field-error" id={`${name}-error`} role="alert">{errors[name].message}</span>}
+          </div>
+        ))}
       </div>
 
       <div className="pilot-field pilot-message-field">

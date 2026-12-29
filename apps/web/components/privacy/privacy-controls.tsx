@@ -37,13 +37,13 @@ export function PrivacyControls({ hasConsent }: { hasConsent: boolean }) {
       {hasConsent ? (
         <form className="pilot-form" action={() => run(withdrawMyConsent, 'Consent withdrawn.')}>
           <p>Consent is active. If you withdraw it, your profile and CV are locked and nothing can be shared with employers. It does not delete your data; use a deletion request for that.</p>
-          <label><input type="checkbox" required /> I want to withdraw my consent.</label>
+          <label className="contact-consent"><input type="checkbox" required /> <span>I want to withdraw my consent.</span></label>
           <button className="button button-primary pilot-submit" type="submit" disabled={busy}>Withdraw consent</button>
         </form>
       ) : (
         <form className="pilot-form" action={() => run(() => grantMyProcessingConsent(PROCESSING_NOTICE_VERSION), 'Consent recorded.')}>
           <p>There is no active consent on this account.</p>
-          <label><input type="checkbox" required /> I agree that JobCred may process my name, email and the profile details I add, to run my account. It is not shared with an employer without my separate permission. <Link className="text-link" href="/privacy-policy">Privacy policy (draft)</Link></label>
+          <label className="contact-consent"><input type="checkbox" required /> <span>I agree that JobCred may process my name, email and the profile details I add, to run my account. It is not shared with an employer without my separate permission. <Link className="text-link" href="/privacy-policy">Privacy policy (draft)</Link></span></label>
           <button className="button button-primary pilot-submit" type="submit" disabled={busy}>Give consent</button>
         </form>
       )}

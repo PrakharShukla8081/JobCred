@@ -36,7 +36,7 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
     <div className="ops-shell">
       <header className="ops-header">
         <Link className="wordmark" href="/ops/roles" aria-label="JobCred operations"><span className="brand-mark" aria-hidden="true"><span>J</span><span>C</span></span><span>JobCred ops<span className="wordmark-period">.</span></span></Link>
-        <nav aria-label="Operations navigation"><Link href="/ops/roles">Role Queue</Link><Link href="/account">Account</Link></nav>
+        <nav aria-label="Operations navigation">{access.context.user.role === 'ADMIN' && <Link href="/admin">Admin</Link>}<Link href="/ops/roles">Role Queue</Link><Link href="/account">Account</Link></nav>
       </header>
       <main className="ops-main" id="main-content" tabIndex={-1}>{children}</main>
     </div>

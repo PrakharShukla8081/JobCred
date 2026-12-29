@@ -5,6 +5,7 @@ import { evaluateOrganizationScope } from '../organizations/policy'
 import {
   canEmployerEditRole,
   canEmployerSubmitRole,
+  storedRoleToSubmitInput,
   canTransitionRoleStatus,
   parseRoleDraftInput,
   parseRoleSubmitInput,
@@ -76,5 +77,20 @@ describe('ops role status transitions', () => {
     expect(canTransitionRoleStatus('DRAFT', 'IN_REVIEW')).toBe(false)
     expect(canTransitionRoleStatus('APPROVED', 'SUBMITTED')).toBe(false)
     expect(canTransitionRoleStatus('CLOSED', 'IN_REVIEW')).toBe(false)
+  })
+})
+
+describe('submitting a stored role', () => {
+  const stored = {
+    title: 'Backend engineer', roleFamily: 'Backend', locationMode: null, location: null, employmentType: null,
+    experienceMin: null, experienceMax: null, description: 'Build APIs', roleBrief: 'Team of five', mandatoryRequirements: ['SQL'], notes: '',
+  }
+
+  it('works when the optional fields were left empty', () => {
+    expect(canEmployerSubmitRole('DRAFT', storedRoleToSubmitInput(stored))).toBe(true)
+  })
+
+  it('still needs the required fields', () => {
+    expect(canEmployerSubmitRole('DRAFT', storedRoleToSubmitInput({ ...stored, roleBrief: '' }))).toBe(false)
   })
 })

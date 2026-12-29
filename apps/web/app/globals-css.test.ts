@@ -9,4 +9,13 @@ describe('globals.css', () => {
       expect(css, `.${name} is missing`).toMatch(new RegExp(`\\.${name}(?![\\w-])`))
     }
   })
+
+  // The small-screen rules of these areas were lost once while the desktop rules survived.
+  it('keeps the small-screen rules of the areas that lost them', () => {
+    const css = readFileSync(new URL('./globals.css', import.meta.url), 'utf8')
+    const small = css.slice(css.indexOf('/* Small screens: candidate, resource and admin areas */'))
+    for (const name of ['candidate-hero', 'candidate-control', 'resource-grid', 'admin-mobile-menu']) {
+      expect(small, `.${name} has no small-screen rule`).toContain(`.${name}`)
+    }
+  })
 })

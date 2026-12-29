@@ -35,6 +35,7 @@ async function roleSummary(roleId: string) {
     title: schema.jobRequirement.title,
     organizationId: schema.jobRequirement.organizationId,
     organization: schema.organization.name,
+    organizationStatus: schema.organization.status,
   })
     .from(schema.jobRequirement)
     .innerJoin(schema.organization, eq(schema.jobRequirement.organizationId, schema.organization.id))
@@ -51,7 +52,7 @@ export async function sendSharingRequest(roleId: string, userId: string) {
 
 export async function sendShortlistReady(roleId: string) {
   const role = await roleSummary(roleId)
-  if (!role) return
+  if (!role || role.organizationStatus === 'SUSPENDED') return
   const members = await db.select({ id: schema.user.id, email: schema.user.email })
     .from(schema.member)
     .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
