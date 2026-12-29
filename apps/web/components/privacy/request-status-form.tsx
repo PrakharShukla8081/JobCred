@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+import { statusLabel } from '@/lib/status'
 import { updateDataRequest } from '@/server/privacy'
 
 export function RequestStatusForm({ requestId, nextStatuses }: { requestId: string; nextStatuses: readonly string[] }) {
@@ -27,7 +28,7 @@ export function RequestStatusForm({ requestId, nextStatuses }: { requestId: stri
     <form className="pilot-form" action={submit}>
       <div className="pilot-field">
         <label htmlFor={`status-${requestId}`}>Next status</label>
-        <select id={`status-${requestId}`} name="nextStatus">{nextStatuses.map((status) => <option key={status} value={status}>{status}</option>)}</select>
+        <select id={`status-${requestId}`} name="nextStatus">{nextStatuses.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}</select>
       </div>
       <div className="pilot-field">
         <label htmlFor={`note-${requestId}`}>Note (required to close; the candidate can see it)</label>

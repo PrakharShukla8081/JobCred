@@ -22,8 +22,7 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="auth-card">
-      <span className="eyebrow"><span className="eyebrow-dot" />Password recovery</span>
-      <h1>Forgot password.</h1>
+      <h1>Forgot password</h1>
       {status === 'success' ? <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">If that email is registered, a reset link has been sent.</p> : (
         <form className="pilot-form" onSubmit={handleSubmit(onSubmit)} noValidate>
           {status === 'error' && <p className="pilot-form-message pilot-form-message-error" role="alert">We could not send a link right now. Wait 15 minutes and try again.</p>}

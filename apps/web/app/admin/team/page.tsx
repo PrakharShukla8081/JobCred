@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { AddReviewerForm } from '@/components/admin/add-reviewer-form'
 import { ConfirmAction } from '@/components/admin/confirm-action'
+import { statusLabel } from '@/lib/status'
 import { getStaff } from '@/server/staff'
 
 export const metadata: Metadata = { title: 'Team | JobCred', robots: { index: false, follow: false } }
@@ -18,7 +19,7 @@ export default async function AdminTeamPage() {
       <h2>People with access</h2>
       <ul>{staff.map((person) => (
         <li key={person.id}>
-          <strong>{person.name}</strong> · {person.email} · {person.role} · Two-step sign-in {person.twoFactorEnabled ? 'on' : 'off'}
+          <strong>{person.name}</strong> <span className="role-status-badge">{statusLabel(person.role)}</span><p>{person.email}. Two-step sign-in is {person.twoFactorEnabled ? 'on' : 'off'}.</p>
           {person.role === 'REVIEWER' && <div className="row-actions"><ConfirmAction action={{ kind: 'revoke', email: person.email }} label="Remove access" /></div>}
         </li>
       ))}</ul>

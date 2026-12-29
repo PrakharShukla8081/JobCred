@@ -33,9 +33,9 @@ export default async function ResourceArticlePage({ params }: ResourcePageProps)
   return (
     <>
       <SiteHeader variant="resources" />
-      <main id="main-content" className="resources-page" tabIndex={-1}>
-      <article className="resource-article section-wrap">
-        <Link className="resource-back-link" href="/resources">← All resources</Link>
+      <main id="main-content" tabIndex={-1}>
+      <article className="resource-article wrap">
+        <Link className="resource-back-link" href="/resources">All resources</Link>
         <span className="resource-category-label">{resource.data.category}</span>
         <h1>{resource.title}</h1>
         {resource.data.description && <p className="resource-article-intro">{resource.data.description}</p>}

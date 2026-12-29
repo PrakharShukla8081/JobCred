@@ -1,13 +1,13 @@
 import { Analytics } from '@vercel/analytics/next'
 import localFont from 'next/font/local'
 import type { Metadata, Viewport } from 'next'
-import { MotionEffects } from '@/components/motion-effects'
 import { SiteFooter } from '@/components/site-footer'
+import { THEME_SCRIPT } from '@/lib/themes'
 import { allowIndexing, siteOrigin } from '@/lib/seo'
 import './globals.css'
 
 // Kept in the repo so that a build never depends on reaching Google Fonts.
-const inter = localFont({ src: './fonts/inter-latin.woff2', weight: '100 900', variable: '--font-inter' })
+const manrope = localFont({ src: './fonts/manrope-latin.woff2', weight: '200 800', variable: '--font-manrope' })
 const geistMono = localFont({ src: './fonts/geist-mono-latin.woff2', weight: '100 900', variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#F5F7FA',
+  themeColor: '#F4F7FB',
 }
 
 export default function RootLayout({
@@ -55,9 +55,12 @@ export default function RootLayout({
 }>) {
   // The font variables must be on <html>, because :root in globals.css refers to them.
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable} bg-background`}>
+    <html lang="en" className={`${manrope.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved colour theme before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased">
-        <MotionEffects />
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}
         <SiteFooter />

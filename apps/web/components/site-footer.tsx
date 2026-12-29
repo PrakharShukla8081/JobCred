@@ -1,37 +1,39 @@
 import Link from 'next/link'
+
 import { Wordmark } from '@/components/site-header'
+import { ThemePicker } from '@/components/site/theme-picker'
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="footer-main section-wrap">
+      <div className="wrap footer-main">
         <div className="footer-brand">
-          <Wordmark href="/" />
-          <p>Talent intelligence with a human point of view.</p>
+          <Wordmark />
+          <p>Hire better. Become better.</p>
         </div>
-        <div className="footer-column">
-          <span>Explore</span>
+        <nav aria-label="Explore">
+          <h2>Explore</h2>
           <Link href="/employers">For employers</Link>
           <Link href="/candidates">For candidates</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/resources">Resources</Link>
-        </div>
-        <div className="footer-column">
-          <span>Company</span>
+        </nav>
+        <nav aria-label="Company">
+          <h2>Company</h2>
           <Link href="/about">About</Link>
           <Link href="/partners">Partners</Link>
-          <Link href="/trust">Trust &amp; privacy</Link>
           <Link href="/contact">Contact</Link>
-        </div>
-        <div className="footer-column">
-          <span>Legal</span>
+        </nav>
+        <nav aria-label="Privacy and legal">
+          <h2>Privacy and legal</h2>
+          <Link href="/trust">Trust and privacy</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
           <Link href="/terms">Terms</Link>
-        </div>
+        </nav>
       </div>
-      <div className="footer-bottom section-wrap">
+      <div className="wrap footer-end">
         <span>© {new Date().getFullYear()} JobCred. All rights reserved.</span>
-        <span>Hire better. Become better.</span>
+        <ThemePicker />
       </div>
     </footer>
   )

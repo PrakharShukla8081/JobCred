@@ -19,8 +19,9 @@ export default async function AdminLeadsPage() {
       {leads.length === 0 ? <p>No leads yet.</p> : (
         <ul>{leads.map((lead) => (
           <li key={lead.id}>
-            <strong>{lead.name}</strong> · {lead.email} · {LeadTypeLabels[lead.type]} · {lead.createdAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
-            <p>{[lead.company || lead.organization, lead.roleToHire, lead.roleFamily, lead.hiringVolume && `Hiring: ${lead.hiringVolume}`, lead.partnershipType].filter(Boolean).join(' · ')}</p>
+            <strong>{lead.name}</strong> <span className="role-status-badge">{LeadTypeLabels[lead.type]}</span>
+            <p>{lead.email}, {lead.createdAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
+            <p>{[lead.company || lead.organization, lead.roleToHire, lead.roleFamily, lead.hiringVolume && `Hiring: ${lead.hiringVolume}`, lead.partnershipType].filter(Boolean).join(', ')}</p>
             {lead.message && <p>{lead.message}</p>}
           </li>
         ))}</ul>

@@ -1,8 +1,6 @@
 'use client'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowRight, Check, UserRound, BriefcaseBusiness } from 'lucide-react'
-import { gsap, useGSAP } from '@/lib/gsap'
 
 const journeys = {
   employer: {
@@ -34,20 +32,18 @@ type JourneyKey = keyof typeof journeys
 const responsibilities = [
   {
     title: 'What AI does',
-    icon: ArrowRight,
     points: [
       'Helps organize role requirements and candidate profile information.',
       'Surfaces relevant skills, evidence, and areas that may need more context.',
-      'Supports consistency; it does not make hiring decisions.',
+      'Supports consistency. It does not make hiring decisions.',
     ],
   },
   {
-    title: 'What humans do',
-    icon: UserRound,
+    title: 'What people do',
     points: [
       'Review evidence, context, and potential gaps.',
       'Confirm quality and candidate consent before sharing a shortlist.',
-      'Bring judgment and accountability to decisions; AI does not decide.',
+      'Make every decision, and answer for it.',
     ],
   },
 ]
@@ -55,184 +51,53 @@ const responsibilities = [
 export function HowItWorks() {
   const [activeJourney, setActiveJourney] = useState<JourneyKey>('employer')
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const stepperRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const processListRef = useRef<HTMLOListElement>(null)
-  const processLineRef = useRef<SVGPathElement>(null)
   const journey = journeys[activeJourney]
-
-  useGSAP(() => {
-    const panel = panelRef.current
-    const stepper = stepperRef.current
-    const processList = processListRef.current
-    const processLine = processLineRef.current
-    if (!panel || !stepper || !processList || !processLine) return
-
-    const media = gsap.matchMedia()
-    media.add(
-      {
-        desktop: '(min-width: 1024px)',
-        mobile: '(max-width: 1023px)',
-        reduceMotion: '(prefers-reduced-motion: reduce)',
-      },
-      (context) => {
-        const conditions = context.conditions as { desktop?: boolean; mobile?: boolean; reduceMotion?: boolean }
-        const steps = gsap.utils.toArray<HTMLElement>('.process-step', processList)
-        const markers = steps.map((step) => step.querySelector<HTMLElement>('.step-index'))
-        if (!steps.length || markers.some((marker) => !marker)) return
-
-        const getLineGeometry = () => {
-          const listBounds = processList.getBoundingClientRect()
-          const svg = processLine.ownerSVGElement
-          if (!svg || listBounds.width <= 0 || listBounds.height <= 0) {
-            return { length: 0, markerDistances: [] as number[] }
-          }
-
-          const points = markers.map((marker) => {
-            const bounds = marker!.getBoundingClientRect()
-            return {
-              x: bounds.left + bounds.width / 2 - listBounds.left,
-              y: bounds.top + bounds.height / 2 - listBounds.top,
-            }
-          })
-          svg.setAttribute('viewBox', `0 0 ${listBounds.width} ${listBounds.height}`)
-          processLine.setAttribute(
-            'd',
-            points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' '),
-          )
-
-          let distance = 0
-          const markerDistances = points.map((point, index) => {
-            if (index > 0) {
-              const previous = points[index - 1]
-              distance += Math.hypot(point.x - previous.x, point.y - previous.y)
-            }
-            return distance
-          })
-
-          return { length: processLine.getTotalLength(), markerDistances }
-        }
-
-        let lineGeometry = getLineGeometry()
-        if (!lineGeometry.length) return
-        if (conditions.reduceMotion) return
-
-        const updateReachedMarkers = () => {
-          const offset = Number(gsap.getProperty(processLine, 'strokeDashoffset'))
-          const drawnLength = lineGeometry.length - offset
-          markers.forEach((marker, index) => {
-            marker!.classList.toggle('is-reached', drawnLength + 0.5 >= lineGeometry.markerDistances[index])
-          })
-        }
-
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: stepper,
-            start: conditions.desktop ? 'top top+=100' : 'top 80%',
-            end: conditions.desktop ? `+=${steps.length * 160}` : 'bottom 80%',
-            scrub: 0.6,
-            pin: conditions.desktop ? stepper : false,
-            pinSpacing: conditions.desktop,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onRefreshInit: () => {
-              lineGeometry = getLineGeometry()
-            },
-            onRefresh: updateReachedMarkers,
-          },
-        })
-
-        timeline.fromTo(
-          processLine,
-          {
-            strokeDasharray: () => lineGeometry.length,
-            strokeDashoffset: () => lineGeometry.length,
-          },
-          { strokeDashoffset: 0, duration: 1, ease: 'none' },
-          0,
-        )
-        timeline.eventCallback('onUpdate', updateReachedMarkers)
-        updateReachedMarkers()
-
-        return () => {
-          markers.forEach((marker) => marker!.classList.remove('is-reached'))
-          timeline.scrollTrigger?.kill()
-          timeline.kill()
-        }
-      },
-    )
-
-    return () => media.revert()
-  }, { scope: stepperRef, dependencies: [activeJourney], revertOnUpdate: true })
+  const keys = Object.keys(journeys) as JourneyKey[]
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex = index
-    if (event.key === 'ArrowRight') nextIndex = (index + 1) % 2
-    else if (event.key === 'ArrowLeft') nextIndex = (index + 1) % 2
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') nextIndex = (index + 1) % 2
     else if (event.key === 'Home') nextIndex = 0
     else if (event.key === 'End') nextIndex = 1
     else return
-
     event.preventDefault()
-    const nextJourney = nextIndex === 0 ? 'employer' : 'candidate'
-    setActiveJourney(nextJourney)
+    setActiveJourney(keys[nextIndex])
     tabRefs.current[nextIndex]?.focus()
   }
 
   return (
     <>
-      <div className="journey-stepper" ref={stepperRef}>
-        <div className="journey-tabs" role="tablist" aria-label="Choose a journey">
-          {(Object.keys(journeys) as JourneyKey[]).map((key, index) => {
-            const Icon = key === 'employer' ? BriefcaseBusiness : UserRound
-            const selected = activeJourney === key
-            return (
-              <button
-                aria-controls="journey-panel"
-                aria-selected={selected}
-                className={`journey-tab${selected ? ' is-active' : ''}`}
-                id={`journey-tab-${key}`}
-                key={key}
-                onClick={() => setActiveJourney(key)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-                ref={(element) => { tabRefs.current[index] = element }}
-                role="tab"
-                tabIndex={selected ? 0 : -1}
-                type="button"
-              >
-                <Icon aria-hidden="true" />{journeys[key].label}
-              </button>
-            )
-          })}
-        </div>
-
-        <div aria-labelledby={`journey-tab-${activeJourney}`} className="journey-panel" id="journey-panel" ref={panelRef} role="tabpanel" tabIndex={0}>
-          <div className="process-line-wrap">
-            <svg aria-hidden="true" className="process-line" focusable="false">
-              <path ref={processLineRef} />
-            </svg>
-            <ol className={`process-list process-list-${activeJourney}`} ref={processListRef}>
-              {journey.steps.map(([title, description], index) => (
-                <li className="process-step" key={title}>
-                  <div className="step-top"><span className="step-index">{String(index + 1).padStart(2, '0')}</span></div>
-                  <h3>{title}</h3><p>{description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+      <div className="segmented" role="tablist" aria-label="Choose a journey">
+        {keys.map((key, index) => (
+          <button
+            aria-controls="journey-panel"
+            aria-selected={activeJourney === key}
+            id={`journey-tab-${key}`}
+            key={key}
+            onClick={() => setActiveJourney(key)}
+            onKeyDown={(event) => handleTabKeyDown(event, index)}
+            ref={(element) => { tabRefs.current[index] = element }}
+            role="tab"
+            tabIndex={activeJourney === key ? 0 : -1}
+            type="button"
+          >
+            {journeys[key].label}
+          </button>
+        ))}
       </div>
 
-      <div className="responsibility-grid" aria-label="How AI and people contribute">
-        {responsibilities.map((item) => {
-          const Icon = item.icon
-          return (
-            <article className="responsibility-card" key={item.title}>
-              <div className="responsibility-heading"><span className="responsibility-icon"><Icon aria-hidden="true" /></span><h3>{item.title}</h3></div>
-              <ul>{item.points.map((point) => <li key={point}><Check aria-hidden="true" />{point}</li>)}</ul>
-            </article>
-          )
-        })}
+      <div aria-labelledby={`journey-tab-${activeJourney}`} className="journey-panel" id="journey-panel" role="tabpanel" tabIndex={0}>
+        <ol className={`journey-steps journey-steps-${activeJourney}`} key={activeJourney}>
+          {journey.steps.map(([title, description], index) => (
+            <li key={title}><span className="journey-number" aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{description}</p></li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="duties">
+        {responsibilities.map((item) => (
+          <article key={item.title}><h3>{item.title}</h3><ul>{item.points.map((point) => <li key={point}>{point}</li>)}</ul></article>
+        ))}
       </div>
     </>
   )

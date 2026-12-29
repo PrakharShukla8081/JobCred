@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { PageHero } from '@/components/site/page-parts'
 import { SiteHeader } from '@/components/site-header'
 
 type LegalDraftPlaceholderProps = {
@@ -18,17 +18,14 @@ export function LegalDraftPlaceholder({
   return (
     <>
       <SiteHeader variant="trust" />
-      <main className="resources-page" id="main-content" tabIndex={-1}>
-      <section className="resources-hero section-wrap" aria-labelledby="legal-heading">
-        <span className="eyebrow"><span className="eyebrow-dot" />Legal document draft</span>
-        <h1 id="legal-heading">{title}</h1>
-        <p>{description}</p>
-        <p className="pilot-form-message pilot-form-message-error" role="note">Draft, pending legal review</p>
-        <div className="hero-actions">
-          <Link className="text-link" href="/trust">Trust &amp; privacy<ArrowRight aria-hidden="true" /></Link>
-          <Link className="text-link" href={otherDocumentHref}>{otherDocumentLabel}<ArrowRight aria-hidden="true" /></Link>
-        </div>
-      </section>
+      <main id="main-content" tabIndex={-1}>
+        <PageHero id="legal-heading" title={title} text={description}>
+          <p className="draft-note" role="note">Draft, pending legal review</p>
+          <div className="hero-actions">
+            <Link className="button button-outline" href="/trust">Trust and privacy</Link>
+            <Link className="button button-outline" href={otherDocumentHref}>{otherDocumentLabel}</Link>
+          </div>
+        </PageHero>
       </main>
     </>
   )

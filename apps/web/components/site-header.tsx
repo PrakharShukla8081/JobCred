@@ -1,44 +1,58 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
-import { HeaderMotion } from '@/components/header-motion'
-import { SiteHeaderNavigation } from '@/components/site-header-navigation'
+
+import { SiteMenu, type SiteLink } from '@/components/site/site-menu'
 
 type SiteHeaderProps = {
   variant?: 'home' | 'employers' | 'candidates' | 'resources' | 'contact' | 'about' | 'partners' | 'trust'
 }
 
-type WordmarkProps = {
-  href?: string
-}
+const LINKS: SiteLink[] = [
+  { label: 'Employers', href: '/employers' },
+  { label: 'Candidates', href: '/candidates' },
+  { label: 'How it works', href: '/how-it-works' },
+  { label: 'Resources', href: '/resources' },
+  { label: 'About', href: '/about' },
+]
 
-export function Wordmark({ href = '#top' }: WordmarkProps) {
+// Shown only in the small-screen menu and the footer, to keep the bar short.
+const MORE: SiteLink[] = [
+  { label: 'Partners', href: '/partners' },
+  { label: 'Trust and privacy', href: '/trust' },
+  { label: 'Contact', href: '/contact' },
+]
+
+export function Wordmark({ href = '/' }: { href?: string }) {
   return (
     <Link href={href} className="wordmark" aria-label="JobCred home">
-      <span className="brand-mark" aria-hidden="true"><span>J</span><span>C</span></span>
-      <span>jobcred<span className="wordmark-period">.</span></span>
+      <LogoMark />
+      <span>jobcred</span>
     </Link>
   )
 }
 
+export function LogoMark() {
+  return (
+    <svg className="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" className="logo-ground" />
+      <path d="M13 8v11.2a4.3 4.3 0 0 1-6 3.9" className="logo-line" />
+      <path d="M25 12.2a5.6 5.6 0 1 0 0 8.6" className="logo-line logo-line-accent" />
+    </svg>
+  )
+}
+
 export function SiteHeader({ variant = 'home' }: SiteHeaderProps) {
-  const isEmployers = variant === 'employers'
-  const isCandidates = variant === 'candidates'
-  const isContact = variant === 'contact'
-  const isAbout = variant === 'about'
-  const isPartners = variant === 'partners'
-  const isTrust = variant === 'trust'
-  const ctaHref = isEmployers ? '#request-pilot' : isCandidates ? '/contact?type=candidate_interest#contact-form' : isContact ? '#contact-form' : isAbout || isTrust ? '/contact' : isPartners ? '#partnership-inquiry' : '/contact#contact-form'
-  const ctaLabel = variant === 'home' || isEmployers || isContact ? 'Discuss a Hiring Pilot' : isPartners ? 'Partnership inquiry' : isTrust ? 'Contact JobCred' : isCandidates ? 'Explore Career Development' : 'Discuss a hiring pilot'
+  const cta = variant === 'candidates'
+    ? { label: 'Create your profile', href: '/sign-up' }
+    : variant === 'partners'
+      ? { label: 'Partner with us', href: '#partnership-inquiry' }
+      : { label: 'Discuss a Hiring Pilot', href: variant === 'employers' ? '#request-pilot' : '/contact#contact-form' }
 
   return (
-    <HeaderMotion>
-      <div className="header-inner">
-        <Wordmark href="/" />
-        <SiteHeaderNavigation ctaHref={ctaHref} ctaLabel={ctaLabel} />
-        <Link className="button button-small button-dark header-cta" href={ctaHref}>
-          {ctaLabel}<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" />
-        </Link>
+    <header className="site-header" id="top">
+      <div className="site-bar">
+        <Wordmark />
+        <SiteMenu links={LINKS} more={MORE} cta={cta} />
       </div>
-    </HeaderMotion>
+    </header>
   )
 }

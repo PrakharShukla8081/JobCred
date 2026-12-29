@@ -53,8 +53,7 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <div className="auth-card">
-      <span className="eyebrow"><span className="eyebrow-dot" />Create an account</span>
-      <h1 id="sign-up-heading">Start with JobCred.</h1>
+      <h1 id="sign-up-heading">Start with JobCred</h1>
       <p className="auth-intro">Create a candidate or employer account. Email verification is required.</p>
       {status === 'success' ? (
         <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">{message}</p>

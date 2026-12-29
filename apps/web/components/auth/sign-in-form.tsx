@@ -45,8 +45,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <div className="auth-card">
-      <span className="eyebrow"><span className="eyebrow-dot" />Welcome back</span>
-      <h1>Sign in.</h1>
+      <h1>Sign in</h1>
       {status === 'error' && <p className="pilot-form-message pilot-form-message-error" role="alert">{message}</p>}
       <form className="pilot-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="pilot-field"><label htmlFor="sign-in-email">Email</label><input id="sign-in-email" type="email" autoComplete="email" {...register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'sign-in-email-error' : undefined} />{errors.email && <span className="pilot-field-error" id="sign-in-email-error" role="alert">{errors.email.message}</span>}</div>

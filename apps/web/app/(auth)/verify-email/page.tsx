@@ -58,8 +58,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
     <main className="auth-page" id="main-content" tabIndex={-1}>
       <section className="auth-shell">
         <div className="auth-card">
-          <span className="eyebrow"><span className="eyebrow-dot" />Email verification</span>
-          <h1>{success ? 'Email verified.' : 'Verification unavailable.'}</h1>
+          <h1>{success ? 'Email verified' : 'Verification unavailable'}</h1>
           <p className={success ? 'pilot-form-message pilot-form-message-success' : 'pilot-form-message pilot-form-message-error'} role="status" aria-live="polite">{success ? 'Your email address is verified. You can now sign in.' : 'This verification link is invalid or has expired. Sign in with your email and password to get a new one.'}</p>
           <p className="auth-links"><Link className="text-link" href={destination === '/account' ? '/sign-in' : `/sign-in?redirect=${encodeURIComponent(destination)}`}>Continue to sign in</Link></p>
         </div>

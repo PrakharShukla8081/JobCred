@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { ShortlistButton } from '@/components/shortlist/shortlist-button'
+import { statusLabel } from '@/lib/status'
 import { stageLabel } from '@/server/feedback-policy'
 import { candidateCode } from '@/server/pipeline-policy'
 import { getShortlist } from '@/server/shortlist'
@@ -11,18 +12,18 @@ export const metadata: Metadata = { title: 'Shortlist | JobCred', robots: { inde
 export default async function ShortlistPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const data = await getShortlist(id)
-  if (!data) return <section className="ops-content"><h1>Shortlist unavailable.</h1></section>
+  if (!data) return <section className="ops-content"><h1>Shortlist unavailable</h1></section>
 
   return (
     <section className="ops-content" aria-labelledby="shortlist-heading">
       <p><Link className="text-link" href={`/ops/roles/${id}/workspace`}>Back to workspace</Link></p>
       <article className="admin-empty-card">
         <h1 id="shortlist-heading">Shortlist: {data.title}</h1>
-        <p>Status: {data.status}. Approval needs sharing consent from every candidate listed.</p>
+        <p>Status: {statusLabel(data.status)}. Approval needs sharing consent from every candidate listed.</p>
         <ul>
           {data.items.map((item) => (
             <li key={item.candidateId}>
-              {candidateCode(item.candidateId)} · {!item.hasProcessing ? 'Consent withdrawn' : item.hasSharing ? 'Sharing allowed' : 'Waiting for sharing consent'}{' '}
+              <strong>{candidateCode(item.candidateId)}</strong>: {!item.hasProcessing ? 'Consent withdrawn' : item.hasSharing ? 'Sharing allowed' : 'Waiting for sharing consent'}{' '}
               {data.removable && <ShortlistButton action={{ kind: 'remove', roleId: id, candidateId: item.candidateId }} label={`Remove ${candidateCode(item.candidateId)}`} />}
             </li>
           ))}
@@ -36,7 +37,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
           <>
             <h2>Employer feedback</h2>
             <ul>{data.feedback.map((entry) => (
-              <li key={entry.id}>{candidateCode(entry.candidateId)} · {stageLabel(entry.stage)} · {entry.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}{entry.comment && <p>{entry.comment}</p>}</li>
+              <li key={entry.id}><strong>{candidateCode(entry.candidateId)}</strong>: {stageLabel(entry.stage)}, {entry.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}{entry.comment && <p>{entry.comment}</p>}</li>
             ))}</ul>
           </>
         )}

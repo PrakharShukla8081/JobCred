@@ -1,13 +1,11 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { SiteHeader } from '@/components/site-header'
-import { HowItWorks } from '@/components/how-it-works'
-import { JcMonogram } from '@/components/brand/jc-monogram'
+
 import { HomeHero } from '@/components/home-hero'
-import { RevealHeading } from '@/components/motion/reveal-heading'
-import { Spotlight } from '@/components/motion/spotlight'
+import { HowItWorks } from '@/components/how-it-works'
+import { SiteHeader } from '@/components/site-header'
+import { EvidenceMark } from '@/components/site/art'
+import { Closing, SectionHead } from '@/components/site/page-parts'
 import { createPageMetadata } from '@/lib/seo'
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, FileCheck2, LockKeyhole, ScanSearch, Sparkles, UserRoundCheck } from 'lucide-react'
 
 export const metadata = createPageMetadata(
   'JobCred — Hire better. Become better.',
@@ -15,97 +13,123 @@ export const metadata = createPageMetadata(
   '/',
 )
 
-const journeys = [
-  {
-    id: 'employers',
-    eyebrow: 'For employers',
-    title: 'See the person behind the profile.',
-    description: 'Make talent decisions with a clearer view of the skills, experience, and evidence that matter to your role.',
-    points: ['Turn role requirements into a clear skills picture', 'Review evidence with AI-assisted analysis', 'Bring human judgment to every decision'],
-    link: 'Explore employer solutions',
-    href: '/employers',
-    icon: ScanSearch,
-  },
-  {
-    id: 'candidates',
-    eyebrow: 'For candidates',
-    title: 'Make your skills and experience easier to understand.',
-    description: 'Build a profile that brings your skills, experience, and supporting evidence into focus—and choose what you share.',
-    points: ['Make your skills and experience easier to explain', 'Add context and supporting materials', 'Choose what you share and when'],
-    link: 'Explore career development',
-    href: '/candidates',
-    icon: ArrowUpRight,
-  },
-]
-
-const differentiators = [
-  { title: 'Evidence, not just keywords', body: 'Look beyond titles and keyword overlap to understand the work someone can do.', icon: FileCheck2 },
-  { title: 'AI assists. Humans decide.', body: 'AI can organize information and surface patterns. People remain accountable for decisions.', icon: Sparkles },
-  { title: 'Candidates stay in control', body: 'Candidates can understand their profile and choose what they share.', icon: UserRoundCheck },
-]
+const comparison = [
+  ['What arrives', 'A stack of CVs, each written to impress', 'A short list, each skill labelled by its source'],
+  ['How skills are judged', 'Keyword overlap', 'What supports the skill, and what is missing'],
+  ['Who decides', 'Often a filter nobody can explain', 'A person, with written reasons'],
+  ['What the candidate knows', 'Very little', 'Which employer is asking, and for which role'],
+  ['Who sees personal details', 'Anyone the file is forwarded to', 'Only an employer the candidate has said yes to'],
+] as const
 
 const evidence = [
-  { title: 'Self-reported', description: 'Shared by the candidate as part of their profile.', marker: 'S' },
-  { title: 'Document-supported', description: 'Accompanied by relevant work or learning materials.', marker: 'D' },
-  { title: 'Assessed', description: 'Observed through a structured task or evaluation.', marker: 'A' },
-]
+  { kind: 'self', title: 'Self-reported', text: 'The candidate says so. A fair starting point, shown for what it is.' },
+  { kind: 'document', title: 'Document-supported', text: 'A reviewer has seen work or documents that back it up.' },
+  { kind: 'assessed', title: 'Assessed', text: 'Observed in a structured task or evaluation.' },
+] as const
 
-function SectionIntro({ eyebrow, title, description, align = 'left' }: { eyebrow: string; title: ReactNode; description?: string; align?: 'left' | 'center' }) {
-  return (
-    <div className={`section-intro section-intro-${align}`}>
-      <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
-      <RevealHeading as="h2">{title}</RevealHeading>
-      {description && <p>{description}</p>}
-    </div>
-  )
-}
-
-function JourneyCard({ item }: { item: (typeof journeys)[number] }) {
-  const Icon = item.icon
-  return (
-    <article className={`journey-card journey-${item.id}`}>
-      <div className="journey-top"><span className="journey-icon"><Icon aria-hidden="true" /></span><span className="journey-label">{item.eyebrow}</span><ArrowUpRight className="journey-corner" aria-hidden="true" /></div>
-      <h3>{item.title}</h3><p className="journey-description">{item.description}</p>
-      <ul>{item.points.map((point) => <li key={point}><CircleCheck aria-hidden="true" />{point}</li>)}</ul>
-      <Link className="text-link" href={item.href}>{item.link}<ArrowRight aria-hidden="true" /></Link>
-    </article>
-  )
-}
+const questions = [
+  ['Is JobCred a job board?', 'No. There are no public job posts, and employers cannot search or browse candidates. An employer sees a reviewed shortlist for its own role.'],
+  ['Who can see my name and CV?', 'An employer sees your name and contact details only after you allow it for that role. The reviewer assigned to you can open your CV to check evidence, and every download is logged.'],
+  ['Does AI decide who is shortlisted?', 'No. Software helps organize skills and points out gaps. A person reviews each candidate, and a person approves each shortlist.'],
+  ['Can I change my mind after sharing?', 'Yes. You can stop sharing at any time. That ends further access, but it cannot undo what an employer has already seen.'],
+  ['How long does a shortlist take?', 'Five business days is our pilot target for eligible roles. It is a target, not a guarantee.'],
+] as const
 
 export default function Page() {
   return (
     <>
       <SiteHeader variant="home" />
       <main id="main-content" tabIndex={-1}>
+        <HomeHero />
 
-      <HomeHero />
+        <section className="section wrap" aria-labelledby="doors-heading">
+          <SectionHead id="doors-heading" title="Two sides of one decision" text="A better match needs the employer to see more clearly, and the candidate to be seen fairly." />
+          <div className="doors">
+            <article className="door door-employers">
+              <div>
+                <h3>For employers</h3>
+                <p>Describe the role. Agree which skills matter. Receive a short list that says what is supported, what is claimed, and what to ask next.</p>
+                <Link className="button button-primary" href="/employers">See how shortlists work</Link>
+              </div>
+              <ul className="rubric-art" aria-label="Example of agreed skills for a role">
+                <li><strong>API development</strong><span>Must have</span><i style={{ width: '100%' }} /></li>
+                <li><strong>Database design</strong><span>Must have</span><i style={{ width: '82%' }} /></li>
+                <li><strong>Testing</strong><span>Preferred</span><i style={{ width: '56%' }} /></li>
+                <li><strong>System design</strong><span>Transferable</span><i style={{ width: '34%' }} /></li>
+              </ul>
+            </article>
+            <article className="door door-candidates">
+              <h3>For candidates</h3>
+              <p>Show what you can do and what backs it up. You choose which employer sees your name, one role at a time.</p>
+              <div className="permission-art" aria-label="Example of a permission request">
+                <p><strong>Example Labs</strong> would like to see your profile for <strong>Backend engineer</strong></p>
+                <div><span>Allow</span><span>Not now</span></div>
+              </div>
+              <Link className="button button-outline" href="/candidates">Explore career development</Link>
+            </article>
+          </div>
+        </section>
 
-      <section className="journeys section-wrap" aria-labelledby="journeys-heading">
-        <div className="journey-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />One platform, two journeys</span><RevealHeading as="h2" id="journeys-heading">Better outcomes start<br />with better understanding.</RevealHeading></div><p>Whether you’re building a team or building your next chapter, make the skills behind the story easier to see.</p></div>
-        <div className="journey-grid">{journeys.map((item) => <JourneyCard key={item.id} item={item} />)}</div>
-      </section>
+        <section className="section section-tint" id="how-it-works" aria-labelledby="process-heading">
+          <div className="wrap">
+            <SectionHead id="process-heading" title="A clear process for both sides" text="Pick a side to follow it from the first step to the last." />
+            <HowItWorks />
+          </div>
+        </section>
 
-      <section className="process-section" id="how-it-works">
-        <div className="section-wrap process-inner">
-          <SectionIntro eyebrow="How it works" title="A clear process for both sides." description="Separate journeys for employers and candidates, with transparent roles for AI and human judgment." />
-          <HowItWorks />
-          <p className="process-note"><LockKeyhole aria-hidden="true" />Candidates are only included in a shortlist with their consent.</p>
-        </div>
-      </section>
+        <section className="section wrap" id="evidence" aria-labelledby="evidence-heading">
+          <div className="evidence-layout">
+            <SectionHead id="evidence-heading" title="Every skill shows its source" text="The mark fills as the evidence gets stronger. You will see the same three marks everywhere in JobCred." />
+            <ul className="evidence-scale">
+              {evidence.map((item) => (
+                <li key={item.kind}><EvidenceMark kind={item.kind} size={72} /><div><h3>{item.title}</h3><p>{item.text}</p></div></li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-      <section className="difference-section section-wrap" id="difference">
-        <SectionIntro eyebrow="What makes it different" title={<>More signal. More context.<br />More human.</>} description="A thoughtful balance of technology and judgment—designed to serve both sides of a talent decision." />
-        <div className="difference-grid">{differentiators.map((item, index) => { const Icon = item.icon; return <article className="difference-card" key={item.title}><div className="difference-icon"><Icon aria-hidden="true" /></div><span className="difference-kicker">{['A clearer picture', 'A human in the loop', 'Agency by design'][index]}</span><h3>{item.title}</h3><p>{item.body}</p></article> })}</div>
-      </section>
+        <section className="section wrap" id="difference" aria-labelledby="difference-heading">
+          <SectionHead id="difference-heading" title="Less guessing, on both sides" />
+          <div className="compare-scroll" tabIndex={0} role="region" aria-label="Comparison table">
+            <table className="compare">
+              <thead><tr><td /><th scope="col">The usual way</th><th scope="col">With JobCred</th></tr></thead>
+              <tbody>{comparison.map(([topic, usual, ours]) => <tr key={topic}><th scope="row">{topic}</th><td>{usual}</td><td>{ours}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </section>
 
-      <section className="evidence-section" id="evidence">
-        <div className="section-wrap evidence-inner"><div className="evidence-intro"><SectionIntro eyebrow="Evidence, made clear" title="Not all evidence is the same." description="Clear labels help everyone understand where a skill signal comes from—and what it does and doesn’t tell you." /><Link className="text-link" href="#trust">Our trust principles<ArrowRight aria-hidden="true" /></Link></div><div className="evidence-types">{evidence.map((item) => <article className="evidence-type" key={item.title}><span className="evidence-marker" aria-hidden="true">{item.marker}</span><div><h3>{item.title}</h3><p>{item.description}</p></div><ChevronRight className="evidence-chevron" aria-hidden="true" /></article>)}</div></div>
-      </section>
+        <section className="section section-ink" id="trust" aria-labelledby="trust-heading">
+          <div className="wrap control-layout">
+            <div>
+              <h2 id="trust-heading">Candidates hold the switch</h2>
+              <p>Consent is asked for twice: once before we process anything, and again for every employer and role. Both can be taken back.</p>
+              <ul className="plain-checks">
+                <li>Correct your information, or ask for it to be deleted</li>
+                <li>No photo, age, gender or address in matching</li>
+                <li>No automatic rejection, and no percentage scores</li>
+              </ul>
+              <Link className="button button-ghost" href="/trust">Read about trust and privacy</Link>
+            </div>
+            <figure className="desk-preview" aria-label="Example of a candidate’s own page">
+              <div className="desk-bar"><strong>Your permissions</strong><span>Illustrative example</span></div>
+              <ul>
+                <li><span><strong>Example Labs</strong>Backend engineer</span><i className="switch is-on"><b /></i></li>
+                <li><span><strong>Sample Systems</strong>Platform engineer</span><i className="switch"><b /></i></li>
+                <li><span><strong>Use of my profile</strong>Needed for any review</span><i className="switch is-on"><b /></i></li>
+              </ul>
+              <p>One employer can see your name.</p>
+            </figure>
+          </div>
+        </section>
 
-      <section className="trust-strip section-wrap" id="trust" aria-labelledby="trust-heading"><div className="trust-title"><span className="eyebrow"><span className="eyebrow-dot" />Built with care</span><RevealHeading as="h2" id="trust-heading">Trust isn’t a feature.<br />It’s how we work.</RevealHeading><Link className="text-link" href="/trust">Trust and privacy<ArrowRight aria-hidden="true" /></Link></div><ul className="trust-list"><li><span><Check /></span>Consent before sharing</li><li><span><Check /></span>Explainable recommendations</li><li><span><Check /></span>Correction and deletion</li><li><span><Check /></span>Human accountability</li></ul></section>
+        <section className="section wrap faq-layout" aria-labelledby="faq-heading">
+          <SectionHead id="faq-heading" title="Questions people ask first"><Link className="text-link" href="/contact">Ask us something else</Link></SectionHead>
+          <div className="faq">
+            {questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+          </div>
+        </section>
 
-      <section className="closing-section"><Spotlight /><div className="closing-inner section-wrap"><div><span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A better next step</span><RevealHeading as="h2">Start with a conversation.</RevealHeading><p>Explore what a more considered approach to talent could look like for your team—or for you.</p></div><div className="closing-actions"><Link className="button button-light" href="/contact#contact-form">Discuss a hiring pilot<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link><Link className="button button-outline-light" href="/candidates">Explore career development<ArrowRight aria-hidden="true" /></Link></div><JcMonogram className="closing-watermark" /></div></section>
-
+        <Closing title="Start with one role" text="Tell us who you are looking for. We will talk through whether a pilot is a good fit." primary={{ label: 'Discuss a Hiring Pilot', href: '/contact#contact-form' }} secondary={{ label: 'I am a candidate', href: '/candidates' }} />
       </main>
     </>
   )

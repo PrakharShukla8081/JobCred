@@ -33,8 +33,7 @@ export function TwoFactorForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <div className="auth-card">
-      <span className="eyebrow"><span className="eyebrow-dot" />One more step</span>
-      <h1>Enter your code.</h1>
+      <h1>Enter your code</h1>
       {message && <p className="pilot-form-message pilot-form-message-error" role="alert">{message}</p>}
       <form className="pilot-form" onSubmit={onSubmit}>
         <div className="pilot-field">

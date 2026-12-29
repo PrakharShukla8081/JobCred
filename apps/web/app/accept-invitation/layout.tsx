@@ -1,5 +1,5 @@
-import { WorkspaceHeader } from '@/components/workspace-header'
+import { AuthFrame } from '@/components/auth/auth-frame'
 
 export default function AcceptInvitationLayout({ children }: { children: React.ReactNode }) {
-  return <><WorkspaceHeader area="guest" />{children}</>
+  return <AuthFrame>{children}</AuthFrame>
 }

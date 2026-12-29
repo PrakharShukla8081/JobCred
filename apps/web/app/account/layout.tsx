@@ -1,5 +1,5 @@
-import { WorkspaceHeader } from '@/components/workspace-header'
+import { AppShell } from '@/components/workspace/app-shell'
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
-  return <><WorkspaceHeader area="account" />{children}</>
+  return <AppShell>{children}</AppShell>
 }

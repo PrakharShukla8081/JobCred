@@ -13,7 +13,7 @@ export default async function RoleWorkspacePage({ params, searchParams }: Props)
   const { id } = await params
   const { stage, ...search } = await searchParams
   const data = await getRoleWorkspace(id, search)
-  if (!data) return <section className="ops-content"><h1>Workspace unavailable.</h1></section>
+  if (!data) return <section className="ops-content"><h1>Workspace unavailable</h1></section>
 
   const base = `/ops/roles/${id}/workspace`
   const shown = data.candidates.filter((item) => !stage || item.stage === stage)

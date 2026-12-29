@@ -1,7 +1,7 @@
-import { LockKeyhole } from 'lucide-react'
 import { HowItWorks } from '@/components/how-it-works'
-import { RevealHeading } from '@/components/motion/reveal-heading'
 import { SiteHeader } from '@/components/site-header'
+import { ThreadArt } from '@/components/site/art'
+import { Closing, PageHero, SectionHead } from '@/components/site/page-parts'
 import { createPageMetadata } from '@/lib/seo'
 
 export const metadata = createPageMetadata(
@@ -15,21 +15,15 @@ export default function HowItWorksPage() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
-
-      <section className="resources-hero section-wrap" aria-labelledby="how-it-works-heading">
-        <span className="eyebrow"><span className="eyebrow-dot" />How it works</span>
-        <h1 id="how-it-works-heading">A clear process for both sides.</h1>
-        <p>Separate journeys for employers and candidates, with transparent roles for AI, human judgment, and candidate choice.</p>
-      </section>
-
-      <section className="process-section" aria-label="Employer and candidate journeys">
-        <div className="section-wrap process-inner">
-          <RevealHeading as="h2" className="process-page-title">Choose a journey</RevealHeading>
-          <HowItWorks />
-          <p className="process-note"><LockKeyhole aria-hidden="true" />Candidates consent before processing and approve sharing for each employer or job. They can correct or request deletion of their data at any time.</p>
-        </div>
-      </section>
-
+        <PageHero id="how-it-works-heading" title="From a claim to a decision you can explain" text="Employers and candidates follow separate paths. Software helps along the way. People and permission move things forward." art={<ThreadArt />} />
+        <section className="section section-tint" aria-labelledby="journeys-heading">
+          <div className="wrap">
+            <SectionHead id="journeys-heading" title="Choose a side" />
+            <HowItWorks />
+            <p className="boundary-note">Candidates consent before processing and approve sharing for each employer or role. They can correct their data or ask for deletion at any time.</p>
+          </div>
+        </section>
+        <Closing title="See it with a real role" text="Bring one open position and we will walk you through a pilot." primary={{ label: 'Discuss a Hiring Pilot', href: '/contact#contact-form' }} secondary={{ label: 'I am a candidate', href: '/candidates' }} />
       </main>
     </>
   )

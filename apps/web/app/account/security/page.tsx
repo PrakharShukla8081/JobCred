@@ -18,8 +18,7 @@ export default async function AccountSecurityPage() {
     <main className="auth-page" id="main-content" tabIndex={-1}>
       <section className="auth-shell">
         <div className="auth-card account-card">
-          <span className="eyebrow"><span className="eyebrow-dot" />Account security</span>
-          <h1>Two-step sign-in.</h1>
+          <h1>Two-step sign-in</h1>
           <MfaSetup enabled={session.user.twoFactorEnabled === true} />
           <p className="auth-links"><Link className="text-link" href="/account">Back to account</Link></p>
         </div>

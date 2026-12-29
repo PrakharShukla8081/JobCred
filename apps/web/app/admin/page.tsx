@@ -20,7 +20,7 @@ export default async function AdminPage() {
 
     return (
       <section className="admin-denied-card" aria-labelledby="admin-denied-heading">
-        <h1 id="admin-denied-heading">Access denied.</h1>
+        <h1 id="admin-denied-heading">Access denied</h1>
         <p>You do not have permission to access this area.</p>
       </section>
     )
@@ -42,8 +42,7 @@ export default async function AdminPage() {
 
   return (
     <section className="admin-content" aria-labelledby="admin-overview-heading">
-      <span className="eyebrow"><span className="eyebrow-dot" />JobCred administration</span>
-      <h1 id="admin-overview-heading">Overview.</h1>
+      <h1 id="admin-overview-heading">Overview</h1>
       <div className="admin-stats">
         {stats.map(([label, total, href]) => <Link className="admin-stat" href={href} key={href}><strong>{total}</strong>{label}</Link>)}
       </div>

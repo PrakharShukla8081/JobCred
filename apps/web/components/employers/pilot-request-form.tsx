@@ -4,7 +4,6 @@ import { useRef, useState, type FormEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { submitLead } from '@/server/leads/actions'
 import { HIRING_VOLUMES, ROLE_FAMILIES } from '@/server/leads/options'
@@ -150,7 +149,7 @@ export function PilotRequestForm() {
         ))}
       </div>
 
-      <div className="pilot-field pilot-message-field">
+      <div className="pilot-field">
         <label htmlFor="message">Message <span className="pilot-optional">Optional</span></label>
         <textarea
           id="message"
@@ -190,7 +189,7 @@ export function PilotRequestForm() {
       )}
 
       <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Submitting…' : 'Request a Pilot'}<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" />
+        {isSubmitting ? 'Submitting…' : 'Request a Pilot'}
       </button>
       <p className="pilot-privacy-note">Your details are used to respond to your pilot request. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </form>

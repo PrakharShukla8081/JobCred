@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RoleRubricSkill } from '@jobcred/shared'
 
+import { statusLabel } from '@/lib/status'
 import { approveRubric, proposeRubric, saveRubricDraft } from '@/server/roles/rubric'
 
 type Version = { id: string; version: number; status: string; skills: RoleRubricSkill[] }
@@ -39,14 +40,14 @@ export function RubricEditor({ roleId, editable, versions }: { roleId: string; e
 
   return (
     <section className="admin-empty-card" aria-labelledby="rubric-heading">
-      <h2 id="rubric-heading">Skill rubric {latest ? `· v${latest.version} ${latest.status}` : ''}</h2>
+      <h2 id="rubric-heading">Skill rubric {latest ? `version ${latest.version}: ${statusLabel(latest.status)}` : ''}</h2>
       {!editable && <p>The rubric can be edited when the role is in review or approved.</p>}
       {editable && !latest && skills.length === 0 && (
         <button className="button button-primary" type="button" disabled={busy} onClick={() => run(() => proposeRubric({ roleId }), 'Proposal created.')}>Propose skills (mock AI)</button>
       )}
-      <fieldset className="pilot-form" disabled={!editable || busy}>
+      <fieldset className="rubric-fields" disabled={!editable || busy}>
         {skills.map((skill, index) => (
-          <div className="pilot-field" key={index}>
+          <div className="pilot-field rubric-row" key={index}>
             <input aria-label="Skill name" value={skill.name} maxLength={160} onChange={(e) => change(index, { name: e.target.value })} />
             <select aria-label="Skill type" value={skill.type} onChange={(e) => change(index, { type: e.target.value as RoleRubricSkill['type'] })}>
               <option value="must">Must have</option>
@@ -59,16 +60,16 @@ export function RubricEditor({ roleId, editable, versions }: { roleId: string; e
               {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
             <textarea aria-label="Rationale" placeholder="Rationale" rows={2} maxLength={1000} value={skill.rationale ?? ''} onChange={(e) => change(index, { rationale: e.target.value || undefined })} />
-            <small>Source: {skill.source}</small>
-            <button type="button" onClick={() => { setSkills(skills.filter((_, i) => i !== index)); setDirty(true) }}>Remove skill</button>
+            <small>{statusLabel(skill.source)}</small>
+            <button className="button button-small button-text" type="button" onClick={() => { setSkills(skills.filter((_, i) => i !== index)); setDirty(true) }}>Remove skill</button>
           </div>
         ))}
         {editable && (
-          <>
-            <button type="button" onClick={() => { setSkills([...skills, { name: '', type: 'must', source: 'MANUAL' }]); setDirty(true) }}>Add skill</button>
+          <div className="row-actions">
+            <button className="button button-outline" type="button" onClick={() => { setSkills([...skills, { name: '', type: 'must', source: 'MANUAL' }]); setDirty(true) }}>Add skill</button>
             <button className="button button-primary" type="button" disabled={!dirty} onClick={() => run(() => saveRubricDraft({ roleId, skills }), 'Draft saved.')}>Save draft</button>
             <button className="button button-primary" type="button" disabled={dirty || latest?.status !== 'DRAFT'} onClick={() => run(() => approveRubric({ roleId, rubricId: latest?.id }), 'Rubric approved.')}>Approve rubric</button>
-          </>
+          </div>
         )}
       </fieldset>
       {message && <p role="status">{message}</p>}

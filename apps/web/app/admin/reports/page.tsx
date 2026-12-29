@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { JobRequirementStatus } from '@jobcred/shared'
 
+import { statusLabel } from '@/lib/status'
 import { getReportOptions, getRoleReport, REPORT_COLUMNS } from '@/server/reporting'
 import { ReportFilterSchema } from '@/server/reporting-policy'
 
@@ -36,7 +37,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <label htmlFor="status">Role status</label>
           <select id="status" name="status" defaultValue={filters.status ?? ''}>
             <option value="">All</option>
-            {JobRequirementStatus.map((value) => <option key={value} value={value}>{value}</option>)}
+            {JobRequirementStatus.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}
           </select>
         </div>
         <button className="button button-primary" type="submit">Apply filters</button>
@@ -44,10 +45,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       <p>{report.rows.length} {report.rows.length === 1 ? 'role' : 'roles'}. <a className="text-link" href={`/api/admin/report${query ? `?${query}` : ''}`}>Download CSV</a></p>
       {report.rows.length > 0 && (
-        <div className="admin-report-table">
+        <div className="admin-report-table" tabIndex={0} role="region" aria-label="Role report table">
           <table>
             <thead><tr>{REPORT_COLUMNS.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
-            <tbody>{report.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{value}</td>)}</tr>)}</tbody>
+            <tbody>{report.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{typeof value === 'string' && REPORT_COLUMNS[column] === 'Status' ? statusLabel(value) : value}</td>)}</tr>)}</tbody>
           </table>
         </div>
       )}

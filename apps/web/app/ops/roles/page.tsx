@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { statusLabel } from '@/lib/status'
 import { listOpsRoleQueue } from '@/server/roles/ops'
 
 export const metadata: Metadata = { title: 'Role queue | JobCred', robots: { index: false, follow: false } }
@@ -24,7 +25,7 @@ export default async function OpsRolesPage({ searchParams }: { searchParams: Pro
 
   return (
     <section className="ops-content" aria-labelledby="ops-role-heading">
-      <div className="ops-heading"><div><span className="eyebrow"><span className="eyebrow-dot" />Operations</span><h1 id="ops-role-heading">Role Queue.</h1></div></div>
+      <div className="ops-heading"><div><h1 id="ops-role-heading">Role Queue</h1></div></div>
       <form className="ops-filter-form" method="get">
         <div className="pilot-field"><label htmlFor="status-filter">Status</label><select id="status-filter" name="status" defaultValue={params.status ?? ''}><option value="">Submitted and later</option><option value="SUBMITTED">Submitted</option><option value="IN_REVIEW">In review</option><option value="APPROVED">Approved</option><option value="PAUSED">Paused</option><option value="CLOSED">Closed</option></select></div>
         <div className="pilot-field"><label htmlFor="role-family-filter">Role family</label><input id="role-family-filter" name="roleFamily" defaultValue={params.roleFamily ?? ''} /></div>
@@ -40,7 +41,7 @@ export default async function OpsRolesPage({ searchParams }: { searchParams: Pro
             <thead><tr><th>Role</th><th>Organization</th><th>Role family</th><th>Status</th><th>Submitted</th><th><span className="visually-hidden">Open</span></th></tr></thead>
             <tbody>
               {result.value.map((role) => (
-                <tr key={role.id}><td><strong>{role.title}</strong></td><td>{role.organizationName}</td><td>{role.roleFamily}</td><td><span className="role-status-badge">{role.status}</span></td><td>{role.submittedAt ? role.submittedAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}</td><td><Link className="text-link" href={`/ops/roles/${role.id}`}>Open</Link></td></tr>
+                <tr key={role.id}><td><strong>{role.title}</strong></td><td>{role.organizationName}</td><td>{role.roleFamily}</td><td><span className="role-status-badge">{statusLabel(role.status)}</span></td><td>{role.submittedAt ? role.submittedAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}</td><td><Link className="text-link" href={`/ops/roles/${role.id}`}>Open</Link></td></tr>
               ))}
             </tbody>
           </table>

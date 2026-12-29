@@ -5,7 +5,7 @@ import type { KeyboardEvent } from 'react'
 import { EvidenceStatusLabels, MatchBandLabels } from '@jobcred/shared'
 import type { EvidenceStatus, MatchBand } from '@jobcred/shared'
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react'
-import { RevealHeading } from '@/components/motion/reveal-heading'
+import { EvidenceMark, type EvidenceKind } from '@/components/site/art'
 
 type ExampleEvidence = Exclude<EvidenceStatus, 'NEEDS_CORRECTION'>
 type RoleId = 'backend' | 'analyst' | 'designer'
@@ -24,6 +24,8 @@ type RoleExample = {
   niceToHave: string[]
   candidates: ExampleCandidate[]
 }
+
+const MARKS: Record<ExampleEvidence, EvidenceKind> = { SELF_REPORTED: 'self', DOCUMENT_SUPPORTED: 'document', ASSESSED: 'assessed' }
 
 const roleOrder: RoleId[] = ['backend', 'analyst', 'designer']
 const bandOrder: MatchBand[] = ['STRONG', 'PARTIAL', 'INSUFFICIENT_EVIDENCE']
@@ -168,21 +170,17 @@ export function ShortlistDemo() {
   }
 
   return (
-    <section className="shortlist-demo-section employer-band" aria-labelledby="shortlist-demo-heading">
-      <div className="employer-shell">
-        <div className="shortlist-demo-heading">
-          <span className="eyebrow"><span className="eyebrow-dot" />Interactive example</span>
-          <RevealHeading as="h2" id="shortlist-demo-heading">See how a shortlist comes together.</RevealHeading>
-        </div>
+    <section className="section section-ink" aria-labelledby="shortlist-demo-heading">
+      <div className="wrap">
+        <div className="section-head"><h2 id="shortlist-demo-heading">Change the role, watch the shortlist change</h2><p>The same three people, read against three different roles.</p></div>
 
-        <div className="shortlist-demo-tabs" role="tablist" aria-label="Example roles">
+        <div className="segmented" role="tablist" aria-label="Example roles">
           {roleOrder.map((roleId, index) => {
             const selected = activeRole === roleId
             return (
               <button
                 aria-controls="shortlist-demo-panel"
                 aria-selected={selected}
-                className={`shortlist-demo-tab${selected ? ' is-active' : ''}`}
                 id={`shortlist-demo-tab-${roleId}`}
                 key={roleId}
                 onClick={() => setActiveRole(roleId)}
@@ -236,12 +234,12 @@ export function ShortlistDemo() {
                           {candidate.matchedSkills.map((skill) => (
                             <li key={skill.name}>
                               <span>{skill.name}</span>
-                              <span className="shortlist-demo-evidence">{EvidenceStatusLabels[skill.evidence]}</span>
+                              <span className="shortlist-demo-evidence"><EvidenceMark kind={MARKS[skill.evidence]} size={16} />{EvidenceStatusLabels[skill.evidence]}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
-                      <p className="shortlist-demo-gap"><span>Needs evidence</span>{candidate.gap}</p>
+                      <p className="shortlist-demo-gap"><span>Needs evidence:</span> {candidate.gap}</p>
                     </motion.article>
                   ))}
                 </section>

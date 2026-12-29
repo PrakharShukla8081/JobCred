@@ -4,6 +4,7 @@ import { desc, inArray } from 'drizzle-orm'
 import { RetryEmailButton } from '@/components/admin/retry-email-button'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
+import { statusLabel } from '@/lib/status'
 import { ADMIN_ONLY, requireRole } from '@/server/auth-guard'
 
 export const metadata: Metadata = { title: 'Email delivery | JobCred', robots: { index: false, follow: false } }
@@ -24,7 +25,7 @@ export default async function NotificationsPage() {
         <p>Sign-in, verification and invitation emails are not listed here. People can request those again themselves.</p>
         {rows.length === 0 ? <p>No delivery problems.</p> : (
           <ul>{rows.map((row) => (
-            <li key={row.id}>{row.template} ({row.templateVersion}) · {row.status} · {row.error ?? 'no result yet'} · {row.createdAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}{row.jobRequirementId && <RetryEmailButton id={row.id} />}</li>
+            <li key={row.id}><strong>{row.template === 'sharing-request' ? 'Sharing request to a candidate' : 'Shortlist ready, to an employer'}</strong><p>{statusLabel(row.status)}: {row.error ?? 'no result yet'}, {row.createdAt.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>{row.jobRequirementId && <RetryEmailButton id={row.id} />}</li>
           ))}</ul>
         )}
       </div>

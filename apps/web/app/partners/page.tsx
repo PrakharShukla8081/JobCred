@@ -1,11 +1,9 @@
-import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, FileCheck2, ShieldCheck, Sparkles, UserRoundCheck } from 'lucide-react'
-import { JcMonogram } from '@/components/brand/jc-monogram'
 import { PartnershipInquiryForm } from '@/components/partners/partnership-inquiry-form'
-import { RevealHeading } from '@/components/motion/reveal-heading'
-import { Spotlight } from '@/components/motion/spotlight'
 import { SiteHeader } from '@/components/site-header'
+import { PartnerArt } from '@/components/site/art'
+import { PageHero, SectionHead } from '@/components/site/page-parts'
 import { createPageMetadata } from '@/lib/seo'
+import Link from 'next/link'
 
 export const metadata = createPageMetadata(
   'Partners | JobCred',
@@ -14,130 +12,43 @@ export const metadata = createPageMetadata(
 )
 
 const partnerTypes = [
-  {
-    title: 'Learning platforms',
-    description: 'Organizations helping people build skills and access learning opportunities.',
-    icon: Sparkles,
-  },
-  {
-    title: 'Assessment providers',
-    description: 'Organizations creating structured ways to understand skills and capabilities.',
-    icon: FileCheck2,
-  },
-  {
-    title: 'Training organizations',
-    description: 'Teams supporting practical learning and skills development.',
-    icon: UserRoundCheck,
-  },
-  {
-    title: 'HR technology companies',
-    description: 'Technology teams working on thoughtful, people-centered talent processes.',
-    icon: ShieldCheck,
-  },
-]
+  ['Learning platforms', 'Helping people build skills and find learning opportunities.'],
+  ['Assessment providers', 'Creating structured ways to understand skills and capabilities.'],
+  ['Training organizations', 'Supporting practical learning and skills development.'],
+  ['HR technology companies', 'Building thoughtful, people-centered talent processes.'],
+] as const
 
-const partnershipPrinciples = [
-  {
-    title: 'A shared focus on evidence',
-    description: 'Explore ways to make relevant skills and supporting context clearer in talent decisions.',
-    icon: FileCheck2,
-  },
-  {
-    title: 'People stay in the loop',
-    description: 'AI can assist with organizing information; people retain judgment and accountability.',
-    icon: UserRoundCheck,
-  },
-  {
-    title: 'Careful by design',
-    description: 'Keep candidate choice, consent, and clear expectations central to any collaboration.',
-    icon: ShieldCheck,
-  },
-]
+const principles = [
+  ['A shared focus on evidence', 'Make relevant skills and supporting context clearer in talent decisions.'],
+  ['People stay in the loop', 'AI can help organize information. People keep the judgment and the accountability.'],
+  ['Careful by design', 'Candidate choice, consent, and clear expectations stay central to any collaboration.'],
+] as const
 
 export default function PartnersPage() {
   return (
     <>
       <SiteHeader variant="partners" />
-      <main className="resources-page" id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1}>
+        <PageHero id="partners-heading" title="Bring your expertise to fairer hiring" text="We welcome conversations with organizations whose work supports skills, evidence, and people-centered talent decisions." art={<PartnerArt />}>
+          <div className="hero-actions"><Link className="button button-primary" href="#partnership-inquiry">Start a partnership inquiry</Link></div>
+        </PageHero>
 
-      <section className="resources-hero section-wrap" aria-labelledby="partners-heading">
-        <span className="eyebrow"><span className="eyebrow-dot" />Partnerships</span>
-        <h1 id="partners-heading">Bring complementary expertise to a more thoughtful world of work.</h1>
-        <p>We welcome conversations with organizations whose work supports skills, evidence, and people-centered talent decisions.</p>
-      </section>
+        <section className="section wrap" id="partners" aria-labelledby="partner-types-heading">
+          <SectionHead id="partner-types-heading" title="Who we would like to work with" />
+          <ul className="tile-grid">{partnerTypes.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ul>
+        </section>
 
-      <section className="difference-section section-wrap" id="partners" aria-labelledby="partner-types-heading">
-        <div className="section-intro">
-          <span className="eyebrow"><span className="eyebrow-dot" />Who we partner with</span>
-          <RevealHeading as="h2" id="partner-types-heading">Different expertise. Shared care.</RevealHeading>
-        </div>
-        <div className="difference-grid">
-          {partnerTypes.map((partner) => {
-            const Icon = partner.icon
-            return (
-              <article className="difference-card" key={partner.title}>
-                <div className="difference-icon"><Icon aria-hidden="true" /></div>
-                <span className="difference-kicker">Potential partners</span>
-                <h3>{partner.title}</h3>
-                <p>{partner.description}</p>
-              </article>
-            )
-          })}
-        </div>
-      </section>
+        <section className="section section-tint" aria-labelledby="why-partner-heading">
+          <div className="wrap problem-layout">
+            <SectionHead id="why-partner-heading" title="Start from shared principles" text="A partnership begins with fit, clarity, and respect for the people affected by talent decisions." />
+            <dl className="ruled-list">{principles.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+          </div>
+        </section>
 
-      <section className="evidence-section" aria-labelledby="why-partner-heading">
-        <div className="section-wrap">
-          <div className="section-intro">
-            <span className="eyebrow"><span className="eyebrow-dot" />Why partner with JobCred</span>
-            <RevealHeading as="h2" id="why-partner-heading">Start from shared principles.</RevealHeading>
-            <p>Partnership conversations begin with fit, clarity, and respect for the people affected by talent decisions.</p>
-          </div>
-          <div className="difference-grid">
-            {partnershipPrinciples.map((principle) => {
-              const Icon = principle.icon
-              return (
-                <article className="difference-card" key={principle.title}>
-                  <div className="difference-icon"><Icon aria-hidden="true" /></div>
-                  <span className="difference-kicker">Our approach</span>
-                  <h3>{principle.title}</h3>
-                  <p>{principle.description}</p>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="pilot-contact employer-band" id="partnership-inquiry" aria-labelledby="inquiry-heading">
-        <div className="employer-shell pilot-contact-layout">
-          <div className="pilot-contact-copy">
-            <span className="eyebrow"><span className="eyebrow-dot" />Start a conversation</span>
-            <RevealHeading as="h2" id="inquiry-heading">Partnership inquiry</RevealHeading>
-            <p>Tell us about your organization and the kind of collaboration you have in mind.</p>
-          </div>
-          <div className="pilot-form-card">
-            <PartnershipInquiryForm />
-          </div>
-        </div>
-      </section>
-
-      <section className="closing-section">
-        <Spotlight />
-        <div className="closing-inner section-wrap">
-          <div>
-            <span className="eyebrow eyebrow-light"><span className="eyebrow-dot" />A thoughtful next step</span>
-            <RevealHeading as="h2">Let’s explore a fit.</RevealHeading>
-            <p>Have an idea for working together? Start a partnership conversation with JobCred.</p>
-          </div>
-          <div className="closing-actions">
-            <Link className="button button-light" href="#partnership-inquiry">Discuss a partnership<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" /></Link>
-            <Link className="button button-outline-light" href="/contact">General contact<ArrowRight aria-hidden="true" /></Link>
-          </div>
-          <JcMonogram className="closing-watermark" />
-        </div>
-      </section>
-
+        <section className="section wrap form-layout" id="partnership-inquiry" aria-labelledby="inquiry-heading">
+          <SectionHead id="inquiry-heading" title="Partnership inquiry" text="Tell us about your organization and the kind of collaboration you have in mind." />
+          <div className="pilot-form-card"><PartnershipInquiryForm /></div>
+        </section>
       </main>
     </>
   )

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { submitLead } from '@/server/leads/actions'
 import type { LeadActionState } from '@/server/leads/actions'
@@ -214,7 +213,7 @@ export function ContactRequestForm() {
       )}
 
       <button className="button button-primary pilot-submit" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Submitting…' : 'Submit request'}<ArrowUpRight className="motion-arrow-up-right" aria-hidden="true" />
+        {isSubmitting ? 'Submitting…' : 'Submit request'}
       </button>
       <p className="pilot-privacy-note">Your details are used to respond to your inquiry. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
     </form>

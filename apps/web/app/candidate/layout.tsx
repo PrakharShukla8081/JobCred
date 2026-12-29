@@ -1,5 +1,5 @@
-import { WorkspaceHeader } from '@/components/workspace-header'
+import { AppShell } from '@/components/workspace/app-shell'
 
 export default function CandidateLayout({ children }: { children: React.ReactNode }) {
-  return <><WorkspaceHeader area="candidate" />{children}</>
+  return <AppShell>{children}</AppShell>
 }

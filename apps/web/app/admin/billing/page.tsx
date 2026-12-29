@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { BillingForm } from '@/components/admin/billing-form'
+import { statusLabel } from '@/lib/status'
 import { getBillingRows } from '@/server/billing'
 
 export const metadata: Metadata = { title: 'Billing | JobCred', robots: { index: false, follow: false } }
@@ -17,7 +18,7 @@ export default async function AdminBillingPage() {
       {rows.length === 0 ? <p>No submitted roles yet.</p> : (
         <ul>{rows.map((row) => (
           <li key={row.roleId}>
-            <strong>{row.title}</strong> · {row.organization} · {row.roleStatus}
+            <strong>{row.title}</strong><p>{row.organization}. Role is {statusLabel(row.roleStatus).toLowerCase()}.</p>
             <BillingForm
               roleId={row.roleId}
               feeInr={row.billing?.feeInr}

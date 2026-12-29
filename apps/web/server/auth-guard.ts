@@ -89,11 +89,8 @@ export async function requireRole(
   allowedRoles: readonly Role[],
   options?: { requireEmailVerified?: boolean },
 ): Promise<AuthorizationResult> {
-  const [{ headers }, { auth }] = await Promise.all([
-    import('next/headers'),
-    import('./auth'),
-  ])
-  const session = await auth.api.getSession({ headers: await headers() })
+  const { getSession } = await import('./session')
+  const session = await getSession()
   return evaluateAuthorization(session?.user ?? null, {
     allowedRoles,
     requireEmailVerified: options?.requireEmailVerified,

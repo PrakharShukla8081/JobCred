@@ -1,0 +1,68 @@
+/* Forms, messages and the sign-in pages */
+.pilot-form { display: grid; gap: 1.25rem; }
+.pilot-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.pilot-form-card { padding: clamp(1.4rem, 3.5vw, 2.5rem); border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift); }
+.pilot-field { display: grid; align-content: start; gap: .45rem; min-width: 0; }
+.pilot-field label { color: var(--ink); font-size: 1rem; font-weight: 680; }
+.pilot-field label span[aria-hidden='true'] { color: var(--accent); }
+.pilot-optional, .pilot-field-hint { color: var(--text-soft); font-size: .9375rem; font-weight: 500; }
+.pilot-field input, .pilot-field textarea, .pilot-field select { width: 100%; min-height: 3.1rem; padding: .7rem .95rem; border: 1.5px solid var(--field); border-radius: var(--r-field); background-color: var(--surface); color: var(--text); font: inherit; font-size: 1rem; line-height: 1.5; transition: border-color .15s ease, box-shadow .15s ease; }
+.pilot-field select { appearance: none; padding-right: 2.6rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234a5a73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+.pilot-field input:hover, .pilot-field textarea:hover, .pilot-field select:hover { border-color: var(--ink); }
+.pilot-field input:focus, .pilot-field textarea:focus, .pilot-field select:focus { border-color: var(--accent); outline: 0; box-shadow: 0 0 0 4px var(--tint-strong); }
+.pilot-field :disabled { border-color: var(--line); background-color: var(--page); color: var(--text); opacity: 1; }
+.pilot-field textarea { min-height: 7rem; resize: vertical; }
+.pilot-field [aria-invalid='true'] { border-color: var(--amber); }
+.pilot-field input[type='file'] { padding: .5rem; border-style: dashed; }
+.pilot-field input[type='file']::file-selector-button { min-height: 2.2rem; margin-right: .9rem; padding: .3rem 1rem; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font: inherit; font-size: .9375rem; font-weight: 650; cursor: pointer; }
+.pilot-field-error { color: var(--amber); font-size: .9375rem; font-weight: 600; }
+.contact-consent { display: flex; align-items: flex-start; gap: .75rem; color: var(--text); font-size: 1rem; line-height: 1.5; cursor: pointer; }
+.contact-consent input { width: 1.35rem; height: 1.35rem; min-height: 0; flex: none; margin: .1rem 0 0; accent-color: var(--accent); }
+.pilot-field > .contact-consent { font-weight: 500; }
+.pilot-form-message { margin: 0; padding: .9rem 1.1rem; border-radius: var(--r-field); font-size: 1rem; font-weight: 600; }
+.pilot-form-message-success { background: var(--tint); color: var(--ink); }
+.pilot-form-message-error { background: var(--amber-tint); color: var(--amber); }
+.pilot-submit { width: 100%; }
+.pilot-privacy-note { margin: 0; color: var(--text-soft); font-size: .9375rem; }
+.pilot-privacy-note a { text-decoration: underline; text-underline-offset: .2em; }
+.pilot-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Sign-in pages: the form beside a quiet panel */
+.auth-split { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.auth-side { display: flex; flex-direction: column; min-width: 0; }
+.auth-side > header { padding: 1.75rem clamp(1.25rem, 5vw, 4rem) 0; }
+.auth-aside { position: sticky; top: 0; height: 100dvh; padding: .75rem .75rem .75rem 0; }
+.auth-aside > div { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow: hidden; padding: clamp(2rem, 4vw, 4rem); border-radius: var(--r-stage); background: var(--ink); color: #fff; }
+.auth-aside p { max-width: 26rem; margin: 0; font-size: clamp(1.6rem, 1rem + 1.7vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.035em; }
+.auth-aside ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.auth-aside li { display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 0; border-top: 1px solid var(--ink-line); font-size: 1.25rem; font-weight: 600; }
+.auth-aside .evidence-mark { color: var(--bright); }
+.auth-aside .mark-check { stroke: var(--ink); }
+.auth-aside .evidence-mark-self { color: #a9b8ce; }
+.auth-page { display: grid; place-items: center; padding: clamp(2rem, 5vw, 4rem) clamp(1.1rem, 4vw, 3rem); }
+.auth-side .auth-page { flex: 1; }
+.auth-shell { width: min(30rem, 100%); }
+.auth-card h1 { margin: 0 0 .6rem; font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem); font-weight: 760; line-height: 1.05; letter-spacing: -.045em; }
+.auth-card h2 { margin: 2.25rem 0 .75rem; font-size: 1.35rem; letter-spacing: -.025em; }
+.auth-intro { margin: 0; color: var(--text-soft); }
+.auth-card .pilot-form { margin-top: 1.75rem; }
+.auth-links { margin: 1rem 0 0; }
+.auth-role-fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 0; padding: 0; border: 0; }
+.auth-role-fieldset legend { margin-bottom: .45rem; color: var(--ink); font-weight: 680; }
+.auth-role-fieldset label { display: flex; align-items: center; gap: .7rem; min-height: 3.4rem; padding: .7rem 1rem; border: 1.5px solid var(--field); border-radius: var(--r-field); background: var(--surface); font-weight: 650; cursor: pointer; }
+.auth-role-fieldset label:has(:checked) { border-color: var(--accent); background: var(--tint); }
+.auth-role-fieldset input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.account-details { margin: 1.5rem 0; }
+.account-details div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: .9rem 0; border-top: 1px solid var(--line); }
+.account-details dt { color: var(--text-soft); }
+.account-details dd { margin: 0; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.auth-card ul code { font-family: var(--font-mono), monospace; font-size: 1.05rem; letter-spacing: .04em; }
+
+@media (max-width: 960px) {
+  .auth-split { grid-template-columns: minmax(0, 1fr); }
+  .auth-aside { display: none; }
+}
+@media (max-width: 560px) {
+  .pilot-form-grid, .auth-role-fieldset { grid-template-columns: minmax(0, 1fr); }
+  .account-details div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

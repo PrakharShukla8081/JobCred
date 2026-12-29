@@ -5,6 +5,7 @@ import { asc, eq } from 'drizzle-orm'
 import { RequestStatusForm } from '@/components/privacy/request-status-form'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
+import { statusLabel } from '@/lib/status'
 import { ADMIN_ONLY, requireRole } from '@/server/auth-guard'
 import { nextRequestStatuses } from '@/server/privacy-policy'
 
@@ -31,7 +32,7 @@ export default async function AdminRequestsPage() {
       {requests.length === 0 ? <p>No requests yet.</p> : (
         <ul>{requests.map(({ request, email }) => (
           <li key={request.id}>
-            <strong>{request.type}</strong> · {request.status} · {email} · {request.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}
+            <strong>{statusLabel(request.type)}</strong> <span className="role-status-badge">{statusLabel(request.status)}</span><p>{email}, {request.createdAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
             <p>{request.details}</p>
             {request.resolutionNote && <p>Note: {request.resolutionNote}</p>}
             {nextRequestStatuses(request.status).length > 0 && <RequestStatusForm requestId={request.id} nextStatuses={nextRequestStatuses(request.status)} />}

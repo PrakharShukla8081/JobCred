@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-export function CvUpload() {
+export function CvUpload({ hasCv }: { hasCv: boolean }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -32,12 +32,12 @@ export function CvUpload() {
   return (
     <form className="pilot-form" action={upload}>
       <div className="pilot-field">
-        <label htmlFor="cv">CV (PDF or DOCX, up to 4 MB)</label>
+        <label htmlFor="cv">PDF or DOCX, up to 4 MB</label>
         <input id="cv" name="cv" type="file" accept=".pdf,.docx" required />
       </div>
       <button className="button button-primary pilot-submit" type="submit" disabled={busy}>{busy ? 'Uploading…' : 'Upload CV'}</button>
-      <p className="auth-links"><a className="text-link" href="/api/candidate/cv">Download my latest CV</a></p>
-      {message && <p role="status">{message}</p>}
+      {message && <p className="pilot-form-message pilot-form-message-success" role="status">{message}</p>}
+      {hasCv && <a className="text-link" href="/api/candidate/cv">Download my latest CV</a>}
     </form>
   )
 }

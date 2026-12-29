@@ -72,8 +72,7 @@ export default async function AcceptInvitationPage({ searchParams }: { searchPar
     <main className="auth-page" id="main-content" tabIndex={-1}>
       <section className="auth-shell">
         <div className="auth-card">
-          <span className="eyebrow"><span className="eyebrow-dot" />Organization invitation</span>
-          <h1>Accept invitation.</h1>
+          <h1>Accept invitation</h1>
           <p className="auth-intro">Joining with the role {invitation.role}.</p>
           <AcceptInvitationButton invitationId={invitation.id} />
         </div>
@@ -87,7 +86,6 @@ function InvitationState({ title, message }: { title: string; message: string })
     <main className="auth-page" id="main-content" tabIndex={-1}>
       <section className="auth-shell">
         <div className="auth-card">
-          <span className="eyebrow"><span className="eyebrow-dot" />Organization invitation</span>
           <h1>{title}</h1>
           <p className="pilot-form-message pilot-form-message-error" role="alert">{message}</p>
         </div>

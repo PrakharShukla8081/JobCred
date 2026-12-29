@@ -251,6 +251,29 @@ Hosting: Vercel aur Neon. Neon project ki `main` branch production hai, `dev` sc
 
 Baaki (bahar ki cheezein ya faisla chahiye): Resend account, private bucket, malware scan service, job queue service, asli AI provider, assessment scope, legal text, retention, anonymous preview.
 
+## 7.9 Redesign (29 December)
+
+| Kya | Kahan |
+| --- | --- |
+| Naya design system: Manrope font, naye tokens, teen colour themes (default navy + teal, navy + coral, green + lime) | `app/globals.css`, `lib/themes.ts` |
+| Footer mein "Colours" se theme badalti hai, choice browser mein save | `components/site/theme-picker.tsx` |
+| Naya header, mobile menu, footer | `components/site-header.tsx`, `components/site/site-menu.tsx`, `components/site-footer.tsx` |
+| Home hero: candidate record jo 4 step mein claim se share tak jata hai | `components/home-hero.tsx` |
+| Apne banaye SVG graphics, evidence ke teen marks | `components/site/art.tsx` |
+| Saare public pages naye layout mein | `app/*`, `app/styles/site.css` |
+| Login pages split layout | `components/auth/auth-frame.tsx`, `app/styles/forms.css` |
+| Candidate, employer, ops, admin ka ek hi sidebar aur mobile menu | `components/workspace/`, `app/styles/workspace.css` |
+| Candidate dashboard: profile sections, CV, skills, sharing ki sthiti | `app/candidate/page.tsx` |
+| Database codes ki jagah saaf shabd (IN_REVIEW -> In review) | `lib/status.ts` |
+
+Database, permissions, consent aur APIs nahi badle. Koi nayi migration nahi.
+
+Ab use nahi hoti (hatayi ja sakti hain): `app/fonts/inter-*`, `components/brand/jc-monogram.tsx`, `components/header-motion.tsx`, `components/motion-effects.tsx`, `components/motion/`, `components/site-header-navigation.tsx`, `components/workspace-header.tsx`, `lib/gsap.ts`.
+
+Check hua: lint, typecheck, 120 tests, production build; poora flow 118 checks; saare pages 1280, 768, 390 px par bina side scroll ke; axe accessibility scan (WCAG 2.1 A/AA) teeno themes mein. Nahi hua: asli phone, Safari/Firefox, screen reader.
+
+Client se confirm karo: final theme (uske baad picker hata sakte hain), logo mark.
+
 ## Agla step
 
 1. User ka testing guide ke hisaab se testing.

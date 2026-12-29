@@ -55,7 +55,8 @@ Hybrid: skill normalization -> rule-based match (mandatory vs preferred, experie
 
 ## Design system
 Colors: Midnight navy #10213B, Growth teal #0C988C, Cloud blue #E8F2FF, Soft neutral #F5F7FA.
-Font: Inter (or Manrope). Spacious layouts, structured cards, restrained gradients, clear hierarchy.
+Font: Manrope (self-hosted). Spacious layouts, clear hierarchy, restrained gradients.
+Styles: tokens and the three colour themes are in `apps/web/app/globals.css`; website, forms and signed-in styles are in `apps/web/app/styles/`. Use the tokens, never fixed colours, so every theme keeps working. Signed-in pages share `components/workspace/app-shell.tsx`.
 Avoid: robot imagery, clutter, heavy gradients, exaggerated claims, anything that looks like a recruitment agency.
 Accessibility: WCAG 2.1 AA, visible focus, labelled forms, good contrast. SEO: metadata, semantic HTML, sitemap.
 CTAs: Employers = "Discuss a Hiring Pilot". Candidates = "Explore Career Development".

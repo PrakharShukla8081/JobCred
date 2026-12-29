@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { EmployerRoleForm } from '@/components/employers/role-form'
+import { statusLabel } from '@/lib/status'
 import { hasShortlistReport } from '@/server/report'
 import { getOrganizationRole } from '@/server/roles/operations'
 
@@ -15,9 +16,9 @@ export default async function EmployerRolePage({ params }: { params: Promise<{ i
   if (!result.ok) {
     if (result.error === 'UNAUTHENTICATED') redirect(`/sign-in?redirect=${encodeURIComponent(`/employer/roles/${id}`)}`)
     if (result.error === 'NO_MEMBERSHIP') {
-      return <main className="auth-page" id="main-content" tabIndex={-1}><section className="auth-shell"><div className="auth-card"><h1>Organization pending.</h1><p className="pilot-form-message pilot-form-message-error" role="status">You do not have an active organization membership yet.</p></div></section></main>
+      return <main className="auth-page" id="main-content" tabIndex={-1}><section className="auth-shell"><div className="auth-card"><h1>Organization pending</h1><p className="pilot-form-message pilot-form-message-error" role="status">You do not have an active organization membership yet.</p></div></section></main>
     }
-    return <main className="auth-page" id="main-content" tabIndex={-1}><section className="auth-shell"><div className="auth-card"><h1>{result.error === 'NOT_FOUND' ? 'Role unavailable.' : 'Access denied.'}</h1><p className="pilot-form-message pilot-form-message-error" role="alert">{result.error === 'NOT_FOUND' ? 'This role could not be found.' : 'You do not have permission to view this role.'}</p></div></section></main>
+    return <main className="auth-page" id="main-content" tabIndex={-1}><section className="auth-shell"><div className="auth-card"><h1>{result.error === 'NOT_FOUND' ? 'Role unavailable' : 'Access denied'}</h1><p className="pilot-form-message pilot-form-message-error" role="alert">{result.error === 'NOT_FOUND' ? 'This role could not be found.' : 'You do not have permission to view this role.'}</p></div></section></main>
   }
 
   const role = result.value
@@ -29,8 +30,8 @@ export default async function EmployerRolePage({ params }: { params: Promise<{ i
   return (
     <main className="auth-page employer-role-page" id="main-content" tabIndex={-1}>
       <section className="employer-role-shell">
-        <span className="eyebrow"><span className="eyebrow-dot" />Employer workspace</span>
-        <div className="employer-role-title-row"><h1>{role.status === 'DRAFT' ? 'Edit role.' : 'Role details.'}</h1><span className="role-status-badge">{role.status}</span></div>
+        
+        <div className="employer-role-title-row"><h1>{role.status === 'DRAFT' ? 'Edit role' : 'Role details'}</h1><span className="role-status-badge">{statusLabel(role.status)}</span></div>
         {reportReady && <p><Link className="button button-primary" href={`/employer/roles/${role.id}/report`} prefetch={false}>View shortlist report</Link></p>}
         <div className="pilot-form-card">
           <EmployerRoleForm roleId={role.id} readOnly={role.status !== 'DRAFT'} initial={{

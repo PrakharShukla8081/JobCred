@@ -1,4 +1,6 @@
 import { ResourceLibrary } from '@/components/resources/resource-library'
+import { LibraryArt } from '@/components/site/art'
+import { PageHero } from '@/components/site/page-parts'
 import { SiteHeader } from '@/components/site-header'
 import { cms } from '@/lib/cms'
 import { createPageMetadata } from '@/lib/seo'
@@ -16,15 +18,11 @@ export default async function ResourcesPage() {
   return (
     <>
       <SiteHeader variant="resources" />
-      <main id="main-content" className="resources-page" tabIndex={-1}>
-      <section className="resources-hero section-wrap" aria-labelledby="resources-heading">
-        <span className="eyebrow"><span className="eyebrow-dot" />The JobCred resource hub</span>
-        <h1 id="resources-heading">Ideas for a more thoughtful world of work.</h1>
-        <p>Practical perspectives for hiring with care, building skills, and navigating what comes next.</p>
-      </section>
-      <section className="resources-content section-wrap" aria-label="Browse resources">
-        <ResourceLibrary entries={publishedResources} />
-      </section>
+      <main id="main-content" tabIndex={-1}>
+        <PageHero id="resources-heading" title="Ideas for a more thoughtful world of work" text="Practical perspectives for hiring with care, building skills, and navigating what comes next." art={<LibraryArt />} />
+        <section className="section wrap" aria-label="Browse resources">
+          <ResourceLibrary entries={publishedResources} />
+        </section>
       </main>
     </>
   )

@@ -1,3 +1,5 @@
+import { EvidenceMark } from '@/components/site/art'
+import { requirementLabel } from '@/lib/status'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -21,7 +23,7 @@ export default async function ShortlistReportPage({ params }: { params: Promise<
     return (
       <main className="auth-page" id="main-content" tabIndex={-1}>
         <section className="auth-shell"><div className="auth-card">
-          <h1>Report unavailable.</h1>
+          <h1>Report unavailable</h1>
           <p>{report.error === 'NOT_READY' ? 'There is no approved shortlist for this role yet.' : 'You do not have access to this report.'}</p>
           <p><Link className="text-link" href="/employer/roles">Back to my roles</Link></p>
         </div></section>
@@ -45,14 +47,18 @@ export default async function ShortlistReportPage({ params }: { params: Promise<
 
         {report.candidates.map((candidate) => (
           <section className="shortlist-candidate" key={candidate.id} aria-labelledby={`candidate-${candidate.id}`}>
-            <h2 id={`candidate-${candidate.id}`}>{candidate.name}</h2>
-            <p>{candidate.email}</p>
-            {candidate.headline && <p>{candidate.headline}</p>}
-            <p><strong>{candidate.band}</strong></p>
+            <div className="report-candidate-top">
+              <div>
+                <h2 id={`candidate-${candidate.id}`}>{candidate.name}</h2>
+                {candidate.headline && <p>{candidate.headline}</p>}
+                <p>{candidate.email}</p>
+              </div>
+              <strong className="role-status-badge">{candidate.band}</strong>
+            </div>
             <table>
               <thead><tr><th scope="col">Skill</th><th scope="col">Requirement</th><th scope="col">Evidence</th></tr></thead>
               <tbody>{candidate.skills.map((skill) => (
-                <tr key={skill.name}><th scope="row">{skill.name}</th><td>{skill.type}</td><td>{REPORT_RESULT_LABELS[skill.result] ?? skill.result}</td></tr>
+                <tr key={skill.name}><th scope="row">{skill.name}</th><td>{requirementLabel(skill.type)}</td><td><span className="evidence-cell"><EvidenceMark kind={skill.result === 'SUPPORTED' ? 'document' : 'self'} />{REPORT_RESULT_LABELS[skill.result] ?? skill.result}</span></td></tr>
               ))}</tbody>
             </table>
             <h3>Reviewer summary ({day(candidate.reviewedAt)})</h3>
