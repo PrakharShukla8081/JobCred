@@ -29,7 +29,9 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
     const result = await authClient.signIn.email({ email: values.email, password: values.password, callbackURL: destination })
     if (result.error) {
       setStatus('error')
-      setMessage(result.error.code === 'EMAIL_NOT_VERIFIED' ? 'Verify your email before signing in.' : 'Sign-in failed. Check your details and try again.')
+      setMessage(result.error.status === 429
+        ? 'Too many attempts. Wait 15 minutes and try again.'
+        : result.error.code === 'EMAIL_NOT_VERIFIED' ? 'Verify your email before signing in.' : 'Sign-in failed. Check your details and try again.')
       return
     }
     // The password was right but there is no session until the second step passes.

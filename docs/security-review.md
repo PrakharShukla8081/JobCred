@@ -65,6 +65,12 @@ Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3,
 - CV download `attachment`, `no-store`, `nosniff` ke saath; storage key validate hoti hai.
 - Audit metadata sensitive keys aur email redact karta hai.
 
+## 29 December (7.6)
+
+- IP header badal kar sign-in limit bypass ho sakti thi (doosre session ki report). Code: har email ke hisaab se limit (`server/account-limit.ts`). Run nahi hua. Hosting tay hone par trusted proxy IP header bhi set karo.
+- `Origin: null` se CV upload par 500. Code fix, `server/same-origin.ts`.
+- Dependency warnings: khuli hain, `pnpm audit --prod` se dekho.
+
 ## Fix ka order
 
 1. 7.3a: S1, S2, S3, S8 (bina migration).

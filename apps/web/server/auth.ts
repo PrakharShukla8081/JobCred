@@ -2,13 +2,16 @@ import { randomUUID } from 'node:crypto'
 import { PROCESSING_NOTICE_VERSION } from '@jobcred/shared'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { organization, twoFactor } from 'better-auth/plugins'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 import { authEmailSender } from './email'
 import { assertProcessingConsent, canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
+import { accountLimitFor } from './account-limit'
 import { writeAuditEvent } from './audit'
+import { isOverLimit } from './leads/rate-limit'
 import { mfaAuditAction } from './mfa-policy'
 
 export const auth = betterAuth({
@@ -53,6 +56,14 @@ export const auth = betterAuth({
         input: false,
       },
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const limit = accountLimitFor(ctx.path, (ctx.body as { email?: unknown } | undefined)?.email)
+      if (limit && await isOverLimit(limit.key, limit.max, limit.window)) {
+        throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many attempts. Try again later.' })
+      }
+    }),
   },
   databaseHooks: {
     user: {

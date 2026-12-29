@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 27 December 2026, after step 7.5 (S6, staff MFA). This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 27 December 2026, after step 7.6 (29 December: CSS restore script, security and traffic fixes). This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -172,6 +172,18 @@ Stack: pnpm monorepo, Next.js 16.4.6 (`apps/web`), TypeScript, Drizzle, PostgreS
 `.github/workflows/ci.yml` pull request aur `main` par push hone pe lint, typecheck, test aur build chalata hai. Naya kaam pehle alag branch par push karke PR banao; CI green ho tab merge. CI database migration aur browser test nahi karta.
 
 28 December: 7.5 mein backup codes `encrypted` explicitly set kiye aur password check karne wale baaki two-factor endpoints par rate limit lagaya. Bina packages ke TypeScript check (purane code se compare) mein naye errors sirf missing libraries wale dikhe; ye asli typecheck nahi hai.
+
+## 7.6 (29 December)
+
+Doosre Claude session ki report (user ne paste ki, maine khud verify nahi ki): 7.5 code par lint, typecheck, 105 tests aur build pass; migrations 0000-0016 lag gayi; poora browser flow chala. Us session ke fixes user tak nahi pahunche.
+
+- `app/globals.css` ki website wali styles overwrite ho gayi thin (pehli zip mein bhi). Wapas laane ke liye `node scripts/restore-css.mjs`. `app/globals-css.test.ts` tab tak fail hoga.
+- Sign in (10), password reset (3), verification email (3) par har email ke hisaab se 15 minute ki limit. Jise email pata ho woh us account ko 15 minute rok sakta hai.
+- CV upload par `Origin: null` aur kharab form data ab 500 nahi dete.
+- Database pool: default 10, 10 second connection timeout, idle error handle. `app/error.tsx` joda.
+- Is step ka code project mein run nahi hua.
+
+Baaki: app restore CSS ke saath dekhna; rate limit browser test; load test (500 users par session API ka jawab record nahi hua, wajah pata nahi); `pnpm audit --prod` (shadcn wali warnings); logged-in pages par baar-baar session read.
 
 ## Agla step
 

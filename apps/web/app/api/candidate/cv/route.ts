@@ -7,12 +7,12 @@ import { writeAuditEvent } from '@/server/audit'
 import { ensureCandidate, loadSelf } from '@/server/candidates-self'
 import { CV_TYPES, MAX_CV_BYTES, MAX_CV_UPLOADS_PER_DAY, detectCvType } from '@/server/cv-file'
 import { getCv, putCv } from '@/server/cv-storage'
+import { isSameOrigin } from '@/server/same-origin'
 
 const fail = (error: string, status: number) => Response.json({ error }, { status })
 
 export async function POST(request: Request) {
-  const origin = request.headers.get('origin')
-  if (!origin || new URL(origin).host !== request.headers.get('host')) return fail('FORBIDDEN', 403)
+  if (!isSameOrigin(request.headers.get('origin'), request.headers.get('host'))) return fail('FORBIDDEN', 403)
 
   const self = await loadSelf()
   if (!self.ok) return fail(self.error, 403)
@@ -28,7 +28,8 @@ export async function POST(request: Request) {
   const declared = Number(request.headers.get('content-length'))
   if (!declared || declared > MAX_CV_BYTES + 100_000) return fail('TOO_LARGE', 413)
 
-  const file = (await request.formData()).get('cv')
+  const form = await request.formData().catch(() => null)
+  const file = form?.get('cv')
   if (!(file instanceof File)) return fail('INVALID_FILE', 400)
   const bytes = Buffer.from(await file.arrayBuffer())
   const type = detectCvType(file.name, bytes)
