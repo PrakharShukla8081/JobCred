@@ -15,6 +15,15 @@ import { getCv } from './cv-storage'
 import { extractCvText } from './cv-text'
 
 const STALE_MS = 2 * 60 * 1000
+const PARSE_TIMEOUT_MS = 30 * 1000
+
+function withTimeout<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Parsing took too long.')), PARSE_TIMEOUT_MS)
+  })
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer))
+}
 
 async function latestDocument(candidateId: string) {
   const [document] = await db.select().from(schema.candidateDocument)
@@ -28,7 +37,7 @@ async function latestDocument(candidateId: string) {
 async function runParse(parseId: string, userId: string, storageKey: string, mimeType: string) {
   let outcome: { status: 'DONE' | 'FAILED'; result: unknown }
   try {
-    const parsed = parseCvText(await extractCvText(await getCv(storageKey), mimeType))
+    const parsed = parseCvText(await withTimeout(getCv(storageKey).then((bytes) => extractCvText(bytes, mimeType))))
     const found = Object.values(parsed).some((items) => items.length > 0)
     outcome = found ? { status: 'DONE', result: parsed } : { status: 'FAILED', result: null }
   } catch {

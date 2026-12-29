@@ -26,10 +26,19 @@ Do not run SQL or migration commands until the backup is confirmed.
 
 Drizzle migration state is stored in the `__drizzle_migrations` table. Existing pushed databases do not normally have this table. Baseline only the old migration tags that the database already contains.
 
-Use the migration tool or a hosting-console transaction to insert the migration entries corresponding to:
+With `DATABASE_URL` pointing at the database to prepare, from the repo root:
+
+```sh
+pnpm db:baseline
+pnpm db:baseline --apply
+```
+
+The first command only checks and prints the host, the database name and the lead count. The second writes the history entries for:
 
 - `0000_lush_mephisto`
-- `0001_lovely_mantis`
+- `0001_lovely_mantis` (skipped when the `candidate_interest` lead type is missing, so that it runs normally)
+
+It stops without changing anything if the `leads` table differs, if newer tables exist, or if a history already exists.
 
 Do not execute either SQL file. The baseline entry must represent that the schema created by those files already exists. If the database was created by a different push sequence or has missing lead columns, stop and reconcile manually before continuing.
 

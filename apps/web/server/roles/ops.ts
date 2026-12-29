@@ -1,7 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { and, eq, ne } from 'drizzle-orm'
+import { and, desc, eq, ne } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
@@ -52,18 +52,12 @@ export async function listOpsRoleQueue(filtersInput: unknown = {}): Promise<OpsR
     where = and(where, eq(schema.jobRequirement.organizationId, parsed.data.organizationId))
   }
 
-  const roles = await db.query.jobRequirement.findMany({
-    where,
-    orderBy: (table, { desc }) => [desc(table.submittedAt), desc(table.createdAt), desc(table.id)],
-  })
-
-  const items: OpsRoleQueueItem[] = []
-  for (const role of roles) {
-    const organization = await db.query.organization.findFirst({
-      where: eq(schema.organization.id, role.organizationId),
-    })
-    items.push({ ...role, organizationName: organization?.name ?? 'Organization unavailable' })
-  }
+  const rows = await db.select({ role: schema.jobRequirement, organizationName: schema.organization.name })
+    .from(schema.jobRequirement)
+    .innerJoin(schema.organization, eq(schema.jobRequirement.organizationId, schema.organization.id))
+    .where(where)
+    .orderBy(desc(schema.jobRequirement.submittedAt), desc(schema.jobRequirement.createdAt), desc(schema.jobRequirement.id))
+  const items: OpsRoleQueueItem[] = rows.map(({ role, organizationName }) => ({ ...role, organizationName }))
 
   return { ok: true, value: items }
 }

@@ -10,6 +10,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @jobcred/web test",
     "db:migrate": "pnpm --filter @jobcred/web db:migrate",
+    "db:baseline": "pnpm --filter @jobcred/web db:baseline",
     "auth:promote-admin": "pnpm --filter @jobcred/web exec node scripts/promote-admin.mjs"
   }
 }

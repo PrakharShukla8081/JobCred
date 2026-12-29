@@ -31,7 +31,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
       setStatus('error')
       setMessage(result.error.status === 429
         ? 'Too many attempts. Wait 15 minutes and try again.'
-        : result.error.code === 'EMAIL_NOT_VERIFIED' ? 'Verify your email before signing in.' : 'Sign-in failed. Check your details and try again.')
+        : result.error.code === 'EMAIL_NOT_VERIFIED' ? 'Verify your email before signing in. We have sent a new link.' : 'Sign-in failed. Check your details and try again.')
       return
     }
     // The password was right but there is no session until the second step passes.
@@ -54,7 +54,7 @@ export function SignInForm({ redirectTo }: { redirectTo?: string }) {
         <button className="button button-primary pilot-submit" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p className="auth-links"><Link className="text-link" href="/forgot-password">Forgot password?</Link></p>
-      <p className="auth-links">New to JobCred? <Link className="text-link" href="/sign-up">Create an account</Link></p>
+      <p className="auth-links">New to JobCred? <Link className="text-link" href={redirectTo ? `/sign-up?redirect=${encodeURIComponent(getSafeInternalRedirect(redirectTo))}` : '/sign-up'}>Create an account</Link></p>
     </div>
   )
 }

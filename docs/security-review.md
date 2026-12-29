@@ -79,6 +79,14 @@ Report 7.3 mein bani. **Fixed in 7.3a (run karke verify nahi hua):** S1, S2, S3,
 - `pnpm audit --prod`: critical aur high warnings sirf `shadcn` package se the, jo ab dev dependency hai. `semver` ki moderate warnings baaki.
 - CSP Report-Only: browser mein sirf Zod ka `unsafe-eval` check dikha. Zod iske bina bhi chalta hai.
 
+## 29 December (7.8)
+
+- S9 fixed: poori Content-Security-Policy enforce hai. Production build ke pages browser mein bina violation ke chale.
+- S2: employer team ke invite, cancel aur remove JobCred ke apne code se hote hain, role check aur audit ke saath. Owner ko koi nahi hata sakta.
+- Email retry bhejne se pehle dobara dekhta hai ki consent ya membership abhi hai ya nahi.
+- CV parsing par 30 second ki limit. CPU mein atka hua parser phir bhi function ki apni time limit tak chal sakta hai.
+- Vercel `X-Forwarded-For` khud set karta hai; dusri hosting par trusted proxy header check karo.
+
 ## Fix ka order
 
 1. 7.3a: S1, S2, S3, S8 (bina migration).

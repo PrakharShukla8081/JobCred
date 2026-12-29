@@ -15,7 +15,7 @@ export default async function AdminLeadsPage() {
   return (
     <section className="admin-empty-card" aria-labelledby="leads-heading">
       <h1 id="leads-heading">Leads</h1>
-      <p>The newest 100 website requests. No email is sent when a new one arrives.</p>
+      <p>The newest 100 website requests. An email alert is sent only when LEADS_NOTIFY_EMAIL is set.</p>
       {leads.length === 0 ? <p>No leads yet.</p> : (
         <ul>{leads.map((lead) => (
           <li key={lead.id}>

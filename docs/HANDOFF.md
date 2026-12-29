@@ -1,6 +1,6 @@
 # JobCred handoff
 
-Last update: 29 December 2026, after step 7.7 (bug fixes and browser verification). Neeche "7.7" section sabse naya hai; purane sections se farak ho to use maano. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
+Last update: 29 December 2026, after step 7.8. Neeche "7.8" section sabse naya hai; purane sections se farak ho to use maano. This file is the current status. Where it differs from the older PDF sections or `CLAUDE.md`, ask the user; for build status, this file wins.
 
 ## START HERE: naye Claude ya AI ke liye
 
@@ -227,12 +227,33 @@ Baaki: app restore CSS ke saath dekhna; rate limit browser test; load test (500 
 - `PENDING_APPROVAL` organization kaam kar sakti hai; sirf `SUSPENDED` band hoti hai.
 - Role family: Backend, DevOps / Cloud, Other. Hiring volume: 1, 2 to 5, 6 to 10, More than 10.
 
+## 7.8 (29 December)
+
+| Kya | Kyun |
+| --- | --- |
+| `/employer/team`: owner/admin invite kare, cancel kare, member hataye | FR-002; pehle employer mein sirf ek hi banda aa sakta tha |
+| Ek employer account ek hi organization mein | Pages ek hi membership padhte hain |
+| Invitation se sign up karne par wapas invitation par lautna | Pehle link dobara kholna padta tha |
+| Verification link hamesha result page par khule | Sign-in se mila link chupchaap sign-in par bhej deta tha |
+| Sign up par existing account ka saaf message | Doosri baar sign up se password nahi badalta |
+| Candidate, employer, account pages par header aur sign out | Navigation nahi tha |
+| Failed email "Send again", migration `0018` | FR-015 |
+| `LEADS_NOTIFY_EMAIL` | Naye lead ka alert, bina personal data |
+| CV limit 4 MB, parsing 30 second | Vercel request limit 4.5 MB |
+| CSP enforce | S9 |
+| `/api/health` | Uptime monitor |
+| `pnpm db:baseline` | `db:push` se bane production database ko migrate karne layak banata hai |
+| `docs/ops/promote-admin.sql` | Hosted database par pehla admin |
+
+Check hua: lint, typecheck, 119 tests, build, migrations 0000-0018, Chromium mein 78 checks (dev) aur production build ke checks. `db:baseline` ek pushed-jaise local database par chala: lead bacha, schema naye database jaisa. Neon par nahi chala.
+
+Hosting: Vercel aur Neon. Neon project ki `main` branch production hai, `dev` schema-only copy. User ka test database `dev` branch mein `jobcred_test` hai.
+
+Baaki (bahar ki cheezein ya faisla chahiye): Resend account, private bucket, malware scan service, job queue service, asli AI provider, assessment scope, legal text, retention, anonymous preview.
+
 ## Agla step
 
-1. Hosting tay karo, phir client IP header, private bucket aur Resend set karo.
-2. Staff MFA on karo ("MFA (7.5)" dekho).
-3. CV parsing aur email retry ke liye job queue, malware scan.
+1. User ka testing guide ke hisaab se testing.
+2. Production: `dev` branch ke `neondb` par `db:baseline` aur `db:migrate` ki rehearsal, phir backup ke baad `main` par, phir hi merge.
+3. CV parsing ke liye job queue, malware scan.
 4. Client/lawyer: consent notice, privacy policy, terms, retention, assessment scope (Phase 5).
-5. CSP enforce karo.
-
-Note: platform ADMIN member nahi hota, isliye `createOrganizationInvitation` ka admin wala raasta (`auth.api.createInvitation`) shayad fail ho; abhi koi screen ise use nahi karti. Confirm nahi.

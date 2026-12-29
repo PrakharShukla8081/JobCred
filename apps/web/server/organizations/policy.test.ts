@@ -6,7 +6,8 @@ import {
   normalizeEmail,
   validateOrganizationRole,
   validateOrganizationStatus, invitationAccountAction,
-  canInviteRole,
+  canManageTeam,
+  canRemoveMember,
 } from './policy'
 
 describe('organization role and status validation', () => {
@@ -82,11 +83,19 @@ describe('invitation account type', () => {
   })
 })
 
-describe('owner invitations', () => {
-  it('can come only from an owner or a platform admin', () => {
-    expect(canInviteRole('admin', false, 'owner')).toBe(false)
-    expect(canInviteRole('owner', false, 'owner')).toBe(true)
-    expect(canInviteRole(null, true, 'owner')).toBe(true)
-    expect(canInviteRole('admin', false, 'member')).toBe(true)
+describe('employer team', () => {
+  it('is managed by owners and organization admins only', () => {
+    expect(canManageTeam('owner')).toBe(true)
+    expect(canManageTeam('admin')).toBe(true)
+    expect(canManageTeam('member')).toBe(false)
+  })
+
+  it('never removes an owner, and only the owner removes an admin', () => {
+    expect(canRemoveMember('owner', 'owner')).toBe(false)
+    expect(canRemoveMember('admin', 'owner')).toBe(false)
+    expect(canRemoveMember('owner', 'admin')).toBe(true)
+    expect(canRemoveMember('admin', 'admin')).toBe(false)
+    expect(canRemoveMember('admin', 'member')).toBe(true)
+    expect(canRemoveMember('member', 'member')).toBe(false)
   })
 })

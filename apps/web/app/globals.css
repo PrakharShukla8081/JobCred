@@ -792,6 +792,8 @@ a.admin-stat:hover { border-color: var(--teal); }
 .report-page header { display: grid; justify-items: start; gap: 14px; margin-top: 16px; }
 .report-page header h1 { margin: 0; }
 .shortlist-candidate table { margin-block: 12px; }
+.employer-role-shell > h1 + .admin-empty-card, .employer-role-shell > h1 + .pilot-form-card { max-width: none; margin-top: 24px; }
+.ops-header .button { white-space: nowrap; }
 .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 @media (max-width: 800px) {
   .workspace-layout { grid-template-columns: minmax(0, 1fr); }

@@ -249,6 +249,8 @@ export const notification = pgTable('notification', {
   userId: text('user_id').notNull().references(() => user.id, { onDelete: 'restrict' }),
   template: text('template').notNull(),
   templateVersion: text('template_version').notNull(),
+  // Lets an admin send a failed email again. Empty for rows written before this column existed.
+  jobRequirementId: text('job_requirement_id').references(() => jobRequirement.id, { onDelete: 'set null' }),
   status: text('status').notNull().default('PENDING'),
   error: text('error'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

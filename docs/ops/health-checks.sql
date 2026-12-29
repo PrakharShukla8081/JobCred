@@ -1,7 +1,7 @@
 -- Read-only checks. Run daily: psql "$DATABASE_URL" -f docs/ops/health-checks.sql
 \echo 'Failed or stuck emails (last 24 hours)'
 SELECT template, status, error, count(*) FROM notification
-  WHERE status <> 'SENT' AND created_at > now() - interval '24 hours'
+  WHERE status IN ('FAILED', 'PENDING') AND created_at > now() - interval '24 hours'
   GROUP BY template, status, error;
 
 \echo 'CV parsing: failed, or pending for over 10 minutes (last 24 hours)'
@@ -25,7 +25,7 @@ SELECT action, count(*) FROM audit_event
     AND created_at > now() - interval '24 hours'
   GROUP BY action;
 
-\echo 'New leads (last 24 hours). No email is sent for these.'
+\echo 'New leads (last 24 hours). An alert is sent only when LEADS_NOTIFY_EMAIL is set.'
 SELECT type, count(*) FROM leads WHERE created_at > now() - interval '24 hours' GROUP BY type;
 
 \echo 'Staff accounts without two-step sign-in'

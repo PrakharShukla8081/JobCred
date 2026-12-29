@@ -1,0 +1,2 @@
+ALTER TABLE "notification" ADD COLUMN "job_requirement_id" text;--> statement-breakpoint
+ALTER TABLE "notification" ADD CONSTRAINT "notification_job_requirement_id_job_requirement_id_fk" FOREIGN KEY ("job_requirement_id") REFERENCES "public"."job_requirement"("id") ON DELETE set null ON UPDATE no action;

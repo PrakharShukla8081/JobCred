@@ -9,6 +9,11 @@ export function CvUpload() {
   const [message, setMessage] = useState('')
 
   const upload = async (formData: FormData) => {
+    const file = formData.get('cv')
+    if (file instanceof File && file.size > 4 * 1024 * 1024) {
+      setMessage('This file is too large. Use a PDF or DOCX up to 4 MB.')
+      return
+    }
     setBusy(true)
     setMessage('')
     try {
@@ -17,7 +22,7 @@ export function CvUpload() {
       setMessage(response.ok ? 'CV uploaded.'
         : response.status === 429 ? 'Upload limit reached. Try again tomorrow.'
         : response.status === 503 ? 'CV upload is not available right now. Please try again later.'
-        : 'Upload failed. Use a PDF or DOCX up to 5 MB.')
+        : 'Upload failed. Use a PDF or DOCX up to 4 MB.')
     } catch {
       setMessage('Upload failed. Please try again.')
     }
@@ -27,7 +32,7 @@ export function CvUpload() {
   return (
     <form className="pilot-form" action={upload}>
       <div className="pilot-field">
-        <label htmlFor="cv">CV (PDF or DOCX, up to 5 MB)</label>
+        <label htmlFor="cv">CV (PDF or DOCX, up to 4 MB)</label>
         <input id="cv" name="cv" type="file" accept=".pdf,.docx" required />
       </div>
       <button className="button button-primary pilot-submit" type="submit" disabled={busy}>{busy ? 'Uploading…' : 'Upload CV'}</button>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { count, gt, inArray, ne } from 'drizzle-orm'
+import { count, gt, inArray } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
@@ -30,7 +30,7 @@ export default async function AdminPage() {
   const [[roles], [requests], [emails], [leads]] = await Promise.all([
     db.select({ total: count() }).from(schema.jobRequirement).where(inArray(schema.jobRequirement.status, ['SUBMITTED', 'IN_REVIEW'])),
     db.select({ total: count() }).from(schema.dataRequest).where(inArray(schema.dataRequest.status, ['OPEN', 'IN_PROGRESS'])),
-    db.select({ total: count() }).from(schema.notification).where(ne(schema.notification.status, 'SENT')),
+    db.select({ total: count() }).from(schema.notification).where(inArray(schema.notification.status, ['FAILED', 'PENDING'])),
     db.select({ total: count() }).from(schema.leads).where(gt(schema.leads.createdAt, weekAgo)),
   ])
   const stats = [

@@ -63,6 +63,11 @@ export default async function AcceptInvitationPage({ searchParams }: { searchPar
     return <InvitationState title="Use a different account" message="This account already has candidate or JobCred staff access, so it cannot join an organization. Ask JobCred to invite another email address." />
   }
 
+  const membership = await db.query.member.findFirst({ where: eq(schema.member.userId, session.user.id) })
+  if (membership) {
+    return <InvitationState title="Already in an organization" message="This account already belongs to an organization. Ask for the invitation to be sent to another email address." />
+  }
+
   return (
     <main className="auth-page" id="main-content" tabIndex={-1}>
       <section className="auth-shell">

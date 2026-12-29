@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { headers } from 'next/headers'
-import { and, eq, or } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gt, or } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { db } from '@/lib/db'
@@ -10,7 +10,7 @@ import * as schema from '@/lib/db/schema'
 import { auth } from '@/server/auth'
 import { authEmailSender } from '@/server/email'
 import { requireRole, requireSession } from '@/server/auth-guard'
-import { canInviteRole, evaluateInvitationEligibility, evaluateOrganizationScope, invitationAccountAction, isOrganizationRole, normalizeEmail } from './policy'
+import { canManageTeam, canRemoveMember, evaluateInvitationEligibility, invitationAccountAction, isOrganizationRole, normalizeEmail } from './policy'
 import { writeAuditEvent } from '@/server/audit'
 
 const createOrganizationSchema = z.object({
@@ -19,11 +19,7 @@ const createOrganizationSchema = z.object({
   employerEmail: z.string().trim().email().max(254),
 })
 
-const invitationSchema = z.object({
-  organizationId: z.string().trim().min(1),
-  email: z.string().trim().email().max(254),
-  role: z.enum(['owner', 'admin', 'member']),
-})
+const MAX_INVITATIONS_PER_DAY = 20
 
 export type OperationErrorCode =
   | 'FORBIDDEN'
@@ -33,6 +29,8 @@ export type OperationErrorCode =
   | 'INVITATION_NOT_ELIGIBLE'
   | 'SLUG_TAKEN'
   | 'OWNER_EXISTS'
+  | 'ALREADY_MEMBER'
+  | 'INVITATION_LIMIT'
 
 export type OrganizationOperationResult<T> =
   | { ok: true; value: T }
@@ -164,114 +162,129 @@ export async function setOrganizationStatus(input: unknown): Promise<Organizatio
   })
 }
 
-export async function createOrganizationInvitation(input: unknown): Promise<OrganizationOperationResult<{ invitationId: string }>> {
-  const parsed = invitationSchema.safeParse(input)
-  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
-
-  const guard = await requireSession()
-  if (!guard.ok) return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
-
-  const platformAdmin = guard.context.user.role === 'ADMIN'
-  let scope
-
-  if (!platformAdmin) {
-    const member = await db.query.member.findFirst({
-      where: and(
-        eq(schema.member.organizationId, parsed.data.organizationId),
-        eq(schema.member.userId, guard.context.user.id),
-      ),
-    })
-    scope = evaluateOrganizationScope({
-      organizationId: parsed.data.organizationId,
-      activeMember: member ? { organizationId: member.organizationId, userId: member.userId, role: member.role } : null,
-      allowedOrganizationRoles: ['owner', 'admin'],
-      platformRole: guard.context.user.role,
-    })
-  } else {
-    scope = evaluateOrganizationScope({
-      organizationId: parsed.data.organizationId,
-      activeMember: null,
-      allowedOrganizationRoles: [],
-      platformRole: 'ADMIN',
-      platformAdminPath: true,
-    })
-  }
-
-  if (!scope.ok) return { ok: false, error: 'FORBIDDEN' }
-  if (!canInviteRole(scope.value.organizationRole, platformAdmin, parsed.data.role)) return { ok: false, error: 'FORBIDDEN' }
-
-  const requestHeaders = await headers()
-  const invitation = await auth.api.createInvitation({
-    headers: requestHeaders,
-    body: {
-      organizationId: parsed.data.organizationId,
-      email: normalizeEmail(parsed.data.email),
-      role: parsed.data.role,
-      resend: false,
-    },
-  })
-
-  if (!invitation) return { ok: false, error: 'NOT_FOUND' }
-
-  await writeAuditEvent({
-    organizationId: parsed.data.organizationId,
-    actorUserId: guard.context.user.id,
-    actorRole: guard.context.user.role,
-    organizationRole: platformAdmin ? null : scope.value.organizationRole,
-    action: 'INVITATION_SENT',
-    entityType: 'invitation',
-    entityId: invitation.id,
-    subjectUserId: null,
-    result: 'SUCCESS',
-    metadata: { email: normalizeEmail(parsed.data.email), role: parsed.data.role, expiresInHours: 48 },
-  })
-
-  return { ok: true, value: { invitationId: invitation.id } }
+// Owners and organization admins manage their own team. Platform admins use the owner invitation above.
+async function manageableOrganization() {
+  const guard = await requireRole(['EMPLOYER'])
+  if (!guard.ok) return { ok: false as const, error: guard.error }
+  const membership = await db.query.member.findFirst({ where: eq(schema.member.userId, guard.context.user.id) })
+  if (!membership || !isOrganizationRole(membership.role)) return { ok: false as const, error: 'NOT_FOUND' as const }
+  const organization = await db.query.organization.findFirst({ where: eq(schema.organization.id, membership.organizationId) })
+  if (!organization || organization.status === 'SUSPENDED') return { ok: false as const, error: 'FORBIDDEN' as const }
+  return { ok: true as const, userId: guard.context.user.id, organization, role: membership.role, canManage: canManageTeam(membership.role) }
 }
 
-export async function revokeOrganizationInvitation(invitationIdInput: unknown): Promise<OrganizationOperationResult<{ invitationId: string }>> {
-  const parsed = z.object({ invitationId: z.string().trim().min(1) }).safeParse(invitationIdInput)
-  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
-
-  const guard = await requireSession()
-  if (!guard.ok) return { ok: false, error: guard.error === 'UNAUTHENTICATED' ? 'UNAUTHENTICATED' : 'FORBIDDEN' }
-
-  const invitation = await db.query.invitation.findFirst({
-    where: eq(schema.invitation.id, parsed.data.invitationId),
-  })
-  if (!invitation) return { ok: false, error: 'NOT_FOUND' }
-
-  const platformAdmin = guard.context.user.role === 'ADMIN'
-  let scope
-  if (!platformAdmin) {
-    const member = await db.query.member.findFirst({
-      where: and(eq(schema.member.organizationId, invitation.organizationId), eq(schema.member.userId, guard.context.user.id)),
-    })
-    scope = evaluateOrganizationScope({
-      organizationId: invitation.organizationId,
-      activeMember: member ? { organizationId: member.organizationId, userId: member.userId, role: member.role } : null,
-      allowedOrganizationRoles: ['owner', 'admin'],
-      platformRole: guard.context.user.role,
-    })
-  } else {
-    scope = evaluateOrganizationScope({
-      organizationId: invitation.organizationId,
-      activeMember: null,
-      allowedOrganizationRoles: [],
-      platformRole: 'ADMIN',
-      platformAdminPath: true,
-    })
+export async function getMyTeam() {
+  const found = await manageableOrganization()
+  if (!found.ok) return found
+  const members = await db.select({ id: schema.member.id, userId: schema.user.id, name: schema.user.name, email: schema.user.email, role: schema.member.role })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+    .where(eq(schema.member.organizationId, found.organization.id))
+    .orderBy(asc(schema.member.createdAt))
+  const invitations = found.canManage ? await db.select({ id: schema.invitation.id, email: schema.invitation.email, role: schema.invitation.role, expiresAt: schema.invitation.expiresAt })
+    .from(schema.invitation)
+    .where(and(eq(schema.invitation.organizationId, found.organization.id), eq(schema.invitation.status, 'pending'), gt(schema.invitation.expiresAt, new Date())))
+    .orderBy(desc(schema.invitation.createdAt)) : []
+  return {
+    ok: true as const,
+    organization: found.organization.name,
+    canManage: found.canManage,
+    members: members.map((item) => ({ ...item, removable: found.canManage && item.userId !== found.userId && canRemoveMember(found.role, item.role) })),
+    invitations,
   }
-  if (!scope.ok) return { ok: false, error: 'FORBIDDEN' }
+}
 
-  if (invitation.status !== 'pending') return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
+const teamInviteSchema = z.object({
+  email: z.string().trim().email().max(254),
+  role: z.enum(['admin', 'member']),
+}).strict()
 
-  await auth.api.cancelInvitation({
-    headers: await headers(),
-    body: { invitationId: parsed.data.invitationId },
+export async function inviteTeamMember(input: unknown): Promise<OrganizationOperationResult<{ emailSent: boolean }>> {
+  const found = await manageableOrganization()
+  if (!found.ok) return found
+  if (!found.canManage) return { ok: false, error: 'FORBIDDEN' }
+  const parsed = teamInviteSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+  const email = normalizeEmail(parsed.data.email)
+  const organizationId = found.organization.id
+  const invitationId = randomUUID()
+
+  const error = await db.transaction(async (tx): Promise<OperationErrorCode | null> => {
+    // The lock serialises invitations, so the limit and the "newest link only" rule hold.
+    await tx.select({ id: schema.organization.id }).from(schema.organization).where(eq(schema.organization.id, organizationId)).for('update')
+    const [existing] = await tx.select({ id: schema.member.id }).from(schema.member)
+      .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+      .where(and(eq(schema.member.organizationId, organizationId), eq(schema.user.email, email)))
+    if (existing) return 'ALREADY_MEMBER'
+    await tx.update(schema.invitation).set({ status: 'canceled' }).where(and(
+      eq(schema.invitation.organizationId, organizationId), eq(schema.invitation.status, 'pending'), eq(schema.invitation.email, email),
+    ))
+    const [recent] = await tx.select({ total: count() }).from(schema.invitation).where(and(
+      eq(schema.invitation.organizationId, organizationId), gt(schema.invitation.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000)),
+    ))
+    if (recent.total >= MAX_INVITATIONS_PER_DAY) return 'INVITATION_LIMIT'
+    await tx.insert(schema.invitation).values({
+      id: invitationId, organizationId, email, role: parsed.data.role, status: 'pending',
+      expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000), inviterId: found.userId,
+    })
+    await writeAuditEvent({
+      organizationId, actorUserId: found.userId, actorRole: 'EMPLOYER', organizationRole: found.role, action: 'INVITATION_SENT',
+      entityType: 'invitation', entityId: invitationId, result: 'SUCCESS', metadata: { role: parsed.data.role, expiresInHours: 48 },
+    }, tx as never)
+    return null
   })
+  if (error) return { ok: false, error }
 
-  return { ok: true, value: { invitationId: parsed.data.invitationId } }
+  const base = process.env.BETTER_AUTH_URL?.trim() || 'http://localhost:3000'
+  try {
+    await authEmailSender.send({ kind: 'invitation', to: email, url: `${base}/accept-invitation?id=${invitationId}` })
+    return { ok: true, value: { emailSent: true } }
+  } catch {
+    return { ok: true, value: { emailSent: false } }
+  }
+}
+
+export async function cancelTeamInvitation(input: unknown): Promise<OrganizationOperationResult<null>> {
+  const parsed = z.object({ id: z.string().min(1).max(128) }).strict().safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+  const found = await manageableOrganization()
+  if (!found.ok) return found
+  if (!found.canManage) return { ok: false, error: 'FORBIDDEN' }
+
+  return db.transaction(async (tx): Promise<OrganizationOperationResult<null>> => {
+    const canceled = await tx.update(schema.invitation).set({ status: 'canceled' }).where(and(
+      eq(schema.invitation.id, parsed.data.id), eq(schema.invitation.organizationId, found.organization.id), eq(schema.invitation.status, 'pending'),
+    )).returning({ id: schema.invitation.id })
+    if (canceled.length === 0) return { ok: false, error: 'NOT_FOUND' }
+    await writeAuditEvent({
+      organizationId: found.organization.id, actorUserId: found.userId, actorRole: 'EMPLOYER', organizationRole: found.role,
+      action: 'INVITATION_CANCELED', entityType: 'invitation', entityId: parsed.data.id, result: 'SUCCESS',
+    }, tx as never)
+    return { ok: true, value: null }
+  })
+}
+
+export async function removeTeamMember(input: unknown): Promise<OrganizationOperationResult<null>> {
+  const parsed = z.object({ id: z.string().min(1).max(128) }).strict().safeParse(input)
+  if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' }
+  const found = await manageableOrganization()
+  if (!found.ok) return found
+  if (!found.canManage) return { ok: false, error: 'FORBIDDEN' }
+
+  return db.transaction(async (tx): Promise<OrganizationOperationResult<null>> => {
+    const [target] = await tx.select().from(schema.member)
+      .where(and(eq(schema.member.id, parsed.data.id), eq(schema.member.organizationId, found.organization.id)))
+      .for('update')
+    if (!target) return { ok: false, error: 'NOT_FOUND' }
+    if (target.userId === found.userId || !canRemoveMember(found.role, target.role)) return { ok: false, error: 'FORBIDDEN' }
+    await tx.delete(schema.member).where(eq(schema.member.id, target.id))
+    await tx.delete(schema.session).where(eq(schema.session.userId, target.userId))
+    await writeAuditEvent({
+      organizationId: found.organization.id, actorUserId: found.userId, actorRole: 'EMPLOYER', organizationRole: found.role,
+      action: 'MEMBERSHIP_REMOVED', entityType: 'member', entityId: target.id, subjectUserId: target.userId, result: 'SUCCESS', metadata: { role: target.role },
+    }, tx as never)
+    return { ok: true, value: null }
+  })
 }
 
 export async function acceptOrganizationInvitation(invitationIdInput: unknown): Promise<OrganizationOperationResult<{ organizationId: string }>> {
@@ -300,6 +313,10 @@ export async function acceptOrganizationInvitation(invitationIdInput: unknown): 
   if (!organization || organization.status === 'SUSPENDED') return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
 
   const userId = guard.context.user.id
+  // One organization per employer account: pages and reports read a single membership.
+  const current = await db.query.member.findFirst({ where: eq(schema.member.userId, userId) })
+  if (current) return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }
+
   const candidateData = await db.query.candidate.findFirst({ where: eq(schema.candidate.userId, userId) })
   const accountAction = invitationAccountAction(guard.context.user.role, Boolean(candidateData))
   if (accountAction === 'BLOCK') return { ok: false, error: 'INVITATION_NOT_ELIGIBLE' }

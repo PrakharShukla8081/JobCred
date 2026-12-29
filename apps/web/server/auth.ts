@@ -7,6 +7,7 @@ import { organization, twoFactor } from 'better-auth/plugins'
 
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
+import { withVerificationResultPage } from '@/lib/verification-url'
 import { authEmailSender } from './email'
 import { assertProcessingConsent, canCreateOrganization, resolvePublicSignupRole } from './auth-policy'
 import { accountLimitFor } from './account-limit'
@@ -43,7 +44,7 @@ export const auth = betterAuth({
       await authEmailSender.send({
         kind: 'verification',
         to: user.email,
-        url,
+        url: withVerificationResultPage(url),
       })
     },
   },

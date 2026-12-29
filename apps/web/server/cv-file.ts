@@ -1,6 +1,7 @@
 import { zipFitsWithin } from './zip-limit'
 
-export const MAX_CV_BYTES = 5 * 1024 * 1024
+// Vercel refuses request bodies over 4.5 MB, so stay below that.
+export const MAX_CV_BYTES = 4 * 1024 * 1024
 export const MAX_CV_UPLOADS_PER_DAY = 10
 const MAX_DOCX_UNPACKED_BYTES = 30 * 1024 * 1024
 

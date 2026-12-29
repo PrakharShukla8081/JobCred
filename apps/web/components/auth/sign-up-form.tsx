@@ -7,6 +7,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PROCESSING_NOTICE_VERSION } from '@jobcred/shared'
 import { authClient } from '@/lib/auth-client'
+import { getSafeInternalRedirect } from '@/lib/internal-redirect'
+import { verificationCallback } from '@/lib/verification-url'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(120, 'Name must be 120 characters or fewer.'),
@@ -18,7 +20,7 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>
 
-export function SignUpForm() {
+export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({
@@ -33,7 +35,7 @@ export function SignUpForm() {
       name: values.name,
       email: values.email,
       password: values.password,
-      callbackURL: '/verify-email?verified=1',
+      callbackURL: verificationCallback(redirectTo),
       role: values.role,
       noticeVersion: PROCESSING_NOTICE_VERSION,
     } as never)
@@ -45,7 +47,8 @@ export function SignUpForm() {
     }
 
     setStatus('success')
-    setMessage('Account created. Check your email for a verification link.')
+    // The server answers the same way for a known email, so that nobody can test who has an account.
+    setMessage('Check your email for a verification link. If you already had an account, your password has not changed: sign in or reset it instead.')
   }
 
   return (
@@ -86,7 +89,7 @@ export function SignUpForm() {
           <button className="button button-primary pilot-submit" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Creating account…' : 'Create account'}</button>
         </form>
       )}
-      <p className="auth-links">Already have an account? <Link className="text-link" href="/sign-in">Sign in</Link></p>
+      <p className="auth-links">Already have an account? <Link className="text-link" href={redirectTo ? `/sign-in?redirect=${encodeURIComponent(getSafeInternalRedirect(redirectTo))}` : '/sign-in'}>Sign in</Link></p>
     </div>
   )
 }

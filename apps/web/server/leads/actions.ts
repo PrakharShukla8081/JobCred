@@ -167,5 +167,8 @@ export async function submitLead(
     return { status: 'error', message: errorMessage }
   }
 
+  const { notifyLater, sendLeadAlert } = await import('@/server/notifications')
+  notifyLater(sendLeadAlert)
+
   return { status: 'success', message: 'Thanks. Your inquiry has been received.' }
 }

@@ -45,9 +45,14 @@ export function validateOrganizationRole(role: unknown): PolicyResult<Organizati
     : { ok: false, error: 'INVALID_ORGANIZATION_ROLE' }
 }
 
-// Only an owner or a platform ADMIN may invite another owner.
-export function canInviteRole(inviterRole: OrganizationRole | null, platformAdmin: boolean, invitedRole: OrganizationRole): boolean {
-  return invitedRole !== 'owner' || platformAdmin || inviterRole === 'owner'
+export function canManageTeam(role: OrganizationRole): boolean {
+  return role === 'owner' || role === 'admin'
+}
+
+// An owner is never removed here, and only the owner may remove an organization admin.
+export function canRemoveMember(actorRole: OrganizationRole, targetRole: unknown): boolean {
+  if (targetRole === 'member') return canManageTeam(actorRole)
+  return targetRole === 'admin' && actorRole === 'owner'
 }
 
 export function isOrganizationStatus(status: unknown): status is OrganizationStatus {
