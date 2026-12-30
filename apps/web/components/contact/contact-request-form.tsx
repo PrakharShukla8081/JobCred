@@ -112,7 +112,7 @@ export function ContactRequestForm() {
   }
 
   return (
-    <form ref={formRef} id="contact-request-form" className="pilot-form" onSubmit={onSubmit} noValidate>
+    <form method="post" ref={formRef} id="contact-request-form" className="pilot-form" onSubmit={onSubmit} noValidate>
       <div className="pilot-honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Leave this field empty</label>
         <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" />

@@ -35,7 +35,7 @@ export function TwoFactorForm({ redirectTo }: { redirectTo?: string }) {
     <div className="auth-card">
       <h1>Enter your code</h1>
       {message && <p className="pilot-form-message pilot-form-message-error" role="alert">{message}</p>}
-      <form className="pilot-form" onSubmit={onSubmit}>
+      <form method="post" className="pilot-form" onSubmit={onSubmit}>
         <div className="pilot-field">
           <label htmlFor="two-factor-code">{useBackupCode ? 'Backup code' : '6-digit code from your authenticator app'}</label>
           <input id="two-factor-code" type="text" autoComplete="one-time-code" inputMode={useBackupCode ? 'text' : 'numeric'} value={code} onChange={(event) => setCode(event.target.value)} required />

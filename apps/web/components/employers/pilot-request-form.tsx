@@ -114,7 +114,7 @@ export function PilotRequestForm() {
   }
 
   return (
-    <form ref={formRef} className="pilot-form" onSubmit={onSubmit} noValidate>
+    <form method="post" ref={formRef} className="pilot-form" onSubmit={onSubmit} noValidate>
       <input type="hidden" name="type" value="employer_pilot" />
       <div className="pilot-form-grid">
         {fields.map((field) => {

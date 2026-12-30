@@ -16,6 +16,8 @@ const contentSecurityPolicy = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Without this the dev server blocks its own scripts on 127.0.0.1 and no form works.
+  allowedDevOrigins: ['127.0.0.1'],
   images: {
     unoptimized: true,
   },

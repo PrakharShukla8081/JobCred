@@ -300,3 +300,10 @@ Launch se pehle: final colour chunne ke baad footer ka `ThemePicker` hatao.
 2. Production: `dev` branch ke `neondb` par `db:baseline` aur `db:migrate` ki rehearsal, phir backup ke baad `main` par, phir hi merge.
 3. CV parsing ke liye job queue, malware scan.
 4. Client/lawyer: consent notice, privacy policy, terms, retention, assessment scope (Phase 5).
+
+## Sign up fix (30 December 2026, 7.11)
+- Page ka script load na ho (jaise 127.0.0.1 par) to form GET se submit hota tha aur password URL mein aata tha. Ab saare client forms method="post" hain.
+- next.config.mjs mein allowedDevOrigins: 127.0.0.1.
+- Sign up aur sign in ab rate limit, galat web address aur server error alag batate hain (lib/auth-error.ts).
+- Local par app http://localhost:3000 par hi kholo; BETTER_AUTH_URL bhi wahi ho.
+- Baaki testing guide ke steps abhi poore nahi chalaye gaye. Koi migration nahi.

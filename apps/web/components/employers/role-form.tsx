@@ -122,7 +122,7 @@ export function EmployerRoleForm({ roleId, initial, readOnly = false }: { roleId
   }
 
   return (
-    <form className="pilot-form" onSubmit={handleSubmit(save)} noValidate>
+    <form method="post" className="pilot-form" onSubmit={handleSubmit(save)} noValidate>
       {message && <p className={`pilot-form-message pilot-form-message-${message.type}`} role={message.type === 'error' ? 'alert' : 'status'} aria-live="polite">{message.text}</p>}
       <div className="pilot-form-grid">
         <div className="pilot-field"><label htmlFor="role-title">Title <span aria-hidden="true">*</span></label><input id="role-title" disabled={readOnly} {...register('title')} aria-invalid={Boolean(errors.title)} />{errors.title && <span className="pilot-field-error" role="alert">{errors.title.message}</span>}</div>

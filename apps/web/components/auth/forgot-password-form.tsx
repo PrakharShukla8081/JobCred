@@ -24,7 +24,7 @@ export function ForgotPasswordForm() {
     <div className="auth-card">
       <h1>Forgot password</h1>
       {status === 'success' ? <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">If that email is registered, a reset link has been sent.</p> : (
-        <form className="pilot-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form method="post" className="pilot-form" onSubmit={handleSubmit(onSubmit)} noValidate>
           {status === 'error' && <p className="pilot-form-message pilot-form-message-error" role="alert">We could not send a link right now. Wait 15 minutes and try again.</p>}
           <div className="pilot-field"><label htmlFor="forgot-email">Email</label><input id="forgot-email" type="email" autoComplete="email" {...register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'forgot-email-error' : undefined} />{errors.email && <span className="pilot-field-error" id="forgot-email-error" role="alert">{errors.email.message}</span>}</div>
           <button className="button button-primary pilot-submit" type="submit" disabled={status === 'loading'}>{status === 'loading' ? 'Sending…' : 'Send reset link'}</button>

@@ -50,7 +50,7 @@ export function ResendInviteForm({ organizationId, email }: { organizationId: st
   const [message, setMessage] = useState('')
 
   return (
-    <form className="pilot-form" onSubmit={async (event) => {
+    <form method="post" className="pilot-form" onSubmit={async (event) => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
       setBusy(true)

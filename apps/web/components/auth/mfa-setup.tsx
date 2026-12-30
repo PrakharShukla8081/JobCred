@@ -66,7 +66,7 @@ export function MfaSetup({ enabled }: { enabled: boolean }) {
       )}
 
       {totpUri ? (
-        <form className="pilot-form" onSubmit={onCode}>
+        <form method="post" className="pilot-form" onSubmit={onCode}>
           <p>In your authenticator app, add an account with this setup key: <code style={{ wordBreak: 'break-all' }}>{setupKey}</code></p>
           <p><a className="text-link" href={totpUri}>Or open it in an authenticator app on this device</a></p>
           <div className="pilot-field">
@@ -76,7 +76,7 @@ export function MfaSetup({ enabled }: { enabled: boolean }) {
           <button className="button button-primary pilot-submit" type="submit" disabled={loading}>{loading ? 'Checking…' : 'Turn on'}</button>
         </form>
       ) : (
-        <form className="pilot-form" onSubmit={onPassword}>
+        <form method="post" className="pilot-form" onSubmit={onPassword}>
           <div className="pilot-field">
             <label htmlFor="mfa-password">Your password</label>
             <input id="mfa-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />

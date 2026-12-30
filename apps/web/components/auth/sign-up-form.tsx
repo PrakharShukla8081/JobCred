@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PROCESSING_NOTICE_VERSION } from '@jobcred/shared'
+import { authErrorMessage } from '@/lib/auth-error'
 import { authClient } from '@/lib/auth-client'
 import { getSafeInternalRedirect } from '@/lib/internal-redirect'
 import { verificationCallback } from '@/lib/verification-url'
@@ -42,7 +43,7 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
 
     if (result.error) {
       setStatus('error')
-      setMessage('We could not create your account right now. Please try again.')
+      setMessage(authErrorMessage(result.error, 'We could not create your account right now. Please try again.'))
       return
     }
 
@@ -58,7 +59,7 @@ export function SignUpForm({ redirectTo }: { redirectTo?: string }) {
       {status === 'success' ? (
         <p className="pilot-form-message pilot-form-message-success" role="status" aria-live="polite">{message}</p>
       ) : (
-        <form className="pilot-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form method="post" className="pilot-form" onSubmit={handleSubmit(onSubmit)} noValidate>
           {status === 'error' && <p className="pilot-form-message pilot-form-message-error" role="alert">{message}</p>}
           <div className="pilot-field">
             <label htmlFor="sign-up-name">Name</label>

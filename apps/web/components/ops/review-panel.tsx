@@ -44,7 +44,7 @@ export function ReviewForm({ roleId, candidateId, skills }: Target & { skills: s
   const { busy, message, run } = useRun()
   return (
     // onSubmit keeps the typed values if saving fails.
-    <form className="review-form" onSubmit={(event) => {
+    <form method="post" className="review-form" onSubmit={(event) => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
       run(() => submitReview({

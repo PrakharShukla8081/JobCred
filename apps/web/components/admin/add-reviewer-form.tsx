@@ -17,7 +17,7 @@ export function AddReviewerForm() {
   const [message, setMessage] = useState('')
 
   return (
-    <form className="pilot-form" onSubmit={async (event) => {
+    <form method="post" className="pilot-form" onSubmit={async (event) => {
       event.preventDefault()
       const form = event.currentTarget
       const data = new FormData(form)

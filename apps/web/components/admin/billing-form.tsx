@@ -41,7 +41,7 @@ export function BillingForm({ roleId, feeInr, invoiceReference, status }: Props)
   }
 
   return (
-    <form className="pilot-form" onSubmit={submit}>
+    <form method="post" className="pilot-form" onSubmit={submit}>
       <div className="pilot-field">
         <label htmlFor={`fee-${roleId}`}>Pilot fee (₹, whole rupees)</label>
         <input id={`fee-${roleId}`} name="feeInr" type="number" min={0} max={MAX_FEE_INR} step={1} required defaultValue={feeInr} />

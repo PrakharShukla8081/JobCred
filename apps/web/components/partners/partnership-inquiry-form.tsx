@@ -109,7 +109,7 @@ export function PartnershipInquiryForm() {
   }
 
   return (
-    <form ref={formRef} id="partnership-inquiry-form" className="pilot-form" onSubmit={onSubmit} noValidate>
+    <form method="post" ref={formRef} id="partnership-inquiry-form" className="pilot-form" onSubmit={onSubmit} noValidate>
       <input type="hidden" name="type" value="partnership" />
       <div className="pilot-honeypot" aria-hidden="true">
         <label htmlFor="partnership-website">Leave this field empty</label>
